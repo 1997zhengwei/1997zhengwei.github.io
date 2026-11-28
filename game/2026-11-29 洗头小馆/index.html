@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>洗头小馆 · 3D ASMR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    { "imports": { "three": "https://unpkg.com/three@0.170.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/" } }
+  </script>
+</head>
+<body>
+  <div id="app" class="creating">
+    <canvas id="stage"></canvas>
+    <div class="vignette"></div>
+    <div id="floaters"></div>
+    <header class="top">
+      <div class="badge">
+        <div class="badge-row"><span class="mini-av" id="mini-av"></span><div class="badge-title">洗头小馆</div><button class="edit-btn" id="edit-btn" type="button">✂️ 换形象</button></div>
+        <div class="steps wash-only" id="steps">
+          <span data-step="shampoo">挤洗发水</span><i>›</i><span data-step="foam">揉出泡沫</span><i>›</i><span data-step="rinse">冲干净</span><i>›</i><span data-step="dry">吹干</span>
+        </div>
+        <div class="steps style-only" id="style-steps"><span data-st="blow">💨 吹出造型</span><i>›</i><span data-st="set">✨ 定型</span><i>›</i><span data-st="photo">📸 拍照定妆</span></div>
+        <div class="hair-state" id="hair-state">头发：油油的、乱糟糟</div>
+      </div>
+      <div class="top-btns">
+      <button class="round look" id="look-btn" type="button" aria-label="转着看" title="转着看">👀</button>
+      <button class="round" id="mute-btn" type="button" aria-label="声音开关">
+        <svg id="ic-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        <svg id="ic-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
+      </button>
+      </div>
+    </header>
+    <div class="hint" id="hint"></div>
+    <div class="toast" id="toast"></div>
+    <button class="again" id="again" type="button">💇 坐起来，吹个造型</button>
+    <div class="power" id="power"><b></b><b></b><b></b><span>柔风</span></div>
+    <nav class="tray" id="tray">
+      <button class="tool on wash-only" data-tool="shampoo" type="button"><i>🧴</i><span>洗发水</span></button>
+      <button class="tool wash-only" data-tool="fingers" type="button"><i>👐</i><span>抓揉</span></button>
+      <button class="tool wash-only" data-tool="shower" type="button"><i>🚿</i><span>花洒</span></button>
+      <button class="tool" data-tool="dryer" type="button"><i>💨</i><span>吹风机</span></button>
+      <button class="tool style-only" data-tool="comb" type="button"><i><svg width="28" height="26" viewBox="0 0 28 26"><rect x="2" y="4" width="24" height="7" rx="3.5" fill="#c9b6f2" stroke="#4a2a1e" stroke-width="1.6"/><g stroke="#4a2a1e" stroke-width="1.6" stroke-linecap="round"><line x1="6" y1="11" x2="6" y2="20"/><line x1="10" y1="11" x2="10" y2="21"/><line x1="14" y1="11" x2="14" y2="21"/><line x1="18" y1="11" x2="18" y2="21"/><line x1="22" y1="11" x2="22" y2="20"/></g></svg></i><span>梳子</span></button>
+      <button class="tool style-only" data-tool="spray" type="button"><i>✨</i><span>定型喷雾</span></button>
+      <button class="tool style-only shot" id="shot-btn" type="button"><i>📸</i><span>拍照定妆</span></button>
+    </nav>
+    <div class="flash" id="flash"></div>
+    <div class="photo" id="photo">
+      <div class="ph-card">
+        <img id="ph-img" alt="定妆照">
+        <div class="ph-tip">长按图片也能保存 · 已放进「我的定妆照」</div>
+        <div class="ph-album" id="ph-album"></div>
+        <div class="ph-btns">
+          <button id="ph-again" type="button">💨 再吹吹</button>
+          <button id="ph-save" type="button">💾 保存照片</button>
+          <button id="ph-new" class="main" type="button">✂️ 换个发型再来</button>
+        </div>
+      </div>
+    </div>
+    <div class="creator" id="creator">
+      <div class="cr-card">
+        <div class="cr-head">
+          <div class="avatar" id="avatar"></div>
+          <div>
+            <div class="cr-title">打造你的形象</div>
+            <div class="cr-sub">上面就是你躺在洗头盆里的样子 · 🎧 戴上耳机</div>
+            <div class="cr-busy" id="cr-busy"></div>
+          </div>
+        </div>
+        <div class="cr-row"><label>性别</label><div class="seg" data-k="gender"><button data-v="f">女生</button><button data-v="m">男生</button></div></div>
+        <div class="cr-row"><label>年龄</label><div class="seg" data-k="age"><button data-v="teen">少年</button><button data-v="young">青年</button><button data-v="mid">中年</button><button data-v="elder">长辈</button></div></div>
+        <div class="cr-row"><label>肤色</label><div class="sw" data-k="skin" id="cr-skin"></div></div>
+        <div class="cr-row"><label>眼镜</label><div class="seg" data-k="glasses"><button data-v="none">不戴</button><button data-v="round">圆框</button><button data-v="square">方框</button><button data-v="gold">金丝</button><button data-v="sun">墨镜</button></div></div>
+        <div class="cr-row cr-top"><label>发型</label><div class="styles" data-k="style" id="cr-styles"></div></div>
+        <div class="cr-row"><label>发色</label><div class="sw" data-k="color" id="cr-colors"></div></div>
+        <button class="start-btn" id="start-btn" type="button" disabled>放温水中…</button>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
