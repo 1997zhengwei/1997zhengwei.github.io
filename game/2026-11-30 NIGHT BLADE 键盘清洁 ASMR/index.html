@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07080b">
+<meta name="description" content="NIGHT BLADE - 暗黑电竞键盘 ASMR 深度清洁，本地试玩版">
+<title>NIGHT BLADE · 暗黑电竞键盘深度清洁 ASMR</title>
+<!-- 内联 SVG favicon：避免浏览器自动请求 /favicon.ico 造成 404，且不引用任何外部图片 -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20fill='%2307080b'/%3E%3Cpath%20d='M4%2023L18%203h10L13%2023z'%20fill='%23ff2e63'/%3E%3Cpath%20d='M12%2029L27%209v8L17%2029z'%20fill='%23ff2e63'%20opacity='.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<!-- 原创 SVG 图标精灵（不使用任何外部图片 / 模型 / 字体） -->
+<svg id="sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="i-blade" viewBox="0 0 32 32">
+    <path d="M4 23 L18 3 L28 3 L13 23 Z" fill="currentColor"/>
+    <path d="M12 29 L27 9 L27 17 L17 29 Z" fill="currentColor" opacity=".5"/>
+    <path d="M4 23 L13 23 L12 29 Z" fill="currentColor" opacity=".28"/>
+  </symbol>
+  <symbol id="i-brush" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9.5 13.5 L4 19 L5.5 20.5 L11 15"/>
+      <path d="M11 8.5 L17 5.5 L19 7.5 L15.5 13.5 L10.5 12.5 Z"/>
+      <path d="M10.5 12.5 L8.5 17.5 M12.5 13 L10.5 18 M14.5 13.5 L12.5 18.5 M16.5 12 L15.5 17"/>
+    </g>
+  </symbol>
+  <symbol id="i-cloth" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 9 L13.5 5 L20.5 9.5 L11 13.5 Z"/>
+      <path d="M11 13.5 L20.5 9.5 L19.5 17.5 L9 20 L4 14.5 Z"/>
+      <path d="M7 11.5 L11 13.2 M13 7.7 L16.8 9.6"/>
+    </g>
+  </symbol>
+  <symbol id="i-blower" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M13.5 12.5 C13.5 8.8 11 6.5 8 6.5 C5 6.5 2.8 9 2.8 12.2 C2.8 15.4 5 18 8 18 C10.2 18 12.4 16.5 13.5 14.5 Z"/>
+      <path d="M13.2 11 L20.5 7 L21.2 9.2 L14 14"/>
+      <path d="M5.5 11.5 C6.4 10.4 7.8 10 9 10.4"/>
+    </g>
+  </symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 9.5 H7.5 L12 5.5 V18.5 L7.5 14.5 H4 Z"/>
+      <path class="vol-wave" d="M15 9 C16.3 10.4 16.3 13.6 15 15 M18 6.5 C20.4 9.2 20.4 14.8 18 17.5"/>
+      <path class="vol-slash" d="M16 9 L21 15 M21 9 L16 15"/>
+    </g>
+  </symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24">
+    <path d="M9 5 L15.5 12 L9 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24">
+    <path d="M13 2 L5 13 H10.5 L9 22 L19 10 H13 Z" fill="currentColor"/>
+  </symbol>
+</svg>
+
+<div id="app">
+  <canvas id="scene" aria-label="NIGHT BLADE 电竞键盘三维场景，按住并拖动清洁键帽"></canvas>
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="scanlines" aria-hidden="true"></div>
+
+  <!-- 顶部 HUD -->
+  <header id="topbar">
+    <div class="brand">
+      <svg class="brand-mark"><use href="#i-blade"/></svg>
+      <div class="brand-text">
+        <small>NIGHT BLADE / DEEP CLEAN</small>
+        <strong>NIGHT BLADE</strong>
+      </div>
+    </div>
+
+    <div class="hud-center">
+      <div class="meter-head">
+        <span class="meter-label"><svg class="mini"><use href="#i-bolt"/></svg> 清洁度</span>
+        <b id="percent">0%</b>
+      </div>
+      <div class="meter-track"><i id="meterFill"></i><span class="meter-seg" aria-hidden="true"></span></div>
+    </div>
+
+    <div class="hud-right">
+      <div class="timer"><small>用时</small><b id="timer">00:00</b></div>
+      <button id="muteBtn" class="icon-btn" aria-label="静音切换 (M)" aria-pressed="false" title="静音 (M)">
+        <svg><use href="#i-vol"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 状态行 -->
+  <div id="statusline">
+    <span id="toolChip" class="tool-chip"><b>软毛刷</b><i>灰尘 / 碎屑 / 毛发</i></span>
+    <span id="hint">按住并拖动，清洁键帽</span>
+  </div>
+
+  <!-- 引导（仅第一局） -->
+  <div id="guide" hidden aria-hidden="true">
+    <span class="guide-ring"></span>
+    <span class="guide-bubble">从这里开始 · 按住拖动</span>
+  </div>
+
+  <!-- 跟随指针的 2D 影响圈 -->
+  <div id="cursor" hidden aria-hidden="true"><i></i><b></b></div>
+
+  <!-- 飘字与粒子层（DOM） -->
+  <div id="floaters" aria-live="polite"></div>
+
+  <!-- 底部工具栏 -->
+  <footer id="toolbar">
+    <div class="tool-row" id="toolRow">
+      <button class="tool is-active" data-tool="brush" aria-label="软毛刷 (1)" aria-pressed="true">
+        <span class="tool-ico"><svg><use href="#i-brush"/></svg></span>
+        <span class="tool-txt"><b>软毛刷</b><small>灰尘 · 碎屑 · 毛发</small></span>
+        <span class="tool-key">1</span>
+      </button>
+      <button class="tool" data-tool="cloth" aria-label="超细纤维布 (2)" aria-pressed="false">
+        <span class="tool-ico"><svg><use href="#i-cloth"/></svg></span>
+        <span class="tool-txt"><b>超细纤维布</b><small>指纹 · 咖啡渍</small></span>
+        <span class="tool-key">2</span>
+      </button>
+      <button class="tool" data-tool="blower" aria-label="气吹 (3)" aria-pressed="false">
+        <span class="tool-ico"><svg><use href="#i-blower"/></svg></span>
+        <span class="tool-txt"><b>气吹</b><small>键缝浮尘</small></span>
+        <span class="tool-key">3</span>
+      </button>
+    </div>
+    <div class="footnote"><span>1 / 2 / 3 切换工具</span><span>M 静音</span><span>R 重开</span><span>无倒计时 · 无失败</span></div>
+  </footer>
+
+  <!-- 首屏 -->
+  <div id="intro" class="overlay">
+    <div class="intro-bg" aria-hidden="true"></div>
+    <div class="intro-inner">
+      <small class="eyebrow">NIGHT BLADE / ASMR CLEANING SESSION</small>
+      <div class="intro-rule" aria-hidden="true"></div>
+      <h1>暗黑电竞键盘<br><em>深度清洁</em></h1>
+      <p class="intro-lead">阳极氧化铝机身、PBT 深色键帽、OLED 与旋钮。<br>把灰尘、碎屑、指纹、咖啡渍和毛发，一点点清到 100%。</p>
+      <div class="intro-kits">
+        <div><svg><use href="#i-brush"/></svg><b>软毛刷</b><small>灰尘 / 碎屑 / 毛发</small></div>
+        <div><svg><use href="#i-cloth"/></svg><b>纤维布</b><small>指纹 / 咖啡渍</small></div>
+        <div><svg><use href="#i-blower"/></svg><b>气吹</b><small>键缝浮尘</small></div>
+      </div>
+      <button id="startBtn" class="primary">开始清洁 <svg><use href="#i-chev"/></svg></button>
+      <small class="intro-foot">按住拖动 · 用错工具只会慢一点，不会失败 · 建议开启声音</small>
+    </div>
+  </div>
+
+  <!-- 结算：底部一条，不挡键盘（洗完还能打字、能对比） -->
+  <div id="result" hidden>
+    <div class="result-bar">
+      <div class="rb-text"><b>键帽如新</b><span id="resLine">00:00 · 清走 0 处</span></div>
+      <div class="rb-btns">
+        <button id="compareBtn" class="ghost" type="button">按住看清洁前</button>
+        <button id="soundBtn" class="ghost" type="button">音色：麻将</button>
+        <button id="againBtn" class="primary" type="button">再清一次 <svg><use href="#i-chev"/></svg></button>
+      </div>
+      <small class="rb-tip">点键帽或直接按键盘打字，显示器会跟着显示</small>
+    </div>
+  </div>
+
+  <!-- WebGL 不可用 / 脚本错误提示 -->
+  <div id="fatal" class="overlay" hidden>
+    <div class="fatal-card">
+      <h2>画面未能启动</h2>
+      <p id="fatalMsg">浏览器未提供可用的 WebGL 环境。</p>
+      <p class="fatal-sub">请改用较新版本的 Chrome / Edge，并确认已开启硬件加速。规则层与音效层仍可用 <code>node test-rules.cjs</code> 单独验证。</p>
+    </div>
+  </div>
+
+  <!-- dev 面板（?dev 时显示） -->
+  <div id="dev" hidden></div>
+</div>
+
+<script type="module" src="./game.js"></script>
+</body>
+</html>

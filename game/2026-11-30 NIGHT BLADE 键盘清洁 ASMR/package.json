@@ -1,0 +1,11 @@
+{
+  "name": "night-blade-asmr",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "NIGHT BLADE - 暗黑电竞键盘 ASMR 深度清洁（本地试玩版）",
+  "scripts": {
+    "test": "node test-rules.cjs",
+    "serve": "python -m http.server 8123 --bind 127.0.0.1"
+  }
+}

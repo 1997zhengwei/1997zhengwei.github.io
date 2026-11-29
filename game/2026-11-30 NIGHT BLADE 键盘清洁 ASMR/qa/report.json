@@ -1,0 +1,124 @@
+{
+  "startedAt": "2026-11-29T20:10:43.937Z",
+  "base": "http://127.0.0.1:8123",
+  "errors": [],
+  "bad": [],
+  "checks": [
+    {
+      "name": "首屏加载 / 手势前不创建 AudioContext",
+      "pass": true,
+      "detail": "115 处污渍，清洁度 0%"
+    },
+    {
+      "name": "真实点击「开始清洁」解锁 AudioContext",
+      "pass": true,
+      "detail": "ready=true"
+    },
+    {
+      "name": "真实鼠标拖拽刷洗（反馈跟手）",
+      "pass": true,
+      "detail": "清洁度 10%，擦拭 186 帧，多处污渍变淡 / 粒子与飘字"
+    },
+    {
+      "name": "完整玩一局并清到 100%",
+      "pass": true,
+      "detail": "用时 88.6s，清理 115/115，残余 0"
+    },
+    {
+      "name": "结算条：用时 · 清走数量 / 前后对比 / 音色 / 再清一次，可以打字",
+      "pass": true,
+      "detail": "01:28 · 清走 115 处 · 100%"
+    },
+    {
+      "name": "真实点击「再清一次」重开",
+      "pass": true,
+      "detail": "清洁度回到 0%，污渍恢复 115 处，seed=2558865964"
+    },
+    {
+      "name": "快捷键 1 / 2 / 3 切换工具",
+      "pass": true,
+      "detail": "brush / cloth / blower"
+    },
+    {
+      "name": "M 静音写入 localStorage 并可恢复",
+      "pass": true,
+      "detail": "nb-asmr-muted 1 → 0"
+    },
+    {
+      "name": "R 一键重开",
+      "pass": true,
+      "detail": "状态已复位"
+    },
+    {
+      "name": "切后台停止计时与音频",
+      "pass": true,
+      "detail": "elapsed 0.00→0.00s，AudioContext=suspended"
+    },
+    {
+      "name": "OfflineAudioContext 验证音效有输出（不外放）",
+      "pass": true,
+      "detail": "RMS=0.03924, peak=0.1991, 2s"
+    },
+    {
+      "name": "静音启动完全不创建 AudioContext",
+      "pass": true,
+      "detail": "ready=false, ctx=false, aria-pressed=true"
+    },
+    {
+      "name": "手机 390x844 布局与工具按钮可点",
+      "pass": true,
+      "detail": "工具栏底 844/844px，按钮宽 119/119/119px"
+    },
+    {
+      "name": "手机竖屏真实拖拽可玩",
+      "pass": true,
+      "detail": "清洁度 6%，擦拭 133 帧"
+    },
+    {
+      "name": "手机竖屏结算条完整可见",
+      "pass": true,
+      "detail": "结算条 358x119px"
+    },
+    {
+      "name": "375x812 竖屏完整可玩并可清到 100%",
+      "pass": true,
+      "detail": "清洁度 4% → 100%，用时 86.3s"
+    },
+    {
+      "name": "控制台无报错、无 404",
+      "pass": true,
+      "detail": "errors=0, bad=0"
+    }
+  ],
+  "data": {
+    "desktop": {
+      "percent": 10,
+      "cleaned": 0,
+      "strokes": 186,
+      "tool": "brush",
+      "pointerDown": false,
+      "pointerInside": true,
+      "fps": 34.5,
+      "drawcalls": 63
+    },
+    "audioOffline": {
+      "rms": 0.03924238761450969,
+      "peak": 0.19911250472068787,
+      "duration": 2,
+      "channels": 1
+    }
+  },
+  "screenshots": [
+    "D:\\loopit素材\\代码游戏\\night-blade-asmr\\qa\\screenshots\\01-first-screen-1440x900.png",
+    "D:\\loopit素材\\代码游戏\\night-blade-asmr\\qa\\screenshots\\02-brushing-1440x900.png",
+    "D:\\loopit素材\\代码游戏\\night-blade-asmr\\qa\\screenshots\\03-result-1440x900.png",
+    "D:\\loopit素材\\代码游戏\\night-blade-asmr\\qa\\screenshots\\04-restart-1440x900.png",
+    "D:\\loopit素材\\代码游戏\\night-blade-asmr\\qa\\screenshots\\05-mobile-first-390x844.png",
+    "D:\\loopit素材\\代码游戏\\night-blade-asmr\\qa\\screenshots\\06-mobile-play-390x844.png",
+    "D:\\loopit素材\\代码游戏\\night-blade-asmr\\qa\\screenshots\\07-mobile-brushing-390x844.png",
+    "D:\\loopit素材\\代码游戏\\night-blade-asmr\\qa\\screenshots\\08-mobile-result-390x844.png",
+    "D:\\loopit素材\\代码游戏\\night-blade-asmr\\qa\\screenshots\\09-mobile-375x812.png"
+  ],
+  "finishedAt": "2026-11-29T20:14:53.179Z",
+  "passed": 17
+}
