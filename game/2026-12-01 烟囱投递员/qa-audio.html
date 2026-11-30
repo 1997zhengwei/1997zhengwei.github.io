@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>离线音频检查</title>
+<output id="result">检查中</output>
+<script type="module">
+import {createAudio} from './webaudio-kit.mjs';
+const out=document.getElementById('result');
+try {
+  const ctx = new OfflineAudioContext(1, 48000, 48000);
+  const audio=createAudio({muteKey:'holiday-duo-offline-test',createContext:()=>ctx});
+  audio.sfx.line();
+  audio.sfx.gift();
+  audio.tone(523.25,.49,{type:'triangle',vol:.041,at:.36});
+  const buffer=await ctx.startRendering();
+  const events=buffer.getChannelData(0);
+  const rms=Math.sqrt(events.reduce((a,x)=>a+x*x,0)/events.length);
+  if(!Number.isFinite(rms)||rms<.001)throw Error('音频未输出');
+  out.textContent='通过 · RMS '+rms.toFixed(5);
+} catch(error) {
+  out.textContent='失败 · '+error.message;
+}
+</script>
+</html>
