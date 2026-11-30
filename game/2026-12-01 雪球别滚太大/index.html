@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1733">
+  <title>雪球别滚太大 · 圣诞八关</title>
+  <link rel="stylesheet" href="./style.css?v=0.4.0">
+</head>
+<body>
+    <main id="game" data-phase="ready" data-map="square">
+    <header class="header">
+      <div class="title-row">
+        <div class="title-lockup">
+          <i class="snowmark" aria-hidden="true"></i>
+          <h1>雪球别滚太大</h1>
+        </div>
+        <button type="button" class="audio" id="sound" aria-label="关闭声音" aria-pressed="false">♪</button>
+      </div>
+      <dl class="score" aria-label="比赛数据">
+        <div class="score-clock"><dt>倒计时</dt><dd><b id="seconds">42</b><span> 秒</span></dd></div>
+        <div><dt>留在冰上</dt><dd><b id="remaining">6</b><span> / 6</span></dd></div>
+        <div><dt>你淘汰</dt><dd><b id="knockouts">0</b></dd></div>
+      </dl>
+      <nav id="maps" class="maps" aria-label="选择冰场"></nav>
+      <div class="hud" aria-hidden="true">
+        <div class="pill clock"><i class="ico clock-ico"></i><b id="hud-seconds">42</b></div>
+        <div class="pill crew" id="crew"></div>
+        <div class="pill ko"><i class="ico ko-ico"></i><b id="hud-ko">0</b></div>
+      </div>
+      <button type="button" class="level" id="level-pill" aria-label="打开选关"><b id="level-name">第 1 关</b><span id="tree-dots" class="tree-dots"></span></button>
+    </header>
+    <section id="arena" class="arena" aria-label="冰面，拖动移动并滚雪球" tabindex="0">
+      <canvas id="rink" aria-hidden="true"></canvas>
+      <div id="names" class="names" aria-hidden="true"></div>
+      <p id="map-hint" class="map-hint"></p>
+      <div id="notice" class="notice" aria-live="polite"></div>
+      <div id="joystick" class="joystick" aria-hidden="true" hidden><i></i></div>
+      <p id="error" class="error" hidden>浏览器暂时无法启动 3D，请打开图形加速后重试。</p>
+      <div id="party" class="party" aria-live="polite" hidden>
+        <small id="party-kicker">第 1 关通关！</small>
+        <strong id="party-title">圣诞树点亮了！</strong>
+      </div>
+      <section class="result" id="result" aria-labelledby="result-title" hidden>
+        <div class="result-rank" id="result-rank"></div>
+        <h2 id="result-title"></h2>
+        <div class="result-tree" id="result-tree" aria-hidden="true"></div>
+        <p id="result-info"></p>
+        <p id="result-record"></p>
+        <div class="result-actions">
+          <button type="button" class="quiet-button" id="retry">再来一次</button>
+          <button type="button" class="main-button" id="next-map">下一关</button>
+        </div>
+      </section>
+      <section class="levels" id="levels" aria-labelledby="levels-title" hidden>
+        <div class="levels-card">
+          <h2 id="levels-title">挂满 8 颗彩球</h2>
+          <div class="xtree" id="xtree">
+            <i class="xstar" id="xstar"></i>
+            <i class="xlayer l1"></i><i class="xlayer l2"></i><i class="xlayer l3"></i><i class="xtrunk"></i>
+          </div>
+          <p class="levels-tip">坚持到最后不掉下去，就能挂上彩球、解锁下一关</p>
+          <button type="button" class="quiet-button" id="levels-close">返回</button>
+        </div>
+      </section>
+    </section>
+    <footer>
+      <div id="intro" class="intro">
+        <button type="button" class="tree-btn" id="tree-btn" aria-label="选关"><i></i></button>
+        <div class="intro-copy">
+          <strong id="intro-title">第 1 关 · 星灯广场</strong>
+          <p id="intro-hint">拖动滚雪球，松手发射</p>
+        </div>
+        <button type="button" class="main-button" id="start">开始</button>
+      </div>
+      <div id="charge" class="charge" hidden>
+        <div class="meter-line"><span id="charge-label">雪球大小</span><span id="charge-state">松手发射</span></div>
+        <div class="bar" role="meter" aria-label="雪球大小" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="snow-meter"></i></div>
+      </div>
+      <div class="ice-guide">
+        <span><i class="swatch thin"></i>薄冰</span><span><i class="swatch weak"></i>快塌了</span>
+        <span class="keys">方向键移动 · 空格发射</span>
+      </div>
+    </footer>
+  </main>
+  <script type="module" src="./game.mjs?v=0.4.0"></script>
+</body>
+</html>
