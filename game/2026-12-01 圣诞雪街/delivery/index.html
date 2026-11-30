@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#433667">
+<title>烟囱投递员</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main class="game delivery" aria-label="烟囱投递员">
+  <div id="world" class="viewport"><canvas id="canvas" aria-label="三维滑翔和礼物投递"></canvas><div id="guide" class="guide" hidden></div></div>
+  <header class="hud">
+    <div class="topline"><div class="identity"><div class="crest" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 9h20v3H2zm2 4h7v8H4zm9 0h7v8h-7zM7 4c2-1 4 1 5 3 1-2 3-4 5-3 2 1 1 4 0 4h-4l-1-1-1 1H7C5 8 5 5 7 4z"/></svg></div><div><h1>烟囱投递员</h1><p id="mapname" class="mapname"></p></div></div>
+      <div class="toolbar"><button type="button" class="icon" id="sound" aria-label="静音"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4z"/><path class="waves" d="M16 9a5 5 0 0 1 0 6m2-8a8 8 0 0 1 0 10"/></svg></button><button type="button" class="icon" id="select" aria-label="选择航线"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.1M4 12h.1M4 18h.1"/></svg></button></div>
+    </div>
+    <div class="metrics"><span>已送<strong id="count"></strong></span><div class="meter" aria-hidden="true"><i id="meter"></i></div><span id="wind">西风 · 轻</span></div>
+  </header>
+  <footer id="controls" class="controls" hidden><p id="note" class="playnote">烟囱亮绿圈时投</p><button class="btn primary drop" id="drop" type="button">投礼物</button></footer>
+  <div id="toast" role="status" class="toast"></div>
+  <div id="modal" class="modal"><section class="card" role="dialog" aria-modal="true" aria-labelledby="result-title"><h2 id="result-title"></h2><div id="result-stars" class="score" hidden></div><p id="result-sub" class="sub"></p><div id="levels" class="levels"></div><div class="buttons"><button type="button" id="modal-alt" class="btn" hidden>再飞一次</button><button type="button" id="modal-main" class="btn primary">起飞</button></div></section></div>
+  <div id="error" class="load-error" hidden>此设备暂时无法启用 WebGL。请在支持 WebGL 2 的浏览器中打开。</div>
+</main>
+<script type="module" src="game.mjs"></script>
+</body>
+</html>
