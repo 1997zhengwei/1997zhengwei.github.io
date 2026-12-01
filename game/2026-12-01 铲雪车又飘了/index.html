@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1733">
+  <title>铲雪车又飘了 · 无尽下山</title>
+  <link rel="stylesheet" href="./style.css?v=0.5.1">
+</head>
+<body>
+  <main id="stage"><canvas id="view"></canvas></main>
+  <div class="alarm" id="alarm"></div>
+  <div class="flash" id="flash"></div>
+  <div class="hud" id="hud" hidden>
+    <div class="pill gift-pill"><small>🎁</small><b id="gifts">0</b></div>
+    <div class="meters"><b id="dist">0</b><small>米</small><span id="best-line">最远 0 米</span></div>
+    <div class="right-pills"><div class="pill hearts" id="hearts">❤❤❤</div><div class="pill gap-pill" id="gap" hidden><small>⚪</small><b id="gap-n">30</b><small>米</small></div></div>
+  </div>
+  <button class="icon-btn" id="sound" type="button" aria-label="声音">♪</button>
+  <div class="warn" id="warn" hidden>大雪球追来了！</div>
+  <div class="combo" id="combo" hidden><b id="combo-n">×2</b><span>甩尾连击</span></div>
+  <div class="cue" id="cue" hidden></div>
+  <div class="zone-banner" id="zone" hidden></div>
+  <div class="pads" id="pads" hidden><div class="pad" id="pad-l">◀</div><div class="pad" id="pad-r">▶</div></div>
+
+  <section class="garage" id="garage" hidden>
+    <div class="garage-in">
+      <h1>铲雪车又飘了</h1>
+      <p class="sub">一路铲雪冲下山，别被大雪球追上</p>
+      <div class="garage-top"><span>最远 <b id="g-best">0</b> 米</span><span>🎁 <b id="g-bank">0</b></span></div>
+      <div class="paint" id="g-paint"></div>
+      <div class="ups" id="ups"></div>
+      <p class="howto">按住屏幕左边往左、右边往右（键盘 ← →）<br>弯道往里打就能甩尾，捡礼物回来升级</p>
+      <p class="zones-line">🌲 → 🏘 → 🛷 → 🧊 → 🟤 → 💎 …越往下越多花样</p>
+      <button class="go big" id="go">出发</button>
+    </div>
+  </section>
+
+  <section class="panel" id="result" hidden>
+    <div class="card">
+      <small id="f-tag">被大雪球追上了</small>
+      <div class="big-m"><b id="f-dist">0</b> 米</div>
+      <p class="record" id="f-record" hidden>新纪录！</p>
+      <p class="zone-at" id="f-zone"></p>
+      <div class="stats"><span><b id="f-gift">+0</b>礼物</span><span><b id="f-crash">0</b>撞车</span><span><b id="f-combo">×1</b>最高连击</span></div>
+      <p id="f-hint">回车库升级，跑得更远</p>
+      <div class="row"><button class="ghost" id="f-garage">车库升级</button><button class="go" id="f-again">再冲一次</button></div>
+    </div>
+  </section>
+  <script type="module" src="./game.mjs?v=0.5.1"></script>
+</body>
+</html>

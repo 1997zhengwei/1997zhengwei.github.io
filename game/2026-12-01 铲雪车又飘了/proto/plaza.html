@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1733">
+  <title>铲雪车 · 圣诞广场样张</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main id="stage"><canvas id="view"></canvas></main>
+  <div class="hud">
+    <div class="pill"><small>⏱</small><b id="time">45</b></div>
+    <div class="bar"><i id="prog"></i><b id="pct">0%</b></div>
+    <div class="pill"><small>分</small><b id="score">0</b></div>
+  </div>
+  <div class="combo" id="combo" hidden><b id="combo-n">×2</b><span>铲雪连击</span></div>
+  <div class="hold" id="hold">↶ 按住转弯</div>
+  <section class="panel" id="ready">
+    <div class="card">
+      <small>样张二</small>
+      <h1>圣诞广场</h1>
+      <p>车一直往前开，按住就转弯，松手走直线。<br>45 秒把广场的雪铲干净！</p>
+      <button class="go" id="go">出发</button>
+    </div>
+  </section>
+  <section class="panel" id="result" hidden>
+    <div class="card">
+      <div class="stars" id="r-stars"></div>
+      <h1 id="r-title">扫得不错！</h1>
+      <div class="stats"><span><b id="r-pct">0%</b>铲干净</span><span><b id="r-gift">0</b>礼物</span><span><b id="r-bump">0</b>碰撞</span><span><b id="r-combo">×1</b>最高连击</span></div>
+      <p>得分 <b id="r-score">0</b></p>
+      <button class="go" id="again">再铲一次</button>
+    </div>
+  </section>
+  <a class="switch" href="./downhill.html">看样张一：下坡 ›</a>
+  <script type="module" src="./plaza.mjs"></script>
+</body>
+</html>
