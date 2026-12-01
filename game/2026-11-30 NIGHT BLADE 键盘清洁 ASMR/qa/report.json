@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-11-29T20:10:43.937Z",
+  "startedAt": "2026-12-01T12:08:57.212Z",
   "base": "http://127.0.0.1:8123",
   "errors": [],
   "bad": [],
@@ -32,7 +32,7 @@
     {
       "name": "真实点击「再清一次」重开",
       "pass": true,
-      "detail": "清洁度回到 0%，污渍恢复 115 处，seed=2558865964"
+      "detail": "清洁度回到 0%，污渍恢复 115 处，seed=4001112994"
     },
     {
       "name": "快捷键 1 / 2 / 3 切换工具",
@@ -72,7 +72,7 @@
     {
       "name": "手机竖屏真实拖拽可玩",
       "pass": true,
-      "detail": "清洁度 6%，擦拭 133 帧"
+      "detail": "清洁度 6%，擦拭 125 帧"
     },
     {
       "name": "手机竖屏结算条完整可见",
@@ -82,7 +82,7 @@
     {
       "name": "375x812 竖屏完整可玩并可清到 100%",
       "pass": true,
-      "detail": "清洁度 4% → 100%，用时 86.3s"
+      "detail": "清洁度 3% → 100%，用时 86.3s"
     },
     {
       "name": "控制台无报错、无 404",
@@ -98,11 +98,11 @@
       "tool": "brush",
       "pointerDown": false,
       "pointerInside": true,
-      "fps": 34.5,
+      "fps": 36.8,
       "drawcalls": 63
     },
     "audioOffline": {
-      "rms": 0.03924238761450969,
+      "rms": 0.03924238899041495,
       "peak": 0.19911250472068787,
       "duration": 2,
       "channels": 1
@@ -119,6 +119,6 @@
     "D:\\loopit素材\\代码游戏\\night-blade-asmr\\qa\\screenshots\\08-mobile-result-390x844.png",
     "D:\\loopit素材\\代码游戏\\night-blade-asmr\\qa\\screenshots\\09-mobile-375x812.png"
   ],
-  "finishedAt": "2026-11-29T20:14:53.179Z",
+  "finishedAt": "2026-12-01T12:13:22.372Z",
   "passed": 17
 }

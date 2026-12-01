@@ -22,7 +22,10 @@ const BODY_H = 0.55;
 const CAP_H = 0.38, CAP_Y = 0.91;
 const GUIDE_KEY = 'nb-asmr-guided-v1';
 const KEYSOUND_KEY = 'nb-asmr-keysound', DONE_KEY = 'nb-asmr-done-v1';
-const MAX_PARTICLES = 180;                          // 粒子硬上限
+const MAX_PARTICLES = 180;
+// v3 竖屏：脏东西画大一号、工具作用范围放大（键帽小也好点好擦）
+const P_STAIN = 1.3, P_REACH = 1.3;
+const reach = () => (portrait ? P_REACH : 1);                          // 粒子硬上限
 
 const dom = {
   canvas: $('scene'), intro: $('intro'), result: $('result'), fatal: $('fatal'),
@@ -31,7 +34,7 @@ const dom = {
   toolRow: $('toolRow'), toolChip: $('toolChip'), hint: $('hint'),
   cursor: $('cursor'), floaters: $('floaters'), guide: $('guide'), dev: $('dev'),
   resLine: $('resLine'), compareBtn: $('compareBtn'), soundBtn: $('soundBtn'), app: $('app'),
-  fatalMsg: $('fatalMsg'),
+  fatalMsg: $('fatalMsg'), minimap: $('minimap'),
 };
 
 /* ================================================================== *
@@ -593,7 +596,8 @@ function addStains() {
     const gi = stainGroups.length;
     entries.forEach((o, k) => {
       const s = o.s;
-      scl.makeScale(s.r * 2, s.r * 2, 1);
+      const vs = portrait ? P_STAIN : 1;
+      scl.makeScale(s.r * 2 * vs, s.r * 2 * vs, 1);
       spin.makeRotationZ(s.rot);
       pos.makeTranslation(s.x - CX, s.seam ? SEAM_Y : TOP_Y + 0.014, s.y - CY);
       mtx.copy(pos).multiply(flat).multiply(spin).multiply(scl);
@@ -789,6 +793,7 @@ function makeBacklight() {
  * ================================================================== */
 
 let monitorCtx, monitorTex, monitorText = '', monitorDirty = true, monitorAt = 0;
+let monitorGroup = null, monitorRise = 1;   // v3：竖屏清洁时显示器先藏到桌下，洗完再升起来
 const MON = { W: 14.6, H: 8.3, y: 6.9, z: -7.4 };
 function addMonitor() {
   const g = new THREE.Group();
@@ -805,7 +810,7 @@ function addMonitor() {
   const base = new THREE.Mesh(new RoundedBoxGeometry(6.2, 0.24, 3.6, 2, 0.1), dark);
   base.position.set(0, -MON.y + 0.12, -0.6); g.add(base);
   g.position.set(0, MON.y, MON.z); g.rotation.x = -0.05;
-  scene.add(g);
+  scene.add(g); monitorGroup = g;
   // 屏幕在桌面上的一点反光
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(18, 7), new THREE.MeshBasicMaterial({ map: tex(makeGlowCanvas()), color: 0x35d6e8, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
   glow.rotation.x = -Math.PI / 2; glow.position.set(0, 0.014, MON.z + 3.5); scene.add(glow);
@@ -900,7 +905,7 @@ function updateMarkers(now) {
  * 相机：按屏幕比例和 HUD 留白自动取景
  * ================================================================== */
 
-const camS = { pos: new THREE.Vector3(0, 17, 13), tgt: new THREE.Vector3(0, 0.5, 0), followX: 0, limit: 0, dist: 21, dir: new THREE.Vector3(0, 17, 13.2).normalize(), showDist: 40, showDir: new THREE.Vector3(0.3, 0.5, 1).normalize(), showTgt: new THREE.Vector3(0, 3.6, -2.6), band: { top: 0.7, bottom: -0.7 }, show: 0 };
+const camS = { zoomK: 0, zoomWant: 0, panX: 0, idleAt: 0, closeDist: 21, overDist: 21, closeTgt: null, overTgt: null, limitClose: 0, pos: new THREE.Vector3(0, 17, 13), tgt: new THREE.Vector3(0, 0.5, 0), followX: 0, limit: 0, dist: 21, dir: new THREE.Vector3(0, 17, 13.2).normalize(), showDist: 40, showDir: new THREE.Vector3(0.3, 0.5, 1).normalize(), showTgt: new THREE.Vector3(0, 3.6, -2.6), band: { top: 0.7, bottom: -0.7 }, show: 0 };
 const fitCam = new THREE.PerspectiveCamera();
 const BODY_PTS = [], SHOW_PTS = [];
 for (const x of [-KB.bodyW / 2, KB.bodyW / 2]) for (const z of [-KB.bodyD / 2, KB.bodyD / 2]) for (const y of [0, 1.3]) BODY_PTS.push(new THREE.Vector3(x, y, z));
@@ -942,27 +947,33 @@ function hudBand() {
   let bottomPx;
   if (finished) { const rb = document.querySelector('.result-bar'); bottomPx = rb && !dom.result.hidden ? rb.getBoundingClientRect().top : H * 0.8; }
   else bottomPx = document.getElementById('toolbar').getBoundingClientRect().top;
-  const top = Math.max(sl.bottom, 50) + 10, bot = Math.min(bottomPx, H - 40) - 10;
+  let topPx = Math.max(sl.bottom, 50);
+  if (dom.minimap && !dom.minimap.hidden) topPx = Math.max(topPx, dom.minimap.getBoundingClientRect().bottom);
+  const top = topPx + 10, bot = Math.min(bottomPx, H - 40) - 10;
   return { top: 1 - 2 * top / H, bottom: 1 - 2 * bot / H };
 }
 function refit() {
   const band = camS.band = hudBand();
   const yHalf = Math.max(0.2, (band.top - band.bottom) / 2);
   if (portrait) {
-    camS.dir.set(0, 1, 0.6).normalize();
-    // 竖屏微距：一屏大约露出 9u 宽的键区（手指好点），其余靠镜头跟着工具左右平移
-    const P = []; for (const x of [-4.6, 4.6]) for (const z of [-KB.bodyD / 2, KB.bodyD / 2]) for (const y of [0, 1.3]) P.push(new THREE.Vector3(x, y, z));
-    const f = fitView(camS.dir, new THREE.Vector3(0, 0.6, 0), P, 1, yHalf * 0.9);
-    camS.dist = f.d; camS.playTgt = f.tgt;
+    camS.dir.set(0, 1, 0.42).normalize();          // v3：更俯视，键盘铺满宽度
+    // 近景：一屏约露出 6.6u 宽（键帽约是全景的 2.3 倍）；全景：整把键盘。按下推近，松手一会儿拉远
+    const P = []; for (const x of [-3.3, 3.3]) for (const z of [-KB.bodyD / 2, KB.bodyD / 2]) for (const y of [0, 1.3]) P.push(new THREE.Vector3(x, y, z));
+    const f = fitView(camS.dir, new THREE.Vector3(0, 0.6, 0), P, 1, yHalf * 0.92);
+    camS.closeDist = f.d; camS.closeTgt = f.tgt;
+    const o = fitView(camS.dir, new THREE.Vector3(0, 0.6, 0), BODY_PTS, 0.97, yHalf * 0.94);
+    camS.overDist = o.d; camS.overTgt = o.tgt;
+    camS.dist = camS.closeDist; camS.playTgt = camS.closeTgt;
     const hf = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
-    const halfW = camS.dist * Math.tan(hf);
-    camS.limit = Math.max(0, KB.bodyW / 2 - halfW * 0.9);
+    const halfW = camS.closeDist * Math.tan(hf);
+    camS.limitClose = camS.limit = Math.max(0, KB.bodyW / 2 - halfW * 0.85);
     camS.showDir.set(0.12, 0.42, 1).normalize();     // 竖屏：正面略俯视，显示器在上、键盘在下；键盘两头允许略出画
   } else {
     camS.dir.set(0, 17, 13.2).normalize();
     const f = fitView(camS.dir, new THREE.Vector3(0, 0.6, 0), BODY_PTS, 0.92, yHalf * 0.94);
     camS.dist = f.d; camS.playTgt = f.tgt;
-    camS.limit = 0;
+    camS.closeDist = camS.overDist = f.d; camS.closeTgt = camS.overTgt = f.tgt;
+    camS.limit = camS.limitClose = 0;
     camS.showDir.set(0.34, 0.27, 1).normalize();
   }
   const g = fitView(camS.showDir, new THREE.Vector3(0, 3.6, -2.6), SHOW_PTS, portrait ? 1.12 : 0.94, yHalf * 0.97);
@@ -973,15 +984,73 @@ function applyViewOffset() {
   camera.setViewOffset(W, H, 0, yc * H / 2, W, H);
 }
 const _tmpTgt = new THREE.Vector3(), _tmpPos = new THREE.Vector3();
+
+/* v3 竖屏小地图：整把键盘的缩略图，亮点是还没清的脏东西，框是当前看到的范围；点 / 拖它镜头就飞过去 */
+let miniAt = 0, miniDrag = false;
+const MINI_X0 = KB.bodyLeft, MINI_X1 = KB.bodyRight, MINI_Y0 = KB.bodyTop, MINI_Y1 = KB.bodyBottom;
+function drawMinimap() {
+  const cv = dom.minimap;
+  const show = portrait && started && !finished;
+  if (cv.hidden === show) { cv.hidden = !show; refit(); applyViewOffset(); }
+  if (!show) return;
+  const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (cv.width !== Math.round(r.width * dpr)) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height, sx = W / (MINI_X1 - MINI_X0), sy = H / (MINI_Y1 - MINI_Y0);
+  const X = x => (x - MINI_X0) * sx, Y = y => (y - MINI_Y0) * sy;
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = 'rgba(14,17,23,.92)'; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(70,78,96,.55)';
+  for (const k of KB.keys) g.fillRect(X(k.x + 0.06), Y(k.y + 0.06), k.w * sx, k.d * sy);
+  g.fillStyle = 'rgba(70,78,96,.35)'; g.fillRect(X(15.4), Y(0.1), 3.6 * sx, 1.6 * sy);
+  for (const s of state.stains) {
+    if (s.amount <= 0) continue;
+    g.fillStyle = (Rules.STAIN_INFO?.[s.kind]?.color) || '#ddd';
+    g.globalAlpha = 0.45 + 0.55 * Math.min(1, s.amount / s.initial);
+    g.beginPath(); g.arc(X(s.x), Y(s.y), Math.max(1.6 * dpr, s.r * sx * 0.9), 0, Math.PI * 2); g.fill();
+  }
+  g.globalAlpha = 1;
+  // 当前取景范围
+  const midY = (1 - (camS.band.top + camS.band.bottom) / 2) / 2 * window.innerHeight;
+  const a = screenToPlane(0, midY), b = screenToPlane(window.innerWidth, midY);
+  if (a && b) {
+    const x0 = Math.max(MINI_X0, Math.min(a.x, b.x)), x1 = Math.min(MINI_X1, Math.max(a.x, b.x));
+    g.strokeStyle = '#ff2e63'; g.lineWidth = 2 * dpr; g.strokeRect(X(x0) + dpr, dpr, Math.max(4, X(x1) - X(x0) - 2 * dpr), H - 2 * dpr);
+    g.fillStyle = 'rgba(255,46,99,.10)'; g.fillRect(X(x0), 0, X(x1) - X(x0), H);
+  }
+}
+function miniTo(e) {
+  const r = dom.minimap.getBoundingClientRect(), x = MINI_X0 + (e.clientX - r.left) / r.width * (MINI_X1 - MINI_X0);
+  camS.panX = x - CX; camS.zoomWant = 1; camS.idleAt = performance.now();
+}
 function updateCamera(dt, now) {
   const want = finished ? 1 : 0;
   camS.show += (want - camS.show) * Math.min(1, dt * (want ? 1.6 : 4));
-  let target = 0;
-  if (camS.limit > 0 && pointer.plane && !finished) target = Math.max(-camS.limit, Math.min(camS.limit, pointer.plane.x - CX));
-  camS.followX += (target - camS.followX) * Math.min(1, dt * 3.2);
+  // v3 竖屏：按下 / 拖小地图 → 推近；松手约 2.2 秒 → 拉远看全貌
+  if (portrait && started && !finished) {
+    if (pointer.down || miniDrag) { camS.zoomWant = 1; camS.idleAt = now; }
+    else if (now - camS.idleAt > 2200) camS.zoomWant = 0;
+  } else if (!portrait) camS.zoomWant = 0;
+  camS.zoomK += (camS.zoomWant - camS.zoomK) * Math.min(1, dt * (camS.zoomWant ? 3.4 : 1.5));
+  const z = camS.zoomK * camS.zoomK * (3 - 2 * camS.zoomK);
+  // 手指靠近屏幕左右边缘：镜头往那边滑（越靠边越快）
+  if (portrait && pointer.down && !finished && camS.limitClose > 0) {
+    const fx = pointer.clientX / window.innerWidth, edge = 0.24;
+    if (fx < edge) camS.panX -= dt * 10 * (edge - fx) / edge;
+    else if (fx > 1 - edge) camS.panX += dt * 10 * (fx - (1 - edge)) / edge;
+  }
+  camS.panX = Math.max(-camS.limitClose, Math.min(camS.limitClose, camS.panX));
+  camS.followX += (camS.panX * z - camS.followX) * Math.min(1, dt * 4);
+  camS.dist = camS.overDist + (camS.closeDist - camS.overDist) * z;
   // 清洁视角
-  const pt = _tmpTgt.copy(camS.playTgt || new THREE.Vector3(0, 0.6, 0)); pt.x += camS.followX;
+  const base = camS.closeTgt && camS.overTgt ? _tmpTgt.lerpVectors(camS.overTgt, camS.closeTgt, z) : _tmpTgt.copy(camS.playTgt || new THREE.Vector3(0, 0.6, 0));
+  const pt = base; pt.x += camS.followX;
   const pp = _tmpPos.copy(pt).addScaledVector(camS.dir, camS.dist);
+  // 显示器：竖屏清洁时藏起来，洗完升起
+  if (monitorGroup) {
+    monitorRise += (((portrait && !finished) ? 0 : 1) - monitorRise) * Math.min(1, dt * (finished ? 1.8 : 6));
+    monitorGroup.position.y = MON.y - (1 - monitorRise) * (MON.y + MON.H);
+    monitorGroup.visible = monitorRise > 0.02;
+  }
   // 展示视角（缓慢地左右转一点）
   const yaw = Math.sin(now * 0.00013) * (portrait ? 0.06 : 0.12);
   const sd = camS.showDir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
@@ -1060,7 +1129,9 @@ function resetKeys() { press.fill(0); pressT.fill(0); pressHeld.fill(0); pressCu
 let portrait = false, pxPerU = 60;
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
+  const wasPortrait = portrait;
   portrait = h > w * 1.12;
+  if (dom.minimap) dom.minimap.hidden = !(portrait && started && !finished);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, portrait ? 1.5 : 1.6));
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
@@ -1068,10 +1139,12 @@ function resize() {
   camera.updateProjectionMatrix();
   refit(); applyViewOffset();
   updateCamera(0, performance.now()); camera.updateMatrixWorld();
-  if (toolRoot) toolRoot.scale.setScalar(portrait ? 0.80 : 1.0);    // 竖屏键帽更大，工具相应缩小
+  if (toolRoot) toolRoot.scale.setScalar(portrait ? 0.95 : 1.0);
+  if (wasPortrait !== portrait && stainGroups.length) rebuildStains();
   // 估算 1u 对应的屏幕像素（用于 2D 影响圈）
   const p1 = planeToScreen(5, 2.5), p2 = planeToScreen(6, 2.5);
   pxPerU = Math.max(12, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+  if (dom.cursor) updateCursorRadius();
 }
 
 /* ================================================================== *
@@ -1106,6 +1179,7 @@ function onPointerDown(e) {
   pointer.plane = screenToPlane(e.clientX, e.clientY);
   pointer.prevPlane = pointer.plane;
   pointer.travel = 0;
+  if (portrait && pointer.plane && camS.zoomK < 0.5) camS.panX = pointer.plane.x - CX;   // 从全景按下：推近到这里
   dom.cursor.hidden = false;
   dom.cursor.classList.add('is-down');
   audio.sfx.tap(tool);
@@ -1169,6 +1243,9 @@ function setKeySoundLabel() { dom.soundBtn.textContent = keySound === 'mahjong' 
 
 function bindInput() {
   dom.canvas.addEventListener('pointerdown', onPointerDown);
+  dom.minimap.addEventListener('pointerdown', e => { e.preventDefault(); miniDrag = true; miniTo(e); try { dom.minimap.setPointerCapture(e.pointerId); } catch { /* noop */ } });
+  dom.minimap.addEventListener('pointermove', e => { if (miniDrag) miniTo(e); });
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) dom.minimap.addEventListener(t, () => { miniDrag = false; camS.idleAt = performance.now(); });
   window.addEventListener('pointermove', onPointerMove, { passive: true });
   window.addEventListener('pointerup', onPointerUp);
   window.addEventListener('pointercancel', onPointerUp);
@@ -1251,7 +1328,7 @@ function setTool(t) {
 }
 
 function updateCursorRadius() {
-  const r = Rules.TOOLS[tool].radius * pxPerU * 2;
+  const r = Rules.TOOLS[tool].radius * reach() * pxPerU * 2;
   dom.cursor.style.width = r + 'px'; dom.cursor.style.height = r + 'px';
 }
 
@@ -1517,6 +1594,12 @@ function step(now, dt) {
   if (started && !finished && !overlayOpen()) Rules.tick(state, dt);
 
   updateCamera(dt, now);
+  // v3：镜头会推近拉远，影响圈大小跟着当前缩放走
+  if (portrait && started && !finished) {
+    camera.updateMatrixWorld();
+    const p1 = planeToScreen(5, 2.5), p2 = planeToScreen(6, 2.5), u = Math.max(12, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+    if (Math.abs(u - pxPerU) > 0.8) { pxPerU = u; updateCursorRadius(); }
+  }
   updateToolCursor(dt);
   if (finale) updateFinale(dt);
   updateKeyPress(dt);
@@ -1536,7 +1619,7 @@ function step(now, dt) {
   let active = false, speed = 0;
   if (pointer.down && pointer.plane && pointer.inside && started && !finished && !overlayOpen()) {
     active = true; speed = pointer.speed;
-    const events = Rules.applyStroke(state, { tool, x: pointer.plane.x, y: pointer.plane.y, dt, speed });
+    const events = Rules.applyStroke(state, { tool, x: pointer.plane.x, y: pointer.plane.y, dt, speed, reach: reach() });
     if (events.length) handleEvents(events, speed);
     // 工具专属偶发音效（节流在 audio.js 内）
     if (tool === 'cloth' && speed > 1.4) audio.sfx.squeak();
@@ -1554,6 +1637,7 @@ function step(now, dt) {
   updateGlow(now / 1000);
   updateGuide();
   if (now - oledAt > 100) { updateOled(now); oledAt = now; }
+  if (now - miniAt > 120) { drawMinimap(); miniAt = now; }
   if (monitorDirty || now - monitorAt > (finished ? 260 : 400)) { drawMonitor(now); monitorAt = now; monitorDirty = false; }
   const ht = hintText(); if (dom.hint.textContent !== ht) dom.hint.textContent = ht;
 

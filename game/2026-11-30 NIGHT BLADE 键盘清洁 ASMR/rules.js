@@ -275,7 +275,7 @@ export function applyStroke(state, stroke) {
     if (s.amount <= 0) continue;
     const dx = s.x - x, dy = s.y - y;
     // 污渍自身半径的一半计入命中范围，让大污渍边缘也能被带到
-    const R = spec.radius + s.r * 0.5;
+    const R = spec.radius * (stroke.reach || 1) + s.r * 0.5;   // reach：竖屏时工具作用范围放大
     const d2 = dx * dx + dy * dy;
     if (d2 > R * R) continue;
 
