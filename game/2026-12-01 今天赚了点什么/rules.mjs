@@ -50,16 +50,22 @@ export function clockIn(book,settings,start,now){
   const last=ledger(book,now);
   book.past+=last.earned;
   book.settings={...settings};
-  book.shift={...settings,start:Math.max(start,last.end),stop:null};
+  book.shift={...settings,start:Math.max(start,last.end),stop:null,purchases:{}};
   return true;
 }
 export function clockOut(book,now){
   if(!book.shift||ledger(book,now).done)return false;
   book.shift.stop=Math.max(book.shift.start,now);return true;
 }
-export function redeem(book,id,now){
+export function shiftPurchases(book,legacy={}){
+  if(!book.shift)return {};
+  return book.shift.purchases??(book.past===0?book.counts:legacy);
+}
+export function redeem(book,id,now,legacy={}){
   const item=GOODS.find(g=>g.id===id);
   if(!item||!book.shift||ledger(book,now).balance<item.cents)return false;
+  const purchases=book.shift.purchases??={...shiftPurchases(book,legacy)};
+  purchases[id]=(purchases[id]||0)+1;
   book.spent+=item.cents;book.counts[id]=(book.counts[id]||0)+1;return true;
 }
 export function waitText(ms){

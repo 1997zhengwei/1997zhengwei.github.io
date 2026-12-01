@@ -1,4 +1,4 @@
-import {GOODS,SHOP_IDS,goodsOf,itemBy,validSettings,emptyBook,clockIn,clockOut,canClockIn,updatePay,ledger,redeem,waitText,price} from './rules.mjs';
+import {GOODS,SHOP_IDS,goodsOf,itemBy,validSettings,emptyBook,clockIn,clockOut,canClockIn,updatePay,ledger,redeem,shiftPurchases,waitText,price} from './rules.mjs';
 import {streetAudio,AMBIENCES,TRACKS} from './sounds.mjs';
 import {makeWorld} from './scene.mjs';
 import {workshop} from './workshop.mjs';
@@ -121,7 +121,7 @@ function showAct(id,kind){
 let buying=false;
 async function buy(id){
  if(buying)return;buying=true;try{
- if(await atomic(b=>redeem(b,id,Date.now()))){day.got[id]=(day.got[id]||0)+1;saveDay();showAct(id,'purchase')}else{paint();note('余额还差一点')}
+ if(await atomic(b=>redeem(b,id,Date.now(),dayNote().got))){showAct(id,'purchase')}else{paint();note('余额还差一点')}
  }finally{buying=false}
 }
 function openShelf(){
@@ -192,10 +192,10 @@ $('clock-form').onsubmit=async e=>{e.preventDefault();const now=Date.now(),d=new
  else $('form-error').textContent='请核对工时、月薪和本班起算时间。';
 };
 function offworkPanel(){
- const l=ledger(book),got=GOODS.filter(g=>day.got[g.id]);
+ const l=ledger(book),purchased=shiftPurchases(book,dayNote().got),got=GOODS.filter(g=>purchased[g.id]);
  panel('offwork','下班啦！','<div class="offwork"><small>今天赚了</small><strong>¥'+total(l.earned)+'</strong>'+
  '<div class="off-lines"><div><span>🐟 带薪摸鱼</span><b>'+hm(day.slack)+'</b></div><div><span>⏱ 上班时长</span><b>'+hm(l.elapsed)+'</b></div><div><span>💰 摸鱼也算钱</span><b>¥'+total(Math.floor(l.rate*day.slack))+'</b></div></div>'+
- (got.length?'<div class="off-got">'+got.map(g=>thumb(g)+'<em>×'+day.got[g.id]+'</em>').join('')+'</div><p>今天换回来的小快乐</p>':'<p>今天一样都没换，钱都攒着呢</p>')+
+ (got.length?'<div class="off-got">'+got.map(g=>thumb(g)+'<em>×'+purchased[g.id]+'</em>').join('')+'</div><p>今天换回来的小快乐</p>':'<p>今天一样都没换，钱都攒着呢</p>')+
  '</div><div class="sheet-actions"><button class="primary" id="bye">明天见 👋</button></div>');
  $('bye').onclick=()=>{quietTap();closePanel()};
 }

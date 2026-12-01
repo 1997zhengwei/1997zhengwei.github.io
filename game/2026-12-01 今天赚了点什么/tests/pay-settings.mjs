@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {emptyBook, clockIn, clockOut, ledger, redeem, updatePay} from '../rules.mjs';
+import {emptyBook, clockIn, clockOut, ledger, redeem, shiftPurchases, updatePay} from '../rules.mjs';
 
 const start=new Date(2026,0,5,9).getTime(), oneHour=3600000, now=start+oneHour;
 const book=emptyBook(), normal={...book.settings}, lower={...normal,salary:2200};
@@ -11,11 +11,19 @@ assert.equal(ledger(book,now).balance,1200);
 assert.equal(book.shift.salary,8800);
 const resumed=JSON.parse(JSON.stringify(book));
 assert.equal(resumed.settings.salary,2200);
+assert.deepEqual(shiftPurchases(resumed,{}),{ticket:1});
+const legacy=JSON.parse(JSON.stringify(resumed));
+delete legacy.shift.purchases;
+assert.deepEqual(shiftPurchases(legacy),{ticket:1});
+legacy.past=5000;
+assert.ok(redeem(legacy,'candy',now,{ticket:1}));
+assert.deepEqual(shiftPurchases(legacy),{ticket:1,candy:1});
 assert.ok(clockOut(resumed,now));
 const tomorrow=start+24*oneHour;
 assert.ok(clockIn(resumed,resumed.settings,tomorrow,tomorrow));
 assert.equal(ledger(resumed,tomorrow+oneHour).balance,2450);
 assert.equal(resumed.counts.ticket,1);
+assert.deepEqual(shiftPurchases(resumed),{});
 assert.equal(updatePay(book,{...normal,salary:6688},now),'current');
 assert.equal(ledger(book,now).balance,0);
 assert.equal(updatePay(book,{...normal,salary:0},now),false);
