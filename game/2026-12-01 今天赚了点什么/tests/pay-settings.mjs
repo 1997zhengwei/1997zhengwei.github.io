@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import {emptyBook, clockIn, clockOut, ledger, redeem, updatePay} from '../rules.mjs';
+
+const start=new Date(2026,0,5,9).getTime(), oneHour=3600000, now=start+oneHour;
+const book=emptyBook(), normal={...book.settings}, lower={...normal,salary:2200};
+assert.ok(clockIn(book,normal,start,start));
+assert.equal(ledger(book,now).balance,5000);
+assert.ok(redeem(book,'ticket',now));
+assert.equal(updatePay(book,lower,now),'deferred');
+assert.equal(ledger(book,now).balance,1200);
+assert.equal(book.shift.salary,8800);
+const resumed=JSON.parse(JSON.stringify(book));
+assert.equal(resumed.settings.salary,2200);
+assert.ok(clockOut(resumed,now));
+const tomorrow=start+24*oneHour;
+assert.ok(clockIn(resumed,resumed.settings,tomorrow,tomorrow));
+assert.equal(ledger(resumed,tomorrow+oneHour).balance,2450);
+assert.equal(resumed.counts.ticket,1);
+assert.equal(updatePay(book,{...normal,salary:6688},now),'current');
+assert.equal(ledger(book,now).balance,0);
+assert.equal(updatePay(book,{...normal,salary:0},now),false);
+assert.equal(book.settings.salary,6688);
+console.log('Passed deferred pay, same-shift pay, zero-balance boundary, next-day carry and invalid inputs.');

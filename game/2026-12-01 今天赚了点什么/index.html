@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="application-name" content="payday-parade"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#87eee7"><title>今天赚了点什么 · 愿望街</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<body><main id="app">
+<div id="world" aria-label="紫色棋盘上的方块愿望街"></div><div id="fallback" hidden></div>
+<div id="street-labels" aria-label="路边橱窗" hidden></div>
+<header><div class="brand"><span class="brand-icon" data-icon="star"></span><span>愿望街</span></div>
+<div class="shiftbar" id="shiftbar" hidden><span id="clock-icon" data-icon="clock"></span><span id="time-left"></span><i><b id="shift-fill"></b></i></div>
+<div class="tools"><button class="wallet" id="wallet" aria-label="查看我的小桌"><i class="coin">¥</i><b id="wallet-amount">0.00</b></button><button class="round" id="mute" aria-label="声音开关"></button><button class="round" id="settings" aria-label="设置" title="设置" data-icon="gear"></button></div></header>
+<section class="dock" id="welcome">
+<form id="clock-form">
+<div class="form-head"><div><span class="kicker"><i></i> 上班打卡</span><h1>今天赚了点什么<span>？</span></h1></div><button type="button" class="gear settings look-btn" id="look-open" aria-label="换形象">👤<span class="lb"> 形象</span></button><button type="button" class="gear settings" id="more" aria-expanded="false" aria-label="设置工作天数和起算时间"><span id="start-label">从现在算</span><i data-icon="sliders"></i></button></div>
+<div class="form-main"><label>我的月薪<span class="field"><b>¥</b><input id="salary" type="number" inputmode="decimal" min="1" max="10000000" step="0.01" required value="8800"></span></label><label>每日工时<span class="field"><input id="hours" type="number" inputmode="decimal" min=".5" max="24" step=".1" required value="8"><b>小时</b></span></label><button class="primary" type="submit"><span data-icon="play"></span>开始计时</button></div>
+<div id="options" hidden><label>每月工作天数<input id="days" type="number" min="1" max="31" step="1" value="22" required></label><label>起算时间<select id="origin"><option value="now">从现在开始</option><option value="time">从今天上班算起</option></select></label><label id="start-wrap" hidden>上班时间<input id="start-time" type="time" value="09:00"></label></div>
+<div id="form-error" role="alert"></div></form></section>
+<section class="dock" id="avatar" hidden><div class="form-head"><div><span class="kicker"><i></i> 先捏个自己</span><h2 class="look-title">今天的我</h2></div><button type="button" class="gear settings" id="look-random">🎲 随机</button></div>
+<div id="look-tabs"></div><div id="look-opts"></div><button type="button" class="primary look-go" id="look-done">就这样！</button></section>
+<section class="dock" id="live" hidden>
+<div id="ride-hud" hidden><div class="steering"><div id="stick" role="group" aria-label="方向摇杆，拖动骑行"><i></i><b id="stick-knob"></b></div><small><span class="keys">WASD · </span>拖动骑行</small></div>
+<button id="near-shop" hidden><i data-icon="shop"></i><span><small id="near-price"></small><strong id="near-name"></strong></span><b>›</b></button></div>
+<div class="earned"><span class="kicker"><i></i><span id="earned-label">本班已赚</span></span><strong id="earnings">¥0.00</strong><small id="slack"></small></div><div class="goal"><div class="goal-head"><button id="wish-name">蜜桃水果糖</button><b id="wish-cost"></b></div><div class="meter"><i id="wish-fill"></i></div><small id="wish-eta"></small></div><div class="live-actions"><button id="action" class="primary"></button><button id="choose" class="secondary">换个愿望</button></div></section>
+<div class="side-tools" id="side-tools" hidden><button class="round" id="shelf" aria-label="我的小桌" title="我的小桌" data-icon="shelf"></button><button class="round" id="shift-menu" aria-label="班次详情" title="班次详情" data-icon="clock"></button><button class="round" id="ambience" aria-label="陪伴声音" title="陪伴声音" data-icon="headphones"></button></div>
+<div id="scrim" hidden><section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="sheet-head"><h2 id="sheet-title"></h2><button class="round close" id="close" aria-label="关闭" data-icon="x"></button></div><div id="sheet-body"></div></section></div>
+<div id="toast" role="status" hidden></div>
+<button id="mode-btn" hidden></button>
+<div id="auto-chip" hidden>🚲 自己逛着呢</div>
+</main><script type="module" src="game.mjs"></script></body></html>
+
