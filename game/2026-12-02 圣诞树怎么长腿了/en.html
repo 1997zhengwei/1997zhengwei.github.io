@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="application-name" content="walking-tree-3d">
+<meta name="application-version" content="2.1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d1a22">
+<title>Did That Tree Just Move?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 6 16h5l-7 9h24l-7-9h5z' fill='%232f8552'/%3E%3Crect x='11' y='25' width='4' height='5' fill='%23111'/%3E%3Crect x='17' y='25' width='4' height='5' fill='%23111'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="src/style.css?v=2.1.0">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<main id="app">
+  <canvas id="stage" aria-label="Santa sneaks through a dollhouse disguised as a Christmas tree."></canvas>
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="bubbles" aria-hidden="true"></div>
+  <div id="pops" aria-hidden="true"></div>
+
+  <header id="hud" hidden>
+    <button id="menuBtn" class="round" aria-label="All houses"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></button>
+    <div id="lvChip"><b id="lvNum">1</b><span id="lvName"></span></div>
+    <div id="dawn" title="Time until dawn">
+      <svg class="moon" viewBox="0 0 24 24"><path d="M15 3a9 9 0 1 0 6 15A8 8 0 0 1 15 3z"/></svg>
+      <div class="bar"><i id="dawnFill"></i></div>
+      <b id="secs">24</b>
+    </div>
+    <button id="soundBtn" class="round" aria-label="Sound"><svg viewBox="0 0 24 24"><path class="spk" d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+  </header>
+  <div id="cookieRow" hidden></div>
+
+  <footer id="ctrl" hidden>
+    <p id="roomHint" hidden></p>
+    <div id="holdBtn" data-state="go">
+      <svg class="boot" viewBox="0 0 32 32"><path d="M9 3h9v14c3 0 9 1 10 6v3H6l-1-3c2-1 4-2 4-5z"/><path class="fur" d="M8 6h11v4H8z"/></svg>
+      <span id="holdText">Hold to sneak</span>
+    </div>
+  </footer>
+  <div id="hand" hidden aria-hidden="true"><span></span></div>
+
+  <section id="title">
+    <div class="title-top">
+      <h1><span class="l1">Did That Tree</span><span class="l2">Just Move<em>?</em></span></h1>
+    </div>
+    <div class="title-bottom">
+      <button id="startBtn" class="primary">Start sneaking</button>
+      <button id="levelsBtn" class="ghost">All houses</button>
+    </div>
+  </section>
+
+  <section id="levels" role="dialog" aria-modal="true" aria-label="Christmas Eve Delivery List" hidden>
+    <div class="sheet">
+      <h2>Christmas Eve Delivery List</h2>
+      <div id="grid"></div>
+      <button id="levelsClose" class="ghost">Back</button>
+    </div>
+  </section>
+
+  <section id="result" hidden>
+    <div class="card">
+      <div id="rStars"><i></i><i></i><i></i></div>
+      <h2 id="rTitle"></h2>
+      <p id="rLine"></p>
+      <div class="btns">
+        <button id="rAgain" class="ghost">Replay</button>
+        <button id="rNext" class="primary">Next house</button>
+      </div>
+    </div>
+  </section>
+</main>
+<script type="module" src="src/main.mjs?v=2.1.0"></script>
+</body>
+</html>
