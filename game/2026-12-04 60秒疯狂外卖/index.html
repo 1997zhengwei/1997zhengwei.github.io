@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#1c2338"><meta name="application-name" content="bay-delivery-v0.3.1"><title>60秒疯狂外卖 · 湾城夜市</title><link rel="icon" href="data:,"><link rel="stylesheet" href="src/style.css?v=4"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
+<body><main id="frame">
+ <canvas id="world" aria-label="湾城小镇，按住给油，左右拖动转向"></canvas>
+ <div class="shade"></div><div id="lines"></div>
+ <div id="hud">
+  <div id="timer"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27"/><circle id="ring" cx="32" cy="32" r="27"/></svg><b id="time">60</b></div>
+  <div id="score"><span class="coin">¥</span><strong id="cash">0</strong></div>
+  <div id="combo"><b id="mult">×1</b><i><em id="comboBar"></em></i></div>
+ </div>
+ <div id="side"><canvas id="mini" width="180" height="180" aria-label="小镇地图"></canvas><button id="mute" aria-label="切换声音"></button><div id="shield" hidden></div></div>
+ <div id="floaters" aria-live="polite"></div>
+ <div id="cards"></div>
+ <div id="hint" hidden><i></i></div>
+ <section id="title" class="overlay">
+  <div class="logo"><span class="num">60<sup>″</sup></span><div><b>疯狂外卖</b><small>BAY CITY RUSH</small></div></div>
+  <div class="rank" id="rankTitle"></div>
+  <div id="record"></div>
+  <div class="go"><i class="hand"></i><span>按住出发</span></div>
+  <button id="garageOpen" class="ghost"><span>🛠</span><b id="walletTitle">¥0</b></button>
+ </section>
+ <section id="result" class="overlay" hidden>
+  <div class="card">
+   <small>今晚收入</small>
+   <strong id="final">¥0</strong>
+   <div id="stars"><i></i><i></i><i></i></div>
+   <div id="goals"></div>
+   <div id="newbest" hidden>新纪录！</div>
+   <div id="chips"></div>
+   <div class="rank" id="rankResult"></div>
+   <div class="actions"><button id="again">再来一局</button><button id="garageResult" class="ghost"><span>🛠</span><b id="walletResult">¥0</b></button></div>
+  </div>
+ </section>
+ <dialog id="garage" aria-labelledby="garageTitle">
+  <div class="sheethead"><h1 id="garageTitle">改装铺</h1><strong id="funds"></strong><button id="garageClose" aria-label="关闭">×</button></div>
+  <canvas id="blueprint" width="720" height="240" aria-label="小摩托改装预览"></canvas>
+  <div id="parts"></div>
+  <button id="garageBack">骑上街</button>
+ </dialog>
+ <div id="error" hidden></div>
+</main><script type="module" src="src/main.mjs?v=4"></script></body></html>
