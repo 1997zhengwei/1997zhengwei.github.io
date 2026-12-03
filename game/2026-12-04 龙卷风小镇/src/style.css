@@ -1,0 +1,544 @@
+/* Interface follows the Loopit kit rules (shared/kit/README.md): fixed positions,
+   white stroked text without plates on the scene, a light chip row on top, a dark
+   feathered goal bar centred near the top, thick buttons with a same-hue edge, and
+   colours taken from the scene (roof orange, sky blue, sand, grass). */
+:root {
+  --accent: #e2724e; /* roof orange, softened */
+  --accent-edge: #a54a2e;
+  --side: #4b97d6; /* sky blue */
+  --side-edge: #2a679e;
+  --panel: #fff8ea; /* sand light */
+  --panel-ink: #2f3a40;
+  --panel-head: #3d9be0;
+  --panel-head-ink: #ffffff;
+  --pick: #ffc83a; /* yellow car */
+  --gold: #ffd54a;
+  --stroke: #1e2b33;
+  font-family: 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  font-weight: 800;
+  touch-action: none;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #1888f0;
+  user-select: none;
+}
+#game {
+  position: relative;
+  height: 100%;
+  width: min(100vw, 72dvh);
+  overflow: hidden;
+  background: #9be2ff;
+  container-type: inline-size;
+  color: #fff;
+}
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* text that sits straight on the scene: white with a thin dark stroke, no plate */
+.ink,
+#hint,
+.pop,
+#reveal strong,
+#reveal small,
+#goal .also {
+  color: #fff;
+  -webkit-text-stroke: 3px var(--stroke);
+  paint-order: stroke fill;
+}
+
+/* ── top chip row: light, translucent, never into the 200×68 host capsule ── */
+#hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#wallet {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(8px, env(safe-area-inset-left));
+  right: 208px;
+  display: grid;
+  grid-template-columns: 55px max-content;
+  justify-content: start;
+  gap: 4px;
+}
+.chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 3px 5px;
+  border-radius: 999px;
+  background: rgba(30, 60, 90, 0.32);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  font: 900 16px/1.25 system-ui;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  -webkit-text-stroke: 3px var(--stroke);
+  paint-order: stroke fill;
+  white-space: nowrap;
+}
+.chip .ic {
+  font-style: normal;
+  font-size: 14px;
+  -webkit-text-stroke: 0;
+}
+#timeChip { position: relative; }
+@container (max-width: 355px) {
+  #wallet { top: max(6px, env(safe-area-inset-top)); grid-template-columns: max-content; gap: 2px; }
+  #timeChip { width: 55px; }
+  .chip { padding-block: 1px; }
+}
+#timeChip.low b {
+  color: #ff6b5a;
+  animation: beat 0.6s infinite;
+  display: inline-block;
+}
+#timeChip.gain {
+  animation: gain 0.6s ease-out;
+}
+@keyframes beat {
+  50% {
+    transform: scale(1.15);
+  }
+}
+@keyframes gain {
+  35% {
+    background: rgba(70, 190, 90, 0.6);
+  }
+}
+.plus {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 2px);
+  font: 900 16px system-ui;
+  color: #8dff8a;
+  -webkit-text-stroke: 4px var(--stroke);
+  paint-order: stroke fill;
+  animation: rise 1.4s ease-out forwards;
+}
+@container (max-width: 355px) {
+  .plus { left: calc(100% + 3px); top: 0; font-size: 12px; }
+}
+@keyframes rise {
+  0% {
+    transform: translateY(10px) scale(0.6);
+    opacity: 0;
+  }
+  15% {
+    transform: translateY(0) scale(1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-24px) scale(1);
+    opacity: 0;
+  }
+}
+
+/* ── goal bar: centred just under the capsule height, dark feathered, white bold ── */
+#goal {
+  position: absolute;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 210px;
+  padding: 7px 22px 8px;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at center, rgba(24, 32, 40, 0.72) 55%, rgba(24, 32, 40, 0) 100%);
+  display: grid;
+  grid-template-rows: 28px 7px auto;
+  align-items: center;
+  justify-items: center;
+  gap: 4px;
+  font-size: 16px;
+}
+#goal .row {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+#goal .row img {
+  width: 30px;
+  height: 30px;
+  margin: -6px 0;
+}
+#goalAmount {
+  color: var(--gold);
+  font: 900 15px system-ui;
+}
+#goalBar {
+  display: block;
+  width: 150px;
+  height: 7px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+}
+#goalBar s {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--gold), #ff9a4a);
+  border-radius: 4px;
+  transition: width 0.15s;
+}
+#goal .also {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  -webkit-text-stroke: 2px var(--stroke);
+}
+#goal .also img {
+  width: 26px;
+  height: 26px;
+  margin: -6px 0;
+}
+
+/* ── one hint at a time, white stroked, no plate ── */
+#hint {
+  position: absolute;
+  top: 158px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 17px;
+  white-space: nowrap;
+  animation: hintIn 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+#hint img {
+  width: 40px;
+  height: 40px;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+@keyframes hintIn {
+  from {
+    transform: translateX(-50%) scale(0.6);
+    opacity: 0;
+  }
+}
+
+/* Gate feedback temporarily occupies the existing goal title row. */
+#goal:has(#reveal:not([hidden])) .row { visibility: hidden; }
+#reveal {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: revealIn 0.18s ease-out;
+}
+#reveal img {
+  width: 28px;
+  height: 28px;
+}
+#reveal strong {
+  font-size: 15px;
+  -webkit-text-stroke: 2px var(--stroke);
+}
+#reveal small {
+  font: 900 14px system-ui;
+  color: #8dff8a;
+  -webkit-text-stroke: 2px var(--stroke);
+}
+@keyframes revealIn {
+  from {
+    transform: translateY(3px);
+    opacity: 0;
+  }
+}
+
+/* ── world pops ── */
+#pops {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.pop {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font: 900 16px system-ui;
+}
+.pop img {
+  width: 44px;
+  height: 44px;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+.pop.big img {
+  width: 66px;
+  height: 66px;
+}
+.pop b {
+  color: var(--gold);
+}
+.pop.pts {
+  font-size: 14px;
+  color: var(--gold);
+}
+
+/* ── left side system button: thick, same-hue edge, sinks when pressed ── */
+#side {
+  position: absolute;
+  left: 10px;
+  top: 42%;
+  display: grid;
+  gap: 10px;
+}
+.side3d {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  border: 2.5px solid var(--side-edge);
+  background: linear-gradient(var(--side), #3f87c4);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.4),
+    0 5px 0 var(--side-edge);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.side3d svg {
+  width: 26px;
+  height: 26px;
+  filter: drop-shadow(0 1.5px 0 var(--side-edge));
+}
+.side3d:active {
+  transform: translateY(4px);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.4),
+    0 1px 0 var(--side-edge);
+}
+
+/* ── floating stick: translucent ring, the scene shows through ── */
+#stick {
+  position: absolute;
+  width: 88px;
+  height: 88px;
+  margin: -44px 0 0 -44px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+}
+#stick b {
+  position: absolute;
+  left: 26px;
+  top: 26px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+/* ── thick main button ── */
+.btn3d {
+  width: 100%;
+  min-height: 56px;
+  border-radius: 18px;
+  border: 3px solid var(--accent-edge);
+  background: linear-gradient(#ec8a63, var(--accent));
+  box-shadow:
+    inset 0 4px 0 rgba(255, 255, 255, 0.38),
+    0 6px 0 var(--accent-edge);
+  color: #fff;
+  font-size: 26px;
+  font-weight: 900;
+  -webkit-text-stroke: 4px var(--accent-edge);
+  paint-order: stroke fill;
+  letter-spacing: 0.1em;
+}
+.btn3d:active {
+  transform: translateY(5px);
+  box-shadow:
+    inset 0 4px 0 rgba(255, 255, 255, 0.38),
+    0 1px 0 var(--accent-edge);
+}
+.btn3d:disabled {
+  opacity: 0.6;
+}
+
+/* ── title, start and result panels ── */
+#intro,
+#results {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  padding-bottom: max(22px, 5%);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, rgba(10, 40, 70, 0.35));
+}
+h1 {
+  position: absolute;
+  top: 9%;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font: 900 clamp(42px, 14cqw, 60px) 'PingFang SC', 'Microsoft YaHei', system-ui;
+  color: #fff;
+  -webkit-text-stroke: 8px #1d5a8c;
+  paint-order: stroke fill;
+  text-shadow: 0 6px 0 #1d5a8c;
+  letter-spacing: 0.04em;
+}
+h1 span {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 0.55em;
+  color: var(--gold);
+  -webkit-text-stroke: 6px #a54a2e;
+  text-shadow: 0 4px 0 #a54a2e;
+  transform: rotate(-6deg) translateY(-10px);
+}
+.panel {
+  width: 86%;
+  border-radius: 22px;
+  background: var(--panel);
+  color: var(--panel-ink);
+  overflow: hidden;
+  box-shadow:
+    0 6px 0 rgba(20, 60, 90, 0.35),
+    0 14px 30px rgba(10, 30, 50, 0.3);
+  border: 3px solid #ffffff;
+}
+.panel .head {
+  background: var(--panel-head);
+  color: var(--panel-head-ink);
+  text-align: center;
+  padding: 9px 12px;
+  font-size: 18px;
+  -webkit-text-stroke: 3px #23699f;
+  paint-order: stroke fill;
+}
+.panel .body {
+  padding: 12px 16px 18px;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  text-align: center;
+}
+.panel p {
+  margin: 0;
+  font-size: 14px;
+  color: #6b6152;
+}
+#best {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: #6b6152;
+}
+#best img {
+  width: 34px;
+  height: 34px;
+}
+#best:empty {
+  display: none;
+}
+#reached {
+  display: grid;
+  justify-items: center;
+  margin-top: -4px;
+}
+#reached img {
+  width: 110px;
+  height: 110px;
+  margin: -8px 0 -6px;
+  filter: drop-shadow(0 5px 5px rgba(36, 67, 77, 0.3));
+}
+#reached strong {
+  font: 900 36px 'PingFang SC', 'Microsoft YaHei', system-ui;
+  color: var(--panel-head);
+  line-height: 1.1;
+}
+/* ten rings as a little track of dots: lit up to where you got */
+#trail {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+#trail li {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #e3ddd0;
+  border: 2px solid #cfc6b4;
+}
+#trail li.on {
+  background: var(--pick);
+  border-color: #d69a1c;
+}
+#trail li.here {
+  width: 22px;
+  height: 22px;
+  background: var(--accent);
+  border-color: var(--accent-edge);
+  box-shadow: 0 0 0 3px rgba(226, 114, 78, 0.25);
+}
+#stars {
+  display: flex;
+  gap: 6px;
+}
+#stars svg {
+  width: 36px;
+  height: 36px;
+  fill: #e3ddd0;
+  stroke: #b5aa94;
+  stroke-width: 1.6;
+}
+#stars svg.on {
+  fill: var(--pick);
+  stroke: #c98a12;
+}
+#summary {
+  font-size: 14px;
+  color: #6b6152;
+}
+#summary b {
+  color: var(--panel-ink);
+  font-size: 18px;
+}
+
+/* the side button belongs to the play screen; panels own the title and results */
+#game:has(#intro:not([hidden])) #side,
+#game:has(#results:not([hidden])) #side {
+  display: none;
+}

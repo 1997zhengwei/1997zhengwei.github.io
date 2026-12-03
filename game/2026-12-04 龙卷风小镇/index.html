@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#1888f0" />
+    <meta name="application-name" content="tornado-town-v0.7.1" />
+    <title>龙卷风小镇</title>
+    <link rel="stylesheet" href="src/style.css" />
+    <script type="importmap">
+      { "imports": { "three": "./vendor/three.module.js" } }
+    </script>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <main id="game">
+      <canvas id="world" aria-label="龙卷风小镇"></canvas>
+      <!-- Layout follows the Loopit kit: a light chip row at the top (clear of the
+           host's 200×68 capsule on the right), the goal bar centred just below it,
+           one stroked hint line under that, side button on the left, centre empty. -->
+      <section id="hud" hidden>
+        <div id="wallet">
+          <span class="chip" id="timeChip"><i class="ic">⏱</i><b id="time">32</b></span>
+          <span class="chip" id="scoreChip"><i class="ic">🌪️</i><b id="score">0</b></span>
+        </div>
+        <div id="goal">
+          <div class="row"><img id="goalIcon" alt="" /><span id="goalText">冲开 村子</span><b id="goalAmount"></b></div>
+          <div id="reveal" role="status" hidden><img alt="" /><strong></strong><small></small></div>
+          <i id="goalBar"><s></s></i>
+          <div class="also"><span>下一个能卷</span><img id="nextImg" alt="" /></div>
+        </div>
+        <div id="hint" hidden></div>
+      </section>
+      <div id="pops"></div>
+      <div id="stick" hidden><b></b></div>
+      <aside id="side"><button id="mute" class="side3d" aria-label="声音"></button></aside>
+      <section id="intro">
+        <h1>龙卷风<span>小镇</span></h1>
+        <div class="panel">
+          <div class="head">拖动走，比你小的全卷走</div>
+          <div class="body">
+            <p>分数够了冲开下一圈，还能加时间</p>
+            <div id="best"></div>
+            <button id="start" class="btn3d" disabled>开始</button>
+          </div>
+        </div>
+      </section>
+      <section id="results" hidden>
+        <div class="panel">
+          <div class="head">本局到达</div>
+          <div class="body">
+            <div id="reached"></div>
+            <ol id="trail"></ol>
+            <div id="stars"></div>
+            <p id="summary"></p>
+            <button id="again" class="btn3d">再来一局</button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="src/main.mjs"></script>
+  </body>
+</html>
