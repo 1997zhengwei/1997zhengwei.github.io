@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="application-name" content="purrfect-cozy">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#f6e7d2">
+<title>午后猫爪屋</title>
+<link rel="icon" href="assets/storybook_kitten_front.png">
+<link rel="stylesheet" href="src/style.css?v=2.2.0">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<main id="app">
+  <canvas id="stage" aria-label="小猫的家：点地板走过去，点小猫摸摸它，点玩具去玩"></canvas>
+  <div id="glow" aria-hidden="true"></div>
+  <div id="fx" aria-hidden="true"></div>
+
+  <!-- 顶部：呼噜值 -->
+  <header id="hud" hidden>
+    <button id="back" class="round" aria-label="回到房间" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div id="purr" title="呼噜值">
+      <span class="purr-face" aria-hidden="true"><img src="assets/storybook_kitten_front.png" alt=""></span>
+      <span class="purr-bar"><i id="purrFill"></i></span>
+      <b id="purrLv">1</b>
+    </div>
+    <div id="matChip" hidden><img id="matIcon" alt=""><span class="mat-bar"><i id="matFill"></i></span></div>
+    <button id="gear" class="round" aria-label="声音设置"><svg viewBox="0 0 24 24"><path d="M5 10h3l4-4v12l-4-4H5z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/><path d="M18 7a7 7 0 0 1 0 10"/></svg></button>
+  </header>
+
+  <!-- 底部：玩具栏（房间） / 换新（近景） -->
+  <nav id="tray" hidden aria-label="玩具"></nav>
+  <button id="renew" class="round big" hidden aria-label="换个新的"><svg viewBox="0 0 24 24"><path d="M19 8a8 8 0 1 0 1 6"/><path d="M20 3v5h-5"/></svg></button>
+  <div id="hint" hidden><span class="hand" aria-hidden="true"></span><span id="hintText"></span></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="fade" aria-hidden="true"></div>
+
+  <!-- 封面 -->
+  <section id="home">
+    <img class="cover" src="assets/purrfect_storybook_cover.png" alt="">
+    <div class="home-top"><small>PURRFECT SCRATCH</small><h1>午后猫爪屋</h1></div>
+    <div class="home-bottom">
+      <button id="start" class="primary">进猫屋 <span aria-hidden="true">🐾</span></button>
+    </div>
+  </section>
+
+  <!-- 声音 -->
+  <section id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="card">
+      <h2 id="sheetTitle">声音</h2>
+      <div id="sliders"></div>
+      <div class="row"><button id="testMeow" class="ghost">喵一声</button><button id="testPurr" class="ghost">听呼噜</button></div>
+      <button id="closeSheet" class="primary">好</button>
+    </div>
+  </section>
+  <div id="error" hidden>这台设备暂时画不出 3D 小屋，换个浏览器试试。</div>
+</main>
+<script type="module" src="src/main.mjs?v=2.2.0"></script>
+</body>
+</html>
