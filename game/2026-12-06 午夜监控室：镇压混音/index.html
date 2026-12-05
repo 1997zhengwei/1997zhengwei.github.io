@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>午夜监控室：镇压混音（10夜完整版）</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app" class="app theme-day" data-mode="challenge">
+    <!-- 顶部保安室控制台：左侧核心 HUD，右上预留 200x68 宿主避让区 -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-row">
+          <button type="button" class="badge-level" id="levelBadge" title="点击选择第1~10夜">第1夜 ▾</button>
+          <button type="button" class="pill-btn" id="modeToggleBtn" title="切换模式">自由监听</button>
+          <button type="button" class="icon-btn" id="muteBtn" aria-label="静音开关" aria-pressed="false"></button>
+        </div>
+        <div class="hud-stats" id="hudStats">
+          <div class="stat-chip clock-chip" id="clockChip">
+            <strong id="clockText">12:00 AM</strong>
+            <span class="stat-sub" id="timeText">36s</span>
+          </div>
+          <div class="stat-chip score-chip">
+            <span class="stat-label">镇压</span>
+            <strong id="scoreText">0</strong>
+          </div>
+          <div class="stat-chip power-chip" id="powerChip" title="备用电源">
+            <span class="stat-label">电</span>
+            <span class="power-dots" id="powerDots"></span>
+          </div>
+        </div>
+      </div>
+      <div class="host-safe-zone" aria-hidden="true"></div>
+    </header>
+
+    <!-- 镇压进度与频段共振 + 限电夜电池条 -->
+    <section class="progress-strip" id="progressStrip">
+      <div class="star-bar-wrap">
+        <div class="star-bar-track">
+          <div class="star-bar-fill" id="starBarFill"></div>
+          <span class="star-marker" id="starM1"></span>
+          <span class="star-marker" id="starM2"></span>
+          <span class="star-marker" id="starM3"></span>
+        </div>
+        <div class="synergy-row">
+          <span class="synergy-pill" id="synergyPill">放入玩偶开启监控频段</span>
+          <span class="battery-pill hidden" id="batteryPill">手电 100%</span>
+          <span class="rate-text" id="rateText">+0/秒</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 安保监控分屏主舞台 -->
+    <main class="stage-wrap" id="stageWrap">
+      <canvas id="stageCanvas" class="stage-canvas" aria-hidden="true"></canvas>
+      <div class="crt-overlay" aria-hidden="true"></div>
+      <div class="flash-overlay" id="flashOverlay" aria-hidden="true"></div>
+      <!-- 误点幻影触发的短暂黑屏干扰层 -->
+      <div class="blackout-overlay hidden" id="blackoutOverlay" aria-hidden="true">
+        <span>幻影干扰！信号受损</span>
+      </div>
+
+      <div class="stage-banner" id="stageBanner">
+        <span class="rec-dot"></span>
+        <span id="stageBannerText">LIVE · 第一夜 · 把 3 个不同频段放进监控</span>
+      </div>
+
+      <div class="float-layer" id="floatLayer" aria-hidden="true"></div>
+
+      <div class="slots-grid" id="slotsGrid"></div>
+
+      <div class="guide-pill hidden" id="guidePill"></div>
+    </main>
+
+    <!-- 中间保安控制台 -->
+    <section class="action-strip">
+      <button type="button" class="midnight-btn" id="midnightBtn">
+        <span class="btn-ico" id="midnightIcon"></span>
+        <span id="midnightBtnText">插入午夜磁带（全员黑化 ×1.85）</span>
+      </button>
+      <div class="mini-actions">
+        <button type="button" class="mini-btn hidden" id="shuffleBtn" title="随机监听组合"></button>
+        <button type="button" class="mini-btn" id="clearStageBtn" title="切断全部监控"></button>
+      </div>
+    </section>
+
+    <!-- 底部玩偶音轨托盘 -->
+    <section class="dock-wrap">
+      <div class="dock-grid" id="dockGrid"></div>
+    </section>
+
+    <div class="drag-ghost hidden" id="dragGhost" aria-hidden="true"></div>
+
+    <!-- 10 夜快速选关弹层 -->
+    <div class="overlay level-overlay hidden" id="levelOverlay" role="dialog" aria-modal="true">
+      <div class="level-card">
+        <div class="level-head">
+          <h3>选择值班夜（1–10夜）</h3>
+          <button type="button" class="icon-btn" id="closeLevelBtn" aria-label="关闭"></button>
+        </div>
+        <div class="level-list" id="levelList"></div>
+      </div>
+    </div>
+
+    <!-- 断电贴脸杀演出 -->
+    <div class="overlay jumpscare-overlay hidden" id="jumpscareOverlay" role="dialog" aria-modal="true">
+      <div class="jumpscare-card">
+        <div class="jumpscare-art" id="jumpscareArt"></div>
+        <div class="jumpscare-title">信号中断！</div>
+        <div class="jumpscare-sub" id="jumpscareSub">机械玩偶冲破监控室了！</div>
+        <button type="button" class="primary-btn" id="skipJumpscareBtn">点击查看值班报告</button>
+      </div>
+    </div>
+
+    <!-- 结算弹层 -->
+    <div class="overlay result-overlay hidden" id="resultOverlay" role="dialog" aria-modal="true">
+      <div class="result-card">
+        <div class="result-badge" id="resultBadge">6:00 AM 天亮存活</div>
+        <h2 class="result-title" id="resultTitle">第一夜 · 大厅监控</h2>
+        <div class="result-stars" id="resultStars"></div>
+        <div class="result-score-box">
+          <span class="result-score-label">本夜镇压值</span>
+          <strong class="result-score-num" id="resultScore">0</strong>
+        </div>
+        <p class="result-hint" id="resultHint"></p>
+        <div class="result-meta" id="resultMeta"></div>
+        <div class="result-actions">
+          <button type="button" class="secondary-btn" id="retryBtn">重守此夜</button>
+          <button type="button" class="primary-btn" id="nextLevelBtn">下一夜 →</button>
+        </div>
+        <button type="button" class="text-btn" id="openLevelsFromResultBtn">切换其他夜数（1–10夜）</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
