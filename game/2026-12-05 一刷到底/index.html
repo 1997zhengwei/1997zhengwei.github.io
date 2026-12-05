@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="application-name" content="paint-town"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#7fc8ff"><title>一刷到底</title><link rel="icon" href="data:,"><link rel="stylesheet" href="src/style.css?v=2"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
+<body><main id="frame">
+ <canvas id="world" aria-label="小镇，按住拖动方向，滚筒一路刷过去"></canvas>
+ <div class="shade"></div>
+ <div id="hud">
+  <div id="bucket"><i class="ico" data-i="bucket"></i><span><em id="paint"></em></span></div>
+  <div class="row"><div id="coins"><i class="ico" data-i="coin"></i><strong id="coinText">0</strong></div><div id="lit"><i class="ico" data-i="lamp"></i><strong id="litText">0</strong></div></div>
+ </div>
+ <div id="side"><canvas id="mini" width="200" height="220" aria-label="小镇地图"></canvas><button id="mute" aria-label="切换声音"></button></div>
+ <div id="progress" hidden><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" class="track"/><circle cx="22" cy="22" r="18" class="fill" id="progRing"/></svg><b id="progText"></b></div>
+ <div id="stick" hidden><i></i></div>
+ <div id="floaters" aria-live="polite"></div>
+ <div id="hint" hidden><i></i></div>
+ <section id="title" class="overlay">
+  <div class="logo"><b>一刷到底</b><span class="drips"><i></i><i></i><i></i><i></i></span></div>
+  <div class="rank" id="rankTitle"></div>
+  <div class="go"><i class="hand"></i><span>拖动方向，一路刷过去</span></div>
+  <button id="start" class="big">开刷！</button>
+  <button id="seasonTitle" class="season" hidden></button>
+  <div class="menu"><button id="wardOpen" class="ghost"><i class="ico" data-i="brush"></i><b>花纹</b></button><button id="upOpen" class="ghost"><i class="ico" data-i="up"></i><b id="walletTitle">0</b></button></div>
+ </section>
+ <section id="result" class="overlay" hidden>
+  <div class="card">
+   <strong id="final">0 ㎡</strong>
+   <div id="earned"></div>
+   <div id="newbest" hidden>新纪录！</div>
+   <div id="chips"></div>
+   <div id="unlocks"></div>
+   <div class="rank" id="rankResult"></div>
+   <button id="seasonResult" class="season" hidden></button>
+   <div class="actions"><button id="again" class="big">再刷一局</button><button id="wardResult" class="ghost round" aria-label="花纹"><i class="ico" data-i="brush"></i></button><button id="upResult" class="ghost" aria-label="升级"><i class="ico" data-i="up"></i><b id="walletResult">0</b></button></div>
+  </div>
+ </section>
+ <dialog id="upgrades" aria-labelledby="upTitle">
+  <div class="sheethead"><h1 id="upTitle">升级</h1><strong id="funds"></strong><button class="close" aria-label="关闭">×</button></div>
+  <div id="parts"></div>
+  <button class="back">去刷！</button>
+ </dialog>
+ <section id="wardrobe" hidden>
+  <div class="sheethead"><h1>花纹</h1><strong id="wfunds"></strong><button class="close" aria-label="关闭">×</button></div>
+  <div id="items"></div>
+ </section>
+ <div id="error" hidden></div>
+</main><script type="module" src="src/main.mjs?v=2"></script></body></html>
