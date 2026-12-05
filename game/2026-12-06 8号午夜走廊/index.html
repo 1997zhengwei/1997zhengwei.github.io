@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>8号午夜走廊 3D</title>
+  <link rel="stylesheet" href="./style.css?v=actions" />
+</head>
+<body>
+  <div id="app" class="app">
+    <!-- 顶部极简暗色 HUD：左侧关键状态，右上预留 200x68 宿主避让区 -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-row">
+          <button type="button" class="badge-level" id="levelBadge" title="选择夜班">第1夜 ▾</button>
+          <button type="button" class="icon-btn" id="muteBtn" aria-label="静音开关" aria-pressed="false"></button>
+          <span class="room-counter" id="roomText">0/4</span>
+        </div>
+        <div class="hud-stats">
+          <!-- 血量：忽明忽暗的复古灯泡 -->
+          <div class="bulbs-wrap" id="bulbsWrap" title="剩余照明灯泡"></div>
+          <!-- 倒计时：手电筒分段电池电量 -->
+          <div class="battery-hud" id="batteryHud" title="手电剩余电量">
+            <span class="bat-ico" id="batIco"></span>
+            <div class="bat-shell">
+              <div class="bat-cells" id="batCells"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="host-safe-zone" aria-hidden="true"></div>
+    </header>
+
+    <!-- 实时 3D 走廊视口（带胶片颗粒、暗角、边缘色散、监控转场滤镜与红圈定位） -->
+    <main class="corridor-stage" id="corridorStage">
+      <div class="corridor-viewport" id="corridorViewport"></div>
+      <div class="film-grain" aria-hidden="true"></div>
+      <div class="chromatic-edge" aria-hidden="true"></div>
+      <div class="vignette-layer" aria-hidden="true"></div>
+
+      <!-- 走廊切换时的监控画面滤镜 -->
+      <div class="cctv-transition" id="cctvTransition" aria-hidden="true">
+        <span class="cctv-tag" id="cctvTag">CAM-01 // REC</span>
+      </div>
+
+      <!-- 首次引导提示（走过第 1 间后永久隐藏） -->
+      <div class="first-hint" id="firstHint">滑动环顾 · 正常就往前，异常就掉头</div>
+
+      <!-- 浮动反馈 -->
+      <div class="float-layer" id="floatLayer" aria-hidden="true"></div>
+
+      <!-- 失误拉回异常处的红色定位圆圈 -->
+      <div class="anomaly-circle hidden" id="anomalyCircle" aria-hidden="true"></div>
+
+      <!-- 失误极简一行字说明条 -->
+      <div class="reveal-line hidden" id="revealLine">
+        <span class="reveal-text" id="revealText"></span>
+        <button type="button" class="reveal-next-btn" id="continueRevealBtn">继续 →</button>
+      </div>
+    </main>
+
+    <footer class="controls-bar">
+      <button type="button" class="decision-btn btn-back" id="btnBack">
+        <span class="btn-icon" id="iconBack" aria-hidden="true"></span>掉头
+      </button>
+      <button type="button" class="decision-btn btn-forward" id="btnForward">
+        <span class="btn-icon" id="iconForward" aria-hidden="true"></span>往前
+      </button>
+    </footer>
+
+    <!-- 10 夜快速选关弹层 -->
+    <div class="overlay level-overlay hidden" id="levelOverlay" role="dialog" aria-modal="true">
+      <div class="level-card">
+        <div class="level-head">
+          <h3>选择 3D 走廊夜班（1–10夜）</h3>
+          <button type="button" class="icon-btn" id="closeLevelBtn" aria-label="关闭"></button>
+        </div>
+        <div class="level-list" id="levelList"></div>
+      </div>
+    </div>
+
+    <!-- 通关 / 失败结算弹层 -->
+    <div class="overlay result-overlay hidden" id="resultOverlay" role="dialog" aria-modal="true">
+      <div class="result-card">
+        <div class="result-badge" id="resultBadge">6:00 AM 走出走廊</div>
+        <h2 class="result-title" id="resultTitle">第一夜 · 短廊试探</h2>
+        <div class="result-stars" id="resultStars"></div>
+        <div class="result-score-box">
+          <span class="result-score-label">本夜评分</span>
+          <strong class="result-score-num" id="resultScore">0</strong>
+        </div>
+        <p class="result-hint" id="resultHint"></p>
+        <div class="archive-box" id="archiveBox">
+          <div class="archive-label">本局识破异常档案</div>
+          <div class="archive-tags" id="archiveTags"></div>
+        </div>
+        <div class="result-actions">
+          <button type="button" class="secondary-btn" id="retryBtn">重走此夜</button>
+          <button type="button" class="primary-btn" id="nextLevelBtn">下一夜 →</button>
+        </div>
+        <button type="button" class="text-btn" id="openLevelsBtn">切换其他夜班（1–10夜）</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./game.js?v=dark2"></script>
+</body>
+</html>
