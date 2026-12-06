@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#1f3a7a"><meta name="application-name" content="police-dog-v0.2.1"><title>警犬出动</title><link rel="icon" href="data:,"><link rel="stylesheet" href="src/style.css?v=021"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
+<body><main id="frame">
+ <canvas id="world" aria-label="小镇：按住往哪拖，警犬就往哪跑"></canvas>
+ <div class="shade"></div>
+ <div id="hud">
+  <div id="grip"><i class="gi"></i><span><em id="gripBar"></em></span></div>
+  <div class="row"><div id="coins"><i class="coin"></i><strong id="coinText">0</strong></div><div id="caught"><i class="cuff"></i><strong id="catchText">0</strong></div><div id="mult" hidden>×<b>2</b></div></div>
+ </div>
+ <div id="side"><canvas id="mini" width="180" height="180" aria-label="小地图"></canvas><button id="mute" aria-label="切换声音"></button></div>
+ <div id="floaters" aria-live="polite"></div>
+ <div id="stick" hidden><i></i></div>
+ <button id="sniffBtn" aria-label="嗅一下：闻出小偷在哪"><svg class="ringsvg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" class="track"/><circle id="sniffRing" cx="50" cy="50" r="46" class="fill"/></svg><span class="ic"></span><b class="lbl">嗅</b></button>
+ <button id="actBtn" aria-label="飞扑"><svg class="ringsvg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" class="track"/><circle id="actRing" cx="50" cy="50" r="46" class="fill"/></svg><span class="ic"></span><b class="lbl">扑!</b></button>
+ <div id="hint" hidden><i></i></div>
+ <section id="title" class="overlay">
+  <div class="logo"><b>警犬出动</b><small>POLICE DOG</small></div>
+  <div class="rank" id="rankTitle"></div>
+  <div id="record"></div>
+  <div class="go"><i class="hand"></i><span>按住拖向哪 · 就追向哪</span></div>
+  <div class="menu"><button id="kennelOpen" class="ghost"><span class="mi kenneli"></span><b>警犬队</b></button><button id="wardOpen" class="ghost"><span class="mi wardi"></span><b>装备</b></button><button id="upOpen" class="ghost"><span class="mi upi"></span><b id="walletTitle">0</b></button></div>
+ </section>
+ <section id="result" class="overlay" hidden>
+  <div class="card">
+   <strong id="final">+0</strong>
+   <div id="newbest" hidden>新纪录！</div>
+   <div id="chips"></div>
+   <div id="unlocks"></div>
+   <div class="rank" id="rankResult"></div>
+   <div class="actions"><button id="again">再出警</button><button id="wardResult" class="ghost"><span class="mi wardi"></span><b>装备</b></button><button id="kennelResult" class="ghost" aria-label="警犬队"><span class="mi kenneli"></span></button><button id="upResult" class="ghost"><span class="mi upi"></span><b id="walletResult">0</b></button></div>
+  </div>
+ </section>
+ <dialog id="upgrades" aria-labelledby="upTitle">
+  <div class="sheethead"><h1 id="upTitle">训练</h1><strong id="funds"></strong><button class="close" aria-label="关闭">×</button></div>
+  <div id="parts"></div>
+  <button class="back">出警</button>
+ </dialog>
+ <section id="kennel" class="sheet" hidden>
+  <div class="sheethead"><h1>警犬队</h1><strong id="kfunds"></strong><button class="close" aria-label="关闭">×</button></div>
+  <div id="dogs"></div>
+ </section>
+ <section id="wardrobe" class="sheet" hidden>
+  <div class="sheethead"><h1>装备</h1><strong id="wfunds"></strong><button class="close" aria-label="关闭">×</button></div>
+  <div id="setline"></div>
+  <div id="tabs"><button data-slot="hat" class="on">帽子</button><button data-slot="coat">背心</button><button data-slot="collar">项圈</button><button data-slot="face">配饰</button></div>
+  <div id="items"></div>
+ </section>
+ <div id="error" hidden></div>
+</main><script type="module" src="src/main.mjs?v=021"></script></body></html>
