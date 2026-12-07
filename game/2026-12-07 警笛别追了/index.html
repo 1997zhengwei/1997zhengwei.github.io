@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="application-name" content="siren-chase-v0.3.1"><meta name="theme-color" content="#1d2b4f"><title>警笛别追了</title><link rel="icon" href="data:,"><link rel="stylesheet" href="src/style.css?v=3"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
+<body><main id="frame" class="title">
+<canvas id="c" aria-label="小城追车，按住屏幕拖动摇杆，往哪推就往哪开"></canvas>
+<div id="speedlines"></div>
+<div id="flash"></div>
+<section id="hud">
+ <div class="stars" id="stars"></div>
+ <div class="row2"><span class="pill"><b id="time">0</b>″</span><span class="pill"><i class="coin"></i><b id="coins">0</b></span></div>
+ <div class="hp"><i id="hp"></i></div>
+ <div class="score" id="score">0</div>
+</section>
+<canvas id="mini" width="200" height="200"></canvas>
+<button id="skill" aria-label="技能"><svg viewBox="0 0 100 100" class="ring"><circle cx="50" cy="50" r="45" id="skillRing"/></svg><span id="skillIcon"></span></button>
+<div id="bust"><span>被包围!</span><i><b id="bustFill"></b></i></div>
+<div id="count"></div>
+<div id="floaters"></div>
+<div id="stick"><i></i></div>
+<div id="hint"></div>
+<button id="mute" class="roundbtn" aria-label="声音"></button>
+<section id="titleUi">
+ <div class="logo"><b>警笛</b><em>别追了</em></div>
+ <div class="best" id="best"></div>
+ <div class="carinfo" id="carinfo"></div>
+ <div class="cars" id="cars"></div>
+ <div class="row"><button id="garageBtn" class="ghost"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z" fill="currentColor"/></svg><span class="cash"><i class="coin"></i><b id="titleCoins">0</b></span></button><button id="go" class="big">开溜</button></div>
+</section>
+<section id="result" hidden>
+ <div class="why" id="why"></div>
+ <div class="rscore" id="rscore">0</div>
+ <div class="earn" id="rearn"></div>
+ <div class="unlocks" id="runlock"></div>
+ <div class="row"><button id="home" class="ghost sq" aria-label="选车"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg></button><button id="rgarage" class="ghost sq" aria-label="车库"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z" fill="currentColor"/></svg></button><button id="again" class="big">再溜一次</button></div>
+</section>
+<section id="garage" hidden>
+ <div class="gtop"><button id="gback" class="ghost sq" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="cash"><i class="coin"></i><b id="gCoins">0</b></span></div>
+ <div class="sheet"><div class="tabs" id="tabs"></div><div class="list" id="glist"></div></div>
+</section>
+<div id="error" hidden></div>
+</main>
+<script type="module" src="src/main.mjs?v=4"></script></body></html>
