@@ -375,7 +375,8 @@ function gullUI() {
 const GOAL_TEXT = {
   shell: () => '找个壳住',
   bigger: () => '换个大壳',
-  spot: (g) => `去${g.spot.name}`,
+  spot: (g) => g.spot.id === 'bar' ? '去红白潮标旁的沙洲' : `去${g.spot.name}`,
+  tide: () => '沙洲还在水下，先去觅食',
   crew: () => '换壳时带上小蟹',
   grow: (g) => `长到 ${g.spot.need} 号去${g.spot.name}`,
   king: (g) => g.step.text,

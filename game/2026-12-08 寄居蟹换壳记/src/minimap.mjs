@@ -1,8 +1,8 @@
 // Round minimap (bottom-left), turned with the camera so "up" is where you are looking.
 // Shows the beach at the current tide, you, your followers, the goal, the shell worth
 // getting, and the gull or kid when they come. Range grows with the crab.
-import { MAP, SCENE, WALK, PIER, CASTLE, TOWER, TABLES, height, sc, inPool, SPOTS, LIGHT, WRECK } from './world.mjs';
-import { goal, pointShell, tideNow } from './rules.mjs';
+import { MAP, SCENE, WALK, PIER, CASTLE, TOWER, TABLES, height, sc, sandbarExposed, inPool, SPOTS, LIGHT, WRECK } from './world.mjs';
+import { markedSpot, pointShell, tideNow } from './rules.mjs';
 
 const PX = 3; // base map pixels per metre
 export function createMinimap(canvas) {
@@ -163,17 +163,19 @@ export function createMinimap(canvas) {
       }
     }
     // places: grey stars you can't reach yet, gold where the goal is
-    const g = goal(s);
+    const target = markedSpot(s);
     for (const sp of SPOTS) {
       if (s.stamps.has('spot:' + sp.id)) continue;
-      const isGoal = g && g.spot === sp && g.kind === 'spot';
-      if (isGoal) continue;
+      if (target === sp || (sp.id === 'bar' && !sandbarExposed(tide))) continue;
       const [px, py, out] = rim(sp.at[0], sp.at[2], 6 * u);
       if (out) continue;
-      star(px, py, 4.5 * u, s.L >= sp.need ? '#ffe58a' : '#d5dde6', '#4a5560');
+      ctx.beginPath();
+      ctx.arc(px, py, 2.5 * u, 0, 2 * Math.PI);
+      ctx.fillStyle = s.L >= sp.need ? '#fff5d6' : '#aebac3';
+      ctx.fill();
     }
-    if (g && g.kind === 'spot') {
-      const [px, py] = rim(g.spot.at[0], g.spot.at[2], 8 * u);
+    if (target) {
+      const [px, py] = rim(target.at[0], target.at[2], 8 * u);
       star(px, py, (7 + Math.sin(t * 5)) * u, '#ffd23f', '#8a4b00');
     }
     // the shell worth getting

@@ -1,7 +1,7 @@
 // Hermit Crab — rules. Pure JS, no DOM, no three.js: node runs it for the checks.
 // Eat to grow; a shell only lets you grow one size past it, so you keep finding
 // bigger shells. Each shell has a trait. A gull hunts small crabs by day.
-import { sc, stepH, bodyH, MAXL, tideAt, waterAt, floorAt, pushOut, covered, height, inside, near, clamp, rng, TAU, SPOTS, START, POOL, CASTLE, WALK, PIER, TABLES, TOWER, LOOKOUT, MAP, inPool, ISLE, onIsle, WRECK, LIGHT } from './world.mjs';
+import { sc, stepH, bodyH, MAXL, sandbarExposed, tideAt, waterAt, floorAt, pushOut, covered, height, inside, near, clamp, rng, TAU, SPOTS, START, POOL, CASTLE, WALK, PIER, TABLES, TOWER, LOOKOUT, MAP, inPool, ISLE, onIsle, WRECK, LIGHT } from './world.mjs';
 
 export const G = 2.1; // food value / need grows by this per size
 export const V = (t) => Math.pow(G, t - 1);
@@ -1180,8 +1180,13 @@ export function goal(s) {
   }
   let best = null,
     bd = Infinity;
+  let flooded = false;
   for (const sp of SPOTS) {
     if (s.stamps.has('spot:' + sp.id) || sp.need > s.L || SEA_SPOTS.includes(sp.id)) continue;
+    if (sp.id === 'bar' && !sandbarExposed(tideNow(s))) {
+      flooded = true;
+      continue;
+    }
     const d = Math.hypot(sp.at[0] - s.p.x, sp.at[2] - s.p.z);
     if (d < bd) {
       bd = d;
@@ -1189,11 +1194,19 @@ export function goal(s) {
     }
   }
   if (best) return { kind: 'spot', spot: best, d: bd };
+  if (flooded) return { kind: 'tide' };
   const nf = followers(s).length;
   if (nf < 3) return { kind: 'crew', n: nf };
   const nextSpot = SPOTS.filter((sp) => !s.stamps.has('spot:' + sp.id)).sort((a, b) => a.need - b.need)[0];
   if (nextSpot) return { kind: 'grow', spot: nextSpot };
   if (nf < 10) return { kind: 'crew', n: nf };
+  return null;
+}
+
+// Only the active destination owns a gold star. Shell errands have their own pointer.
+export function markedSpot(s, g = goal(s)) {
+  if (g?.kind === 'spot') return g.spot;
+  if (g?.kind === 'king' && g.spot?.id && !pointShell(s)) return g.spot;
   return null;
 }
 

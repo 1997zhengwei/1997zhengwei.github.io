@@ -78,6 +78,10 @@ const cyl = (x, z, r, y0, y1, tag) => {
   return c;
 };
 
+// A painted tide pole marks the actual landing area, even when it is submerged.
+export const BAR_POLE = cyl(BAR.x, BAR.z, 0.055, height(BAR.x, BAR.z), height(BAR.x, BAR.z) + 0.54, 'tidePole');
+export const sandbarExposed = tide => tide < BAR_POLE.y0 - 0.035;
+
 // scenery lists the view draws (each also registers its colliders here)
 export const SCENE = { rocks: [], pebbles: [], weeds: [], towels: [], umbrellas: [], tables: [], huts: [], palms: [], logs: [], balls: [], stars: [], grass: [], lamps: [], posts: [] };
 export const COVERS = []; // places a gull cannot dive into: {x,z,r,y} (crab must be below y)
@@ -520,7 +524,12 @@ export function covered(x, z, y, skip = null) {
 // ── places worth a stamp ──────────────────────────────────
 export const SPOTS = [
   { id: 'pool', name: '潮池', desc: '一切开始的小水洼', need: 1, at: [POOL.x, POOL.y + 0.25, POOL.z], test: (p) => Math.hypot(p.x - POOL.x, p.z - POOL.z) < POOL.r + 1.2 },
-  { id: 'bar', name: '退潮沙洲', desc: '只有退潮才露出来', need: 1, at: [BAR.x, 0.2, BAR.z], test: (p, tide) => Math.hypot((p.x - BAR.x) / BAR.rx, (p.z - BAR.z) / BAR.rz) < 0.6 && p.y > tide },
+  { id: 'bar', name: '退潮沙洲', desc: '退潮时走上红白潮标旁的沙地', need: 1, at: [BAR.x, BAR_POLE.y1 + 0.06, BAR.z],
+    test(p, tide) {
+      if (!sandbarExposed(tide) || Math.hypot((p.x - BAR.x) / BAR.rx, (p.z - BAR.z) / BAR.rz) >= 0.6) return false;
+      const sand = height(p.x, p.z);
+      return sand > tide && Math.abs(p.y - sand) < 0.07;
+    } },
   { id: 'walk', name: '海边栈道', desc: '爬上台阶到栈道', need: 5, at: [23.5, WALK.top + 0.5, -9], test: (p) => p.x > WALK.x0 && p.x < WALK.x1 && p.z > WALK.z0 && p.z < WALK.z1 && p.y > WALK.top - 0.02 },
   { id: 'pierend', name: '码头尽头', desc: '走到码头最远的地方', need: 5, at: [38, PIER.top + 0.9, PIER.z1 - 1.5], test: (p) => p.x > PIER.x0 && p.x < PIER.x1 && p.z > PIER.z1 - 3 && p.y > PIER.top - 0.02 },
   { id: 'castle', name: '沙堡顶', desc: '爬上沙堡最高一层', need: 6, at: [CASTLE.x, CASTLE.top + 0.5, CASTLE.z], test: (p) => Math.hypot(p.x - CASTLE.x, p.z - CASTLE.z) < 0.45 && p.y > CASTLE.top - 0.02 },

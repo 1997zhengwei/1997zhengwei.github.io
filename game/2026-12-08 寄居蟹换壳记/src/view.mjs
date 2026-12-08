@@ -2,9 +2,9 @@
 // warm key + sky fill + cool rim, soft contact shadows, toy materials with ink outlines.
 // Everything is at real size; the camera, shadows and near plane scale with the crab.
 import * as T from 'three';
-import { MAP, POOL, TIDE, SCENE, CASTLE, TOWER, WALK, STALL, CAFE, PIER, TABLES, height, sc, clamp, smooth, near, inside, TAU, BAR } from './world.mjs';
-import { SHELLS, SHELL, FOODS, foodR, V, tideNow, ringR, GULL, KID, nearShell, pointShell, fitOf, shellSize } from './rules.mjs';
-import { SPOTS, ISLE, LIGHT, WRECK, waterAt } from './world.mjs';
+import { MAP, POOL, TIDE, SCENE, CASTLE, TOWER, WALK, STALL, CAFE, PIER, TABLES, height, sc, clamp, smooth, near, inside, TAU, BAR_POLE } from './world.mjs';
+import { SHELLS, SHELL, FOODS, foodR, V, tideNow, ringR, GULL, KID, nearShell, markedSpot, pointShell, fitOf, shellSize } from './rules.mjs';
+import { ISLE, LIGHT, WRECK, waterAt } from './world.mjs';
 import { merge, toyMaterial, outlineMaterial, CRAB, shellGeo, foodGeo, geo, gullParts, KID_PARTS, npcCrabGeo, crownParts } from './models.mjs';
 
 const SUN_DIR = new T.Vector3(-0.55, 0.62, 0.42).normalize();
@@ -901,7 +901,15 @@ export function createView(canvas, s0) {
   });
 
   // ── stars over the places worth visiting ──────────────
-  function starTex(label, gold) {
+  const pole = addMesh(merge([
+    ['cyl', [0, 0.405, 0], [BAR_POLE.r, 0.81, BAR_POLE.r], '#fff4d5'],
+    ...[0.16, 0.40, 0.64].map(y => ['cyl', [0, y, 0], [0.056, 0.11, 0.056], '#e85b45']),
+    ['cone', [0, 0.82, 0], [0.075, 0.10, 0.075], '#df4c38'],
+  ]));
+  pole.position.set(BAR_POLE.x, BAR_POLE.y0, BAR_POLE.z);
+  pole.scale.y = (BAR_POLE.y1 - BAR_POLE.y0) / 0.87;
+
+  function starTex() {
     const c = document.createElement('canvas');
     c.width = c.height = 128;
     const x = c.getContext('2d');
@@ -915,36 +923,19 @@ export function createView(canvas, s0) {
     x.closePath();
     x.lineJoin = 'round';
     x.lineWidth = 10;
-    x.strokeStyle = gold ? '#8a4b00' : '#3a4450';
+    x.strokeStyle = '#8a4b00';
     x.stroke();
-    x.fillStyle = gold ? '#ffd23f' : '#c9d3de';
+    x.fillStyle = '#ffd23f';
     x.fill();
-    if (label) {
-      x.font = '900 40px system-ui, sans-serif';
-      x.textAlign = 'center';
-      x.textBaseline = 'middle';
-      x.lineWidth = 8;
-      x.strokeStyle = '#3a4450';
-      x.strokeText(label, 0, 6);
-      x.fillStyle = '#ffffff';
-      x.fillText(label, 0, 6);
-    }
     const t = new T.CanvasTexture(c);
     t.colorSpace = T.SRGBColorSpace;
     return t;
   }
-  const goldTex = starTex('', true);
-  const stars = SPOTS.map((sp) => {
-    const grey = new T.SpriteMaterial({ map: starTex(String(sp.need), false), depthTest: false, transparent: true, sizeAttenuation: false, toneMapped: false });
-    const gold = new T.SpriteMaterial({ map: goldTex, depthTest: false, transparent: true, sizeAttenuation: false, toneMapped: false });
-    const spr = new T.Sprite(gold);
-    spr.position.set(...sp.at);
-    spr.renderOrder = 10;
-    scene.add(spr);
-    const beam = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 12, 1, true), new T.MeshBasicMaterial({ color: '#fff3a0', transparent: true, opacity: 0.22, depthWrite: false, side: T.DoubleSide, toneMapped: false }));
-    scene.add(beam);
-    return { sp, spr, grey, gold, beam };
-  });
+  const destination = new T.Sprite(new T.SpriteMaterial({
+    map: starTex(), transparent: true, depthWrite: false, sizeAttenuation: false, toneMapped: false,
+  }));
+  destination.visible = false;
+  scene.add(destination);
 
   // ── particles ─────────────────────────────────────────
   const PN = 260;
@@ -1267,21 +1258,11 @@ export function createView(canvas, s0) {
         m.rotation.y = l.r;
       }
     }
-    // stars: gold where you can go now, grey with the size you need, gone once visited
-    for (const st of stars) {
-      const done = s.stamps.has('spot:' + st.sp.id) || !!s.photo;
-      st.spr.visible = !done;
-      const can = s.L >= st.sp.need;
-      st.beam.visible = !done && can;
-      if (done) continue;
-      st.spr.material = can ? st.gold : st.grey;
-      const pulse = can ? 1 + Math.sin(t * 4) * 0.12 : 0.8;
-      st.spr.scale.setScalar(0.07 * pulse);
-      if (can) {
-        const bh = 6;
-        st.beam.position.set(st.sp.at[0], st.sp.at[1] - 0.5 + bh / 2, st.sp.at[2]);
-        st.beam.scale.set(0.06 + w * 0.15, bh, 0.06 + w * 0.15);
-      }
+    const spot = markedSpot(s);
+    destination.visible = !!spot && !s.photo;
+    if (destination.visible) {
+      destination.position.set(...spot.at);
+      destination.scale.setScalar(0.058 * (1 + Math.sin(t * 4) * 0.08));
     }
     // grit + tilt-shift focus on the crab
     updateGrit(s);
