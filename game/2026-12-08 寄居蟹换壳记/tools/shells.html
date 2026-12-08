@@ -1,0 +1,7 @@
+<!doctype html><body style="margin:0;background:#cde"><div id=o style="display:flex;flex-wrap:wrap"></div>
+<script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script>
+<script type="module">
+import { makeThumbs } from '/src/view.mjs';
+const t = makeThumbs(200);
+for (const k of Object.keys(t).filter(k=>k.startsWith('shell:'))) { const d=document.createElement('figure'); d.style.margin='2px'; d.innerHTML=`<img src="${t[k]}" width=130><figcaption style="font:12px sans-serif">${k}</figcaption>`; o.append(d); }
+</script>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+    <meta name="application-name" content="hermit-crab" />
+    <meta name="theme-color" content="#1a8cf0" />
+    <title>寄居蟹换壳记</title>
+    <meta name="claude:search" content="一款竖屏 3D 开放世界小游戏：一只 6 厘米的小寄居蟹从潮池出发，在海滩上横着走、自动吃掉碰到的食物慢慢长大，一路长到 1.2 米。旧壳挤了就要找更大的壳换上：瓶盖、易拉罐、茶杯、玩具车、沙桶、路锥、邮筒、小木船、沙滩小屋，30 种壳各有本事（沉、浮、快、硬、闪）。越长越大能爬上沙堡、栈道、野餐桌和救生塔；潮水会涨落；白天海鸥会扑下来，看到红圈就跑开或缩进壳里。收集壳、食物和地点的图鉴。卡通描边画风。" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="src/style.css" />
+    <script type="importmap">
+      { "imports": { "three": "./vendor/three.module.js" } }
+    </script>
+  </head>
+  <body>
+    <main id="game">
+      <canvas id="world" aria-label="海滩"></canvas>
+      <div id="stick" hidden><b></b></div>
+      <div id="pad" hidden>
+        <button id="swapBtn" class="act" hidden><img alt="" /><small>换壳</small></button>
+        <button id="tuckBtn" class="act big"><svg viewBox="0 0 32 32"><path d="M5 22c0-9 6-15 13-15 5 0 9 4 9 9 0 4-3 7-7 7-3 0-5-2-5-5 0-2 1-3 3-3" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M4 23h24" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg><small>缩</small></button>
+      </div>
+      <section id="hud" hidden>
+        <div id="chips">
+          <span class="chip" id="sizeChip"><svg class="ic" viewBox="0 0 24 24"><ellipse cx="12" cy="15" rx="7" ry="4.5" fill="#ff6a3d" stroke="#1e2b33" stroke-width="1.4"/><circle cx="9" cy="8" r="2.2" fill="#fff" stroke="#1e2b33" stroke-width="1.2"/><circle cx="15" cy="8" r="2.2" fill="#fff" stroke="#1e2b33" stroke-width="1.2"/><circle cx="9.3" cy="8.2" r="1" fill="#1e2b33"/><circle cx="15.3" cy="8.2" r="1" fill="#1e2b33"/><path d="M3 13l-1-3M21 13l1-3" stroke="#ff6a3d" stroke-width="2.4" stroke-linecap="round"/></svg><b id="sizeN">1</b><i class="bar"><i id="sizeBar"></i></i></span>
+          <span class="chip" id="shellChip"><img id="shellPic" alt="" /><span id="hp"></span></span>
+          <span class="chip" id="crewChip" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M5 15c0-5 3-8 7-8 3 0 5 2 5 5 0 2-1 3-3 3" fill="#f3d6b8" stroke="#1e2b33" stroke-width="1.4"/><ellipse cx="10" cy="17" rx="6" ry="3" fill="#ff6a3d" stroke="#1e2b33" stroke-width="1.4"/><ellipse cx="18" cy="19" rx="4" ry="2" fill="#ff8a55" stroke="#1e2b33" stroke-width="1.2"/></svg><b id="crewN">0</b></span>
+          <span class="chip" id="tideChip"><svg class="ic" viewBox="0 0 24 24"><path d="M2 14c3-3 5-3 8 0s5 3 8 0 3-2 4-1" fill="none" stroke="#bff3ff" stroke-width="2.6" stroke-linecap="round"/><path d="M2 19c3-3 5-3 8 0s5 3 8 0 3-2 4-1" fill="none" stroke="#5fd0ff" stroke-width="2.6" stroke-linecap="round"/></svg><b id="tideArrow">↑</b></span>
+        </div>
+        <canvas id="minimap" aria-label="小地图"></canvas>
+        <div id="goal" hidden><span id="goalText"></span></div>
+        <div id="breath" hidden></div>
+        <div id="hint" hidden></div>
+      </section>
+      <div id="arrow" hidden><img alt="" /></div>
+      <div id="danger"></div>
+      <div id="predMark" hidden><b>!</b><small></small></div>
+      <div id="toast" hidden><div class="pic"></div><div><b></b><small></small></div></div>
+      <div id="reveal" hidden><i class="glow"></i><img alt="" /><strong></strong><small></small></div>
+      <aside id="side">
+        <button id="albumBtn" class="side3d" aria-label="图鉴"><svg viewBox="0 0 32 32"><rect x="5" y="7" width="22" height="18" rx="3" fill="#fff" /><path d="M9 20c0-5 3-8 6-8 3 0 4 2 4 4s-1 3-3 3" fill="none" stroke="#ff6a3d" stroke-width="2.4" stroke-linecap="round"/><path d="M8 21h16" stroke="#2a679e" stroke-width="2" /></svg><i id="albumDot" hidden></i></button>
+        <button id="mute" class="side3d" aria-label="声音"></button>
+        <button id="photoBtn" class="side3d" aria-label="合影"><svg viewBox="0 0 32 32"><rect x="4" y="9" width="24" height="17" rx="4" fill="#fff"/><path d="M11 9l2-3h6l2 3" fill="#fff"/><circle cx="16" cy="17.5" r="5.2" fill="#3d9be0" stroke="#2a679e" stroke-width="2"/><circle cx="16" cy="17.5" r="2" fill="#fff"/><circle cx="24" cy="12.5" r="1.4" fill="#ff6a3d"/></svg></button>
+      </aside>
+      <section id="intro">
+        <h1>寄居蟹<span>换壳记</span></h1>
+        <div class="panel">
+          <div class="body">
+            <p class="how">左手<b class="g">拖动</b>横着走，碰到吃的就吃<br />吃饱长大，壳挤了就<b class="o">换个大的</b><br />海鸥扑下来：跑出红圈，或按住<b class="p">缩</b><br />换下的旧壳，会有小蟹排队来接<br />终极目标：出海，成为<b class="o">海滩之王</b></p>
+            <p id="introStats"></p>
+            <button id="start" class="btn3d" disabled>出发</button>
+          </div>
+        </div>
+      </section>
+      <div id="coronation" role="status" hidden>
+        <strong>海滩之王</strong>
+        <span>你加冕了！现在可以自由探索</span>
+      </div>
+      <section id="album" hidden>
+        <div class="panel">
+          <div class="head">图鉴 <b id="albumCount"></b></div>
+          <div id="albumTabs"></div>
+          <div class="body">
+            <div id="albumPage"></div>
+            <button id="albumClose" class="btn3d">继续</button>
+          </div>
+        </div>
+      </section>
+      <div id="countdown" hidden></div>
+      <div id="flash"></div>
+      <section id="photoCard" hidden>
+        <div class="pol"><img alt="合影" /></div>
+        <div class="btns"><button id="photoSave" class="btn3d">保存</button><button id="photoClose" class="btn3d">继续</button></div>
+      </section>
+      <div id="error" hidden></div>
+    </main>
+    <script type="module" src="src/main.mjs"></script>
+  </body>
+</html>
