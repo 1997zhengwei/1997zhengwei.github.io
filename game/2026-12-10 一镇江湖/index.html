@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>ONE TOWN, ONE MASTER</title>
+<link rel="stylesheet" href="style.css?v=2.2">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game"></canvas>
+
+  <!-- low health breathing vignette -->
+  <div id="vignette"></div>
+  <div id="desperation"><span>DESPERATION</span></div>
+
+  <!-- persistent HUD -->
+  <div id="hud">
+    <div class="hud-top">
+      <div class="hp-block">
+        <div class="hp-label">VITALITY <span id="hpText">100 / 100</span></div>
+        <div class="hp-track"><div id="hpFill"></div></div>
+      </div>
+      <div class="hud-tools">
+        <button id="soundBtn" class="tool-btn">SOUND ON</button>
+      </div>
+    </div>
+    <div id="zoneLabel" class="zone-label">DEFEATED 0 • WEAPONS 1</div>
+  </div>
+
+  <!-- duel enemy bar -->
+  <div id="combatHud">
+    <div id="masterPlate">
+      <div class="mp-tier" id="masterTier">NORMAL</div>
+      <div class="mp-name" id="masterName">MASTER</div>
+      <div class="enemy-track"><div id="enemyHpFill"></div></div>
+    </div>
+    <div id="comboWrap"><div id="comboWord">NICE</div></div>
+    <div id="intentLabel">WATCH THE WINDUP</div>
+  </div>
+
+  <!-- toast / quotes -->
+  <div id="toast" class="toast"></div>
+
+  <!-- touch controls: the two buttons -->
+  <div id="touchUI">
+    <button id="btnDodge" class="action-btn dodge">
+      <span class="ab-icon">↙</span>
+      <span class="ab-text">DODGE</span>
+    </button>
+    <button id="btnCounter" class="action-btn counter">
+      <span class="ab-icon">⚔</span>
+      <span class="ab-text">COUNTER</span>
+      <span id="ultBadge" aria-label="Special charge"><i></i><i></i><i></i><i></i><i></i></span>
+    </button>
+  </div>
+
+  <div id="exploreHint" class="explore-hint">DRAG &amp; HOLD TO WALK <span>•</span> TAP A MASTER TO CHALLENGE</div>
+
+  <!-- title screen -->
+  <div id="titleScreen" class="screen show">
+    <div class="ink-splash"></div>
+    <div class="seal">WUXIA</div>
+    <h1 class="game-title">ONE TOWN<br>ONE MASTER</h1>
+    <div class="game-sub">A TOWN OF HIDDEN MASTERS</div>
+    <p class="game-blurb">One blade. One town. No second chances.<br>Read the windup. Dodge. Counter. Survive.</p>
+    <button id="startBtn" class="big-btn">ENTER THE TOWN</button>
+    <button id="galleryBtn" class="link-btn">WEAPON COLLECTION</button>
+    <div id="bestLine" class="best-line">BEST: 0 MASTERS • 0 DMG</div>
+    <div class="title-foot">DRAG TO MOVE · TAP A MASTER · ONE THUMB TO FIGHT</div>
+  </div>
+
+  <!-- weapon choice after victory -->
+  <div id="weaponPanel" class="overlay">
+    <div id="weaponChoices"></div>
+  </div>
+
+  <!-- result screen -->
+  <div id="resultScreen" class="screen">
+    <div class="ink-splash"></div>
+    <div class="seal">FIN</div>
+    <h2 id="resultTitle" class="result-title">THE END OF THE ROAD</h2>
+    <div id="resultStats" class="result-stats"></div>
+    <button id="retryBtn" class="big-btn">RETRY</button>
+    <button id="homeBtn" class="link-btn">BACK TO TITLE</button>
+  </div>
+
+  <!-- gallery panel -->
+  <div id="galleryPanel" class="overlay">
+    <div class="panel-sheet">
+      <div class="sheet-title">WEAPON COLLECTION</div>
+      <div class="sheet-sub"><span id="collectionCount"></span></div>
+      <div id="galleryList" class="gallery-grid"></div>
+      <button id="galleryClose" class="big-btn small">CLOSE</button>
+    </div>
+  </div>
+</div>
+
+<script src="lib/three.min.js"></script>
+<script src="js/data.js?v=2.2"></script>
+<script src="js/world.js?v=2.2"></script>
+<script src="js/actors.js?v=2.2"></script>
+<script src="js/audio.js?v=2.2"></script>
+<script src="js/game.js?v=2.2"></script>
+<script>window.OTM.boot();</script>
+</body>
+</html>
