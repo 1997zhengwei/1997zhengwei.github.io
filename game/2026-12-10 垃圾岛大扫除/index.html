@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+    <meta name="application-name" content="trash-island" />
+    <meta name="theme-color" content="#5ad0f0" />
+    <title>垃圾岛大扫除 v0.1.1</title>
+    <meta name="claude:search" content="一款竖屏 3D 开放世界小游戏（不计时）：一座被彩色垃圾埋住的热带小岛，你开一辆胖乎乎的吸尘车，开过去就把瓶子、易拉罐、塑料袋、轮胎、旧沙发、冰箱、报废汽车吸进车斗，车斗越堆越高越重越晃，连吸越久倍数越高，贪多超载急转会翻车撒一地。开到回收站卸货，机器轰隆隆分拣，喷出一大串积木砖。吸干净的地面立刻变绿开花、海水变清，一片区域干净后小动物回来、椰子树长出来、小木屋一块块自己搭起来。用积木砖升级吸嘴/料斗/轮胎/引擎、换涂装、修桥、在固定地块建度假村（遮阳伞、椰子吧、水滑梯、热气球、灯塔、摩天轮），游客越来越多。八片区域：沙滩、椰子林、渔村、红树林、灯塔崖、垃圾山、泻湖岛、海龟岛。卡通描边玩具画风。" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="src/style.css" />
+    <script type="importmap">
+      { "imports": { "three": "./vendor/three.module.js" } }
+    </script>
+  </head>
+  <body>
+    <main id="game">
+      <canvas id="world" aria-label="垃圾岛"></canvas>
+      <div id="labels"></div>
+      <div id="pops"></div>
+      <div id="flyers"></div>
+      <div id="stick" hidden><b></b></div>
+      <section id="hud" hidden>
+        <div id="chips">
+          <span class="chip" id="brickChip"><svg class="ic" viewBox="0 0 28 24"><rect x="2" y="8" width="24" height="13" rx="3" fill="#ff4d4d" stroke="#7a1a1a" stroke-width="1.6"/><rect x="5.5" y="3.5" width="6" height="5.5" rx="2" fill="#ff4d4d" stroke="#7a1a1a" stroke-width="1.6"/><rect x="16.5" y="3.5" width="6" height="5.5" rx="2" fill="#ff4d4d" stroke="#7a1a1a" stroke-width="1.6"/><rect x="5" y="11" width="12" height="3" rx="1.5" fill="#fff" opacity=".55"/></svg><b id="brickN">0</b></span>
+        </div>
+        <div id="loadRow">
+          <span id="hopIc"><svg viewBox="0 0 32 28"><path d="M3 9h26l-3 15H6z" fill="#ffc83a" stroke="#1e2b33" stroke-width="2"/><circle cx="10" cy="7" r="3.4" fill="#4fd67a" stroke="#1e2b33" stroke-width="1.5"/><rect x="14" y="2" width="5" height="7" rx="1.5" fill="#ff5a5a" stroke="#1e2b33" stroke-width="1.5"/><circle cx="23" cy="6" r="3" fill="#4ab0ff" stroke="#1e2b33" stroke-width="1.5"/></svg></span>
+          <div id="loadBar"><i id="loadFill"></i><i id="loadOver"></i><b id="mark100"></b><small id="loadTxt"></small></div>
+          <span id="comboChip" hidden>×<b id="multN">1.0</b></span>
+        </div>
+        <div id="goal"><i id="goalIc"></i><span id="goalTxt"></span><em id="goalBar"><i></i></em></div>
+        <div id="hint" hidden></div>
+        <div id="mini"><canvas id="minimap" width="200" height="200" aria-label="小地图"></canvas><svg id="miniRing" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="none" stroke="rgba(30,43,51,.35)" stroke-width="6"/><circle id="miniArc" cx="50" cy="50" r="47" fill="none" stroke="#7dff9a" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 999" transform="rotate(-90 50 50)"/></svg><b id="miniPct"></b></div>
+      </section>
+      <aside id="side" hidden>
+        <button id="shopBtn" class="side3d" aria-label="改装"><svg viewBox="0 0 32 32"><path d="M20 4a6 6 0 0 0-5.6 8.1L5 21.5 9.5 26l9.4-9.4A6 6 0 0 0 27 12l-3.6 3.6-4-1-1-4L22 7a6 6 0 0 0-2-3z" fill="#fff"/></svg><i class="dot" hidden></i></button>
+        <button id="buildBtn" class="side3d" aria-label="建造"><svg viewBox="0 0 32 32"><path d="M5 16l11-9 11 9" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><rect x="8" y="15" width="16" height="12" rx="1.5" fill="#fff"/><rect x="14" y="20" width="4" height="7" fill="#2fb6a6"/><path d="M23 4l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8L19 6.9l2.8-.3z" fill="#ffd23f"/></svg><i class="dot" hidden></i></button>
+        <button id="mute" class="side3d" aria-label="声音"></button>
+      </aside>
+      <button id="hornBtn" class="round3d" hidden aria-label="喇叭"><svg viewBox="0 0 40 40"><path d="M5 17h5l16-9v24l-16-9H5z" fill="#ffd23f" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><rect x="9" y="22" width="5" height="9" rx="2" fill="#fff"/><path d="M30 13l5-3M31 20h6M30 27l5 3" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></button>
+      <button id="dumpBtn" hidden aria-label="卸货"><svg viewBox="0 0 48 48"><path d="M8 26h22l-3 14H11z" fill="#fff"/><path d="M30 26l9-14" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="14" cy="18" r="4" fill="#fff"/><rect x="18" y="10" width="6" height="9" rx="2" fill="#fff"/><path d="M34 34l6 6M40 34v6h-6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><b>卸货</b></button>
+      <div id="hand" hidden><svg viewBox="0 0 64 64"><path d="M26 30V10a4 4 0 0 1 8 0v16l2-.5a4 4 0 0 1 4.4 2.2l1-.2a4 4 0 0 1 4.6 2.6 4 4 0 0 1 5 3.8V44c0 8-6 14-14 14h-3c-5 0-8-2-11-6l-8-10a4 4 0 0 1 6-5z" fill="#fff" stroke="#1e2b33" stroke-width="3" stroke-linejoin="round"/></svg></div>
+      <div id="toast" hidden><div class="pic"></div><div><b></b><small></small></div></div>
+      <div id="reveal" hidden><i class="glow"></i><strong></strong><small></small></div>
+      <section id="bigmap" hidden><canvas id="bigmapC" width="440" height="560"></canvas><button id="bigmapClose" class="btn3d">好的</button></section>
+      <section id="intro">
+        <h1><span class="t1">垃圾岛</span><span class="t2">大扫除</span></h1>
+        <div class="panel">
+          <div class="body">
+            <div class="how"><span><i>🚚</i>开车吸垃圾</span><span><i>♻️</i>回收换积木</span><span><i>🏝️</i>小岛变乐园</span></div>
+            <p id="introStats"></p>
+            <button id="start" class="btn3d">出发</button>
+          </div>
+        </div>
+      </section>
+      <section id="shop" class="sheet" hidden>
+        <div class="panel">
+          <div class="head">改装车 <b class="have"></b></div>
+          <div id="shopTabs" class="tabs"><button class="tab on" data-tab="up">升级</button><button class="tab" data-tab="paint">涂装</button></div>
+          <div class="body"><div id="shopList" class="list"></div><button id="shopClose" class="btn3d">继续开</button></div>
+        </div>
+      </section>
+      <section id="buildSheet" class="sheet" hidden>
+        <div class="panel">
+          <div class="head">建度假村 <b class="have"></b></div>
+          <div class="body"><div id="buildList" class="list"></div><button id="buildClose" class="btn3d">继续开</button></div>
+        </div>
+      </section>
+      <div id="flash"></div>
+      <div id="error" hidden></div>
+    </main>
+    <script type="module" src="src/main.mjs"></script>
+  </body>
+</html>
