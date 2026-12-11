@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+    <meta name="application-name" content="tow-snake" />
+    <meta name="theme-color" content="#ff9a3d" />
+    <title>拖车贪吃蛇</title>
+    <meta name="claude:search" content="一款竖屏 3D 开放世界开车小游戏（不计时）：玩具小镇里到处是冒烟、打双闪、哭丧着脸的坏车，你开一辆胖乎乎的拖车，从坏车旁边擦过就咔哒一声挂到车尾，一辆接一辆连成长长的车链像贪吃蛇一样甩来甩去。车链越长修车厂给的倍数越高，但转弯时车尾甩得越开，撞到路灯、消防栓、墙或者路上的车就会断开，自己撞上自己的车链会打结掉车。开过修车厂的拱门，坏车一辆接一辆被吸进去，修好变成彩色的笑脸车开走，金币连连涨。修好的车会变成小镇的车流和停车场里的车，修车厂会升级变大、亮霓虹灯，交够车辆后农场大门打开、吊桥放下、隧道亮灯，解锁港口、山路、游乐园、高速立交。升级绞盘（车链上限）、引擎、稳定器（甩得少）、磁力钩（钩得远），换涂装、司机和喇叭。会下雨（路滑甩得更开）。卡通描边玩具画风。" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="src/style.css?v=1" />
+    <script type="importmap">
+      { "imports": { "three": "./vendor/three.module.js" } }
+    </script>
+  </head>
+  <body>
+    <main id="game">
+      <canvas id="world" aria-label="拖车贪吃蛇：按住拖动开车，从坏车旁边擦过把它挂上，开过修车厂拱门交车"></canvas>
+      <div id="labels"></div>
+      <div id="pops"></div>
+      <div id="flyers"></div>
+      <div id="stick" hidden><b></b></div>
+      <section id="hud" hidden>
+        <div id="chips">
+          <span class="chip" id="coinChip"><svg class="ic" viewBox="0 0 28 28"><circle cx="14" cy="14" r="11.5" fill="#ffd23f" stroke="#a86a10" stroke-width="2"/><circle cx="14" cy="14" r="7" fill="none" stroke="#ffb020" stroke-width="2.2"/><path d="M11 10.5h6M14 10.5v8" stroke="#a86a10" stroke-width="2.2" stroke-linecap="round"/></svg><b id="coinN">0</b></span>
+        </div>
+        <div id="loadRow">
+          <span id="hopIc"><svg viewBox="0 0 34 30"><path d="M17 3v9" stroke="#1e2b33" stroke-width="3" stroke-linecap="round"/><path d="M17 12c0 0 -6 0 -6 6s5 7 8 5" fill="none" stroke="#ffb02e" stroke-width="4" stroke-linecap="round"/><path d="M17 12c0 0 -6 0 -6 6s5 7 8 5" fill="none" stroke="#1e2b33" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+          <div id="loadBar"><i id="loadFill"></i><span id="dots"></span><small id="loadTxt"></small></div>
+          <span id="comboChip" hidden>×<b id="multN">1.0</b></span>
+        </div>
+        <div id="goal"><i id="goalIc"></i><span id="goalTxt"></span><em id="goalBar"><i></i></em></div>
+        <div id="hint" hidden></div>
+        <div id="mini"><canvas id="minimap" width="200" height="200" aria-label="小地图"></canvas><svg id="miniRing" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="none" stroke="rgba(30,43,51,.35)" stroke-width="6"/><circle id="miniArc" cx="50" cy="50" r="47" fill="none" stroke="#ffd23f" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 999" transform="rotate(-90 50 50)"/></svg><b id="miniPct"></b></div>
+      </section>
+      <aside id="side" hidden>
+        <button id="shopBtn" class="side3d" aria-label="改装"><svg viewBox="0 0 32 32"><path d="M20 4a6 6 0 0 0-5.6 8.1L5 21.5 9.5 26l9.4-9.4A6 6 0 0 0 27 12l-3.6 3.6-4-1-1-4L22 7a6 6 0 0 0-2-3z" fill="#fff"/></svg><i class="dot" hidden></i></button>
+        <button id="mute" class="side3d" aria-label="声音"></button>
+      </aside>
+      <button id="hornBtn" class="round3d" hidden aria-label="喇叭"><svg viewBox="0 0 40 40"><path d="M5 17h5l16-9v24l-16-9H5z" fill="#ffd23f" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><rect x="9" y="22" width="5" height="9" rx="2" fill="#fff"/><path d="M30 13l5-3M31 20h6M30 27l5 3" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></button>
+      <div id="hand" hidden><svg viewBox="0 0 64 64"><path d="M26 30V10a4 4 0 0 1 8 0v16l2-.5a4 4 0 0 1 4.4 2.2l1-.2a4 4 0 0 1 4.6 2.6 4 4 0 0 1 5 3.8V44c0 8-6 14-14 14h-3c-5 0-8-2-11-6l-8-10a4 4 0 0 1 6-5z" fill="#fff" stroke="#1e2b33" stroke-width="3" stroke-linejoin="round"/></svg><b>按住开</b></div>
+      <div id="toast" hidden><div class="pic"></div><div><b></b><small></small></div></div>
+      <div id="reveal" hidden><i class="glow"></i><strong></strong><small></small></div>
+      <section id="bigmap" hidden><canvas id="bigmapC" width="440" height="560"></canvas><button id="bigmapClose" class="btn3d">好的</button></section>
+      <section id="intro">
+        <h1><span class="t1">拖车</span><span class="t2">贪吃蛇</span></h1>
+        <div class="panel">
+          <div class="body">
+            <div class="how"><span><i>🚗</i>擦过就挂上</span><span><i>🐍</i>越长越值钱</span><span><i>🔧</i>开进修车厂</span></div>
+            <p id="introStats"></p>
+            <button id="start" class="btn3d">出发</button>
+          </div>
+        </div>
+      </section>
+      <section id="shop" class="sheet" hidden>
+        <div class="panel">
+          <div class="head">改装拖车 <b class="have"></b></div>
+          <div id="shopTabs" class="tabs"><button class="tab on" data-tab="up">升级</button><button class="tab" data-tab="paint">涂装</button><button class="tab" data-tab="driver">司机</button><button class="tab" data-tab="horn">喇叭</button></div>
+          <div class="body"><div id="shopList" class="list"></div><button id="shopClose" class="btn3d">继续开</button></div>
+        </div>
+      </section>
+      <div id="flash"></div>
+      <div id="error" hidden></div>
+    </main>
+    <script type="module" src="src/main.mjs?v=011"></script>
+  </body>
+</html>
