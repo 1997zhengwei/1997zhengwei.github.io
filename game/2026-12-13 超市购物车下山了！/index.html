@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>超市购物车下山了！ · 超市道具大战 v0.4</title>
+<link rel="stylesheet" href="style.css"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head><body>
+<main>
+<canvas id="world"></canvas>
+<div id="blur" hidden></div>
+<div id="hurt" hidden></div>
+<div id="shade"></div>
+<div id="home">
+<div class="cash" id="cash"></div>
+<div id="logo"><span>番 茄 超 市　·　道 具 大 战</span><h1>超市购物车<br><b>下山了！</b></h1></div>
+<div id="entry">
+<button id="league"></button><div id="tagline">本站前三，解锁下一站和本站高手赛！</div>
+<div id="maps"><button id="prev" aria-label="上一张地图">‹</button><button id="atlas" aria-label="选择赛道"><b id="mapname"></b><small id="best"></small></button><button id="next" aria-label="下一张地图">›</button></div>
+<div id="ctas"><button id="shop">改装车库</button><button class="primary" id="play">出 发 <svg viewBox="0 0 32 32"><path d="m4 5 10 11L4 27m12-22 10 11-10 11" fill="none" stroke="currentColor" stroke-width="5"/></svg></button></div>
+</div></div>
+<section id="selector" hidden><article><div class="store">八站巡回赛 <span id="className"></span></div><div id="stages"></div><div id="goal">普通赛进前三，解锁下一站和本站高手赛</div><button id="cancelMap">返回</button></article></section>
+<section id="garage"  hidden>
+<button id="back">‹ 返回</button><div class="cash" id="balance"></div>
+<div id="panel">
+<div id="fleet"></div>
+<div id="purchase"><span id="desc"></span><button id="equip"></button></div>
+<div id="parts"></div>
+<div id="status" role="status"></div>
+</div></section>
+<section id="race" hidden>
+<div id="basket"><svg viewBox="0 0 32 32"><path d="M2 5H6L10 22H26L30 10H8M13 26a2 2 0 1 0 .01 0M24 26a2 2 0 1 0 .01 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><b id="goods"></b><span id="pips"></span></div>
+<div id="runway"><div id="legend"><b id="zone"></b><span id="remain"></span></div><div id="lane"><i></i><span id="dots"></span></div></div>
+<div id="timer"></div><div id="rank"></div><small id="gap"></small><div id="shield"></div><div id="choice" hidden></div>
+<div id="delta" hidden></div><strong id="pop"></strong>
+<div id="instruct"></div>
+<div id="finger" hidden><i></i></div>
+<div id="dashboard"><strong id="mph"></strong><small>KM/H</small><b id="coupons"></b><small id="refill"></small></div>
+<div id="incoming" hidden></div><div id="effects"></div><button id="power" hidden></button>
+<button id="brake"><svg viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="22" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 10v12M16 10v12M22 10v12" stroke="currentColor" stroke-width="3"/></svg>刹车</button>
+</section>
+<button id="pause" aria-label="暂停" hidden>Ⅱ</button>
+<button id="sound" aria-label="声音"><svg viewBox="0 0 32 32"><path d="M3 12H9L17 5V27L9 20H3Z" fill="currentColor"/><path id="wave" d="M21 11Q26 16 21 21M25 7Q34 16 25 25" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+<section id="receipt" hidden><article><div class="store">番茄超市 <span id="route"></span></div><h2></h2><p id="reason"></p><div id="rows"></div><div id="sum"></div><div class="bars"></div><div id="again"><button id="retry" class="primary">再冲一次</button><button id="onward" class="primary" hidden>下一站</button></div><div class="actions"><button id="exit">换地图</button><button id="tune">去改装</button><button id="snap">名场面</button></div></article></section>
+<section id="postcard" hidden><img alt="本局实景明信片"><div><button id="close">返回小票</button><a id="savephoto" download="超市下坡赛.png">保存图片</a></div></section>
+<div id="loading">正在给购物车装轮子…</div>
+</main><script type="module" src="main.mjs"></script></body></html>
