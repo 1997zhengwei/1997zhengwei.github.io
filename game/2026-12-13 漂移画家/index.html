@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#242145">
+<title>漂移画家 · 水彩赛车 v0.7.1</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="main.css">
+</head>
+<body>
+<main id="app">
+<canvas id="world"></canvas>
+<div id="rush" hidden></div>
+<section id="home">
+  <div id="badge">WATERCOLOUR <i></i></div>
+  <header><h1>漂移<span>画家</span></h1><b>双轮双笔 · 漂移作画</b></header>
+  <div id="pick">
+    <div class="row"><button id="prev" aria-label="上一站">‹</button><button id="choose" aria-label="选择赛道"><small id="course"></small><strong id="place"></strong></button><button id="next" aria-label="下一站">›</button></div>
+    <div class="row" id="gear"><button id="car"></button><button id="tint"></button><button id="book">画册</button></div>
+    <button class="go" id="play">发车 ▸</button>
+  </div>
+</section>
+<section id="hud" hidden>
+  <div id="stats"><b id="rank"></b><span> / 6</span><em id="speed"></em></div>
+  <div id="meter"><div></div></div>
+  <div id="clock"></div>
+  <div id="sketch"><canvas width="198" height="174" id="preview"></canvas><b id="percent"></b></div><div id="call"></div>
+  <div id="guide"><div id="leftInk" class="pot">左</div><div id="cue"><strong id="msg"></strong><small id="tip"></small></div><div id="rightInk" class="pot">右</div></div>
+  <div id="flash" hidden>松手！</div>
+</section>
+<nav><button id="pause" hidden aria-label="暂停">Ⅱ</button><button id="sound" aria-label="切换声音">♫</button></nav>
+<section id="shelf" class="sheet" hidden><div id="album">
+<div class="row"><strong id="shelfTitle"></strong><b id="scoreSum"></b></div>
+<div id="tabs"></div><div id="rows"></div>
+<div id="shelfHelp"></div>
+<button class="go" id="shelfBack">回车库</button></div></section>
+<div id="colors" class="sheet" hidden><div id="paletteBox"><h2>选一对水彩</h2><div id="swatches"></div><p id="lockHint"></p><button class="go" id="done">回车库</button></div></div>
+<div id="break" class="sheet" hidden><h2>稍作休息</h2><button id="back" class="go">继续漂移</button><button id="quit">返回车库</button></div>
+<button id="skip" hidden>跳过 ›</button><div id="end" hidden>
+ <canvas id="paper"></canvas>
+ <div id="bonus"></div>
+ <div class="row"><button id="exit">车库</button><button id="save">保存画作</button><button id="again">再跑</button></div>
+ <button class="go" id="advance"></button>
+</div>
+<div id="note" hidden></div>
+</main>
+<script type="module" src="game.mjs"></script>
+</body></html>
