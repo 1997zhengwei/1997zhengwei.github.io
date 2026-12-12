@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<title>最后一个停车位 · 屋顶派对 v0.4</title>
+<link rel="stylesheet" href="vinyl.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head><body>
+<main id="club">
+<canvas id="night"></canvas>
+<div id="splash">正在布置屋顶舞台…</div>
+<div id="home" hidden>
+ <button id="garageBtn">车库</button><div id="title"><span><i></i> ROOFTOP DISCO <i></i></span><h1>最后一个<br><b>停车位</b></h1></div>
+ <div id="bought" role="status"></div><div id="menu">
+  <div class="rule"><b id="wheels"></b><span id="goal"></span></div>
+  <div id="format"><button id="mass"><strong>32</strong> 车淘汰赛 <em>10轮</em></button><button id="classic"><strong>16</strong> 车经典赛 <em>5轮</em></button></div>
+  <button class="action" id="start">开进派对 <svg viewBox="0 0 30 30"><path d="M6 4l19 11L6 26Z"/></svg></button>
+  <div id="pick"><button id="easy" class="on">周末场</button><button id="hard">高手场</button></div>
+  <div id="record"></div>
+ </div>
+</div>
+<section id="garage" hidden>
+ <span id="wallet"></span><button id="classicSkin" hidden></button><div id="collection"><span id="carNo"></span><strong id="name"></strong><div id="bank"></div><b id="skill"></b></div>
+ <button id="prev" aria-label="上一辆">‹</button>
+ <button id="next" aria-label="下一辆">›</button>
+ <div id="bottom">
+  <div id="route"><div id="perks"></div><div id="levels"></div><div id="hint"></div></div>
+  <div id="shelf"></div><button id="choose" class="action"></button>
+  <div id="nav"><button id="switch"></button><button id="return">返回首页</button></div>
+ </div>
+</section>
+<section id="party" hidden>
+ <div id="topline"><span id="round"></span><span id="pips"></span></div>
+ <div id="bar"><div id="status"><i id="vinyl"></i><span id="call"></span></div>
+ <div id="quota"><b id="count"></b><span id="label"></span></div>
+ <button id="stop" aria-label="暂停"><i></i><i></i></button></div>
+ <div id="guide" hidden><i></i><b></b></div><div id="arrow"><span>我</span></div>
+ <div id="tip"><strong id="advice"></strong><small id="extra"></small><div id="boost"><div></div></div></div>
+ <div id="stick" hidden><span></span></div>
+ <div id="badge" hidden></div>
+ <div id="unlocked" hidden></div><b id="beat" hidden>踩点！♫ +2</b><div id="flash"></div>
+</section>
+<button id="audio" aria-label="声音"><svg viewBox="0 0 36 36"><path d="M4 14H10L17 8V28L10 22H4Z"/><path id="soundpath" fill="none" stroke="currentColor" stroke-width="3"/></svg></button>
+<section id="overlay" hidden>
+ <div id="pass">
+  <div class="stripe">ROOFTOP DISCO　 /　 PARKING PASS</div>
+  <div id="grade"></div><h2></h2><p id="cause"></p>
+  <div id="stamps"></div>
+  <div id="stats"></div><div id="growth"></div>
+  <button class="action" id="again"></button>
+  <div class="other"><button id="homeBtn">退出派对</button><button id="replay">抢位回放</button><button id="souvenir">我的车证</button></div>
+ </div>
+</section>
+<section id="film" hidden>
+  <div id="filmhead"><i></i> 慢动作　 × 0.57</div>
+  <div id="foot"><b id="outcome"></b><div><i></i></div><button id="returnPass">返回成绩</button></div>
+ </section>
+ <section id="card" hidden><img alt="本场停车证"><div><button id="back">返回</button><a id="download" download="我的屋顶停车证.png">保存车证</a></div></section>
+</main>
+<script type="module" src="party.mjs"></script></body></html>
