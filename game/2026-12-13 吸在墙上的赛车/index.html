@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>吸在墙上的赛车 · 星际狂飙</title>
+<link rel="stylesheet" href="vector.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head><body>
+<main>
+ <canvas id="scene"></canvas>
+ <div id="load">校准磁轨…</div>
+ <section id="port" hidden>
+  <header>
+   <div class="word">GRAVITY / RUSH</div>
+   <h1>吸在墙上<span>的赛车</span></h1>
+   <div id="under"></div>
+  </header>
+  <div id="options">
+   <div id="cockpit"><button id="garageBtn"></button><button id="mapBtn">全部赛道　›</button></div>
+   <div id="leagues"><button></button><button></button><button></button></div>
+   <p></p>
+   <button id="fire" class="launch"></button>
+   <small id="standing"></small>
+  </div>
+ </section>
+ <section id="garage" hidden>
+  <button class="back" id="back">‹　返回</button>
+  <div class="bench">
+   <div id="stock"><span id="balance"></span><div id="skin"><button aria-label="原厂涂装"></button><button aria-label="星莓"></button><button aria-label="耀斑"></button></div></div>
+   <div id="fleet"></div>
+   <div id="offer"><div><b id="model"></b><small id="benefit"></small></div><button id="buy"></button></div>
+   <div class="caption">全车共享改装 <span>每项 5 级</span></div>
+   <div id="parts"></div>
+  </div>
+ </section>
+ <section class="black" id="maps" hidden>
+  <div id="chart"><div class="word">ORBIT / 12</div><h2>银河赛程</h2><div id="stops"></div><button id="closeMap">返回</button></div>
+ </section>
+ <section id="space" hidden>
+  <div id="flare"></div>
+  <div id="boostlines"></div>
+  <div id="speed"><b></b> km/h</div>
+  <div id="lineup">
+   <div id="place"></div>
+   <div id="spine"><div id="status"><div id="armor"></div><span id="charge"></span></div>
+   <div id="distance"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b></b></div></div>
+   <div id="clock"></div><div id="gap"></div>
+  </div>
+  <div id="command"></div>
+  <div id="count"></div>
+  <div id="steer">
+   <div id="radar"><canvas id="path" width="180" height="126"></canvas><span id="grade"></span></div>
+   <div id="directions"><b id="counter"></b></div>
+   <button id="nitro"><svg viewBox="0 0 32 32"><path d="M18 1 4 19h10l-2 12 16-20H18Z" fill="currentColor"/></svg><span></span></button>
+  </div>
+ </section>
+ <div id="tools" hidden>
+  <button id="sound"><svg viewBox="0 0 32 32"><path fill="currentColor" d="M2 11H9L16 5V27L9 21H2Z"/><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" id="wave"/></svg></button>
+  <button id="pause" aria-label="暂停">Ⅱ</button><button id="info">怎么玩</button>
+ </div>
+ <section class="black" id="screen" hidden>
+  <article>
+   <div id="sub"></div><h2></h2>
+   <div id="body"></div>
+   <button id="action" class="launch"></button>
+   <div class="lower"><button id="hangar">主页</button><button id="route" hidden>我的路线</button><button id="other"></button></div>
+  </article>
+ </section>
+
+<section class="black" id="card" hidden><img alt="本场磁轨路线图"><div><button id="close">关闭</button><a id="save" download="星际狂飙-我的路线.png">保存图片</a></div></section>
+</main><script type="module" src="magnet.mjs"></script></body></html>
