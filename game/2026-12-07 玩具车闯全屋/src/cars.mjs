@@ -50,13 +50,41 @@ export function carModel(look) {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const paint = paintMaterial(look.paint), glass = mat('#1f3045', 0.15, 0.3), trim = mat('#2b2b33', 0.5), light = mat('#fff6c8', 0.3, 0, { emissive: '#fff2b0', emissiveIntensity: 0.9 }), tail = mat('#ff3b3b', 0.3, 0, { emissive: '#ff2020', emissiveIntensity: 0.6 });
   const kind = look.body || 'coupe', big = look.wheels === 'big' || kind === 'monster';
-  const wr = big ? 0.3 : 0.2, lift = big ? 0.22 : 0;
+  const wr = big ? 0.3 : kind==='coupe'?.228:.2, lift = big ? 0.22 : 0;
   const add = (geo, m, x, y, z) => { const o = mesh(geo, m, x, y + lift, z); body.add(o); return o; };
   if (kind === 'coupe') {
-    add(rbox(0.82, 0.3, 1.34, 0.12), paint, 0, 0.33, 0);
-    add(rbox(0.62, 0.26, 0.62, 0.12), paint, 0, 0.58, -0.1);
-    add(rbox(0.64, 0.17, 0.5, 0.06), glass, 0, 0.6, -0.1);
-    add(rbox(0.84, 0.1, 0.3, 0.04), trim, 0, 0.24, 0.6);
+    // Die-cast rally car: glass canopy, split livery, racing lamps and wing.
+    const cream=mat('#fff6df'), yellow=mat('#ffb600'), alloy=mat('#c3d4de',.28,.48);
+    const b=(x,y,z,w,h,d,r,m)=>add(rbox(w,h,d,r,1),m,x,y,z);
+    b(0,.202,0,.86,.124,1.475,.062,trim);
+    b(0,.344,0,.9,.289,1.41,.099,paint);
+    b(0,.483,-.055,.753,.357,.853,.138,mat('#122948',.16,.32));
+    b(0,.664,-.102,.663,.083,.548,.062,paint);
+    b(0,.535,-.481,.542,.035,.051,.016,trim);
+    b(0,.306,.692,.76,.158,.058,.021,trim);
+    b(0,.357,-.698,.783,.16,.051,.028,trim);
+    b(0,.321,-.734,.217,.087,.035,.013,yellow);
+    b(0,.244,.738,.695,.036,.028,.014,alloy);
+    for(const side of [-1,1]){
+      b(side*.069,.709,-.1,.094,.019,.497,.008,cream);
+      b(side*.069,.492,.49,.094,.018,.351,.007,cream);
+      b(side*.069,.492,-.57,.094,.018,.194,.007,cream);
+      b(side*.345,.546,-.17,.036,.199,.048,.015,paint);
+      b(side*.412,.54,.147,.126,.065,.092,.02,yellow);
+      b(side*.45,.33,.0,.019,.087,.51,.008,cream);
+      b(side*.439,.414,-.43,.103,.078,.39,.035,paint);
+      b(side*.439,.414,.43,.103,.078,.39,.035,paint);
+      b(side*.19,.352,.729,.131,.063,.035,.014,light);
+      b(side*.266,.369,-.734,.18,.061,.025,.012,tail);
+      add(new THREE.CylinderGeometry(.061,.061,.15,12).rotateX(Math.PI/2),alloy,side*.27,.199,-.68);
+      add(new THREE.CylinderGeometry(.042,.042,.02,12).rotateX(Math.PI/2),trim,side*.27,.199,-.757);
+      if(look.top!=='spoiler'){
+        b(side*.288,.51,-.603,.043,.14,.079,.017,trim);
+        b(side*.429,.583,-.614,.05,.089,.21,.02,yellow);
+      }
+    }
+    if(look.top!=='spoiler')b(0,.569,-.622,.845,.058,.169,.023,trim);
+    for(let i=-1;i<=1;i++)b(i*.15,.697,.158,.119,.073,.092,.024,light);
   } else if (kind === 'beetle') {
     add(rbox(0.84, 0.26, 1.24, 0.12), paint, 0, 0.3, 0);
     const dome = add(new THREE.SphereGeometry(0.5, 22, 14, 0, Math.PI * 2, 0, Math.PI / 2).scale(0.82, 0.78, 1.18), paint, 0, 0.42, -0.04);
@@ -87,7 +115,7 @@ export function carModel(look) {
   }
   // Lights.
   const front = kind === 'icecream' ? 0.71 : kind === 'beetle' ? 0.62 : kind === 'racer' ? 0.84 : 0.68;
-  for (const sx of [-1, 1]) { add(new THREE.SphereGeometry(0.08, 10, 8).scale(1, 0.8, 0.5), light, sx * 0.27, kind === 'monster' ? 0.45 : 0.36, front); add(rbox(0.16, 0.08, 0.04, 0.02), tail, sx * 0.28, kind === 'monster' ? 0.45 : 0.38, -front + 0.01); }
+  if(kind!=='coupe') for (const sx of [-1, 1]) { add(new THREE.SphereGeometry(0.08, 10, 8).scale(1, 0.8, 0.5), light, sx * 0.27, kind === 'monster' ? 0.45 : 0.36, front); add(rbox(0.16, 0.08, 0.04, 0.02), tail, sx * 0.28, kind === 'monster' ? 0.45 : 0.38, -front + 0.01); }
   // Wheels.
   const wheels = [];
   const wx = big ? 0.5 : kind === 'racer' ? 0.5 : 0.44, wz = kind === 'icecream' ? 0.46 : kind === 'racer' ? 0.5 : 0.42;

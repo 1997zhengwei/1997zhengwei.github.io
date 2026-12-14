@@ -1,9 +1,10 @@
 // 玩具车闯全屋: screens, input, save, and the frame loop.
 import { makeView } from './view.mjs';
 import { makeAudio } from './audio.mjs';
-import { createRace, stepRace, freshMeta, settle, UPGRADES, ITEMS, SLOTS, buyUpgrade, buyItem, starTotal, unlocked, CUPS, cupOpen, roomStars } from './rules.mjs';
+import { jumpTarget,canHop,SPRING_TIME,createRace, stepRace, freshMeta, settle, UPGRADES, ITEMS, SLOTS, buyUpgrade, buyItem, starTotal, unlocked, CUPS, cupOpen, roomStars } from './rules.mjs';
 import { ROOMS, roomById } from './rooms.mjs';
 import { makePilot } from './pilot.mjs';
+import { GIANT } from './rules.mjs';
 import { PAINTS } from './cars.mjs';
 
 const $ = id => document.getElementById(id);
@@ -43,19 +44,15 @@ function run() {
   let mode = 'title', roomId = (meta.last && unlocked(meta, roomById(meta.last))) ? meta.last : 'kitchen', cup = 0, race = null, pilots = [], seed = Date.now() % 100000;
   const bestCup = id => { const r = roomById(id), s = roomStars(meta, id); let c = 0; for (let k = 0; k < 3; k++) if (cupOpen(meta, r, k)) { c = k; if (s[k] < 3) break; } return c; };
   cup = bestCup(roomId);
-  let tapped = false, keys = new Set(), resultAt = 0, lastHud = 0, hintShown = 0, hintTimer = 0;
-  let finishResult = null;
-  let lastLightsNote = -Infinity, lastShowerNote = -Infinity;
+  let leap=false, tapped = false, keys = new Set(), resultAt = 0, lastHud = 0, hintShown = 0, hintTimer = 0;
   const ai = (c, r) => pilots[c.id](c, r);
 
   function newRace() {
-    finishResult = null;
-    lastLightsNote = lastShowerNote = -Infinity;
     race = createRace(roomId, meta, seed++, cup);
     pilots = race.cars.map(c => c.isPlayer ? null : makePilot(c.skill));
     view.setRace(race);
   }
-  function setMode(m) { mode = m; frame.className = m; view.setMode(m === 'garage' ? 'garage' : m); $('result').hidden = m !== 'result'; $('garage').hidden = m !== 'garage'; if (m !== 'race') { $('hint').classList.remove('on'); $('stick').classList.remove('on'); frame.classList.remove('boost'); } }
+  function setMode(m) { mode = m; $('floaters').replaceChildren(); frame.className = m; view.setMode(m === 'garage' ? 'garage' : m); $('result').hidden = m !== 'result'; $('garage').hidden = m !== 'garage'; if (m !== 'race') { $('hint').classList.remove('on'); $('stick').classList.remove('on'); frame.classList.remove('boost'); } }
 
   // ---------- title ----------
   function showTitle() {
@@ -85,27 +82,33 @@ function run() {
   $('garageBtn').onclick = () => openGarage();
 
   function startRace() {
-    audio.unlock(); newRace(); setMode('race'); hintShown = 0; hintTimer = 0;
+    $('mega').hidden=true;resetInput(); audio.unlock(); newRace(); setMode('race'); hintShown = 0; hintTimer = 0;
+    hud(0);
     $('place').textContent = '4'; $('lap').textContent = `1/${race.laps}`; $('coins').textContent = '0'; $('lapPill').classList.remove('final');
-    if (!meta.seen.steer) { showHint(`${ICON.steer}<span>按住左边 / 右边转向</span>`, 3.4); frame.classList.add('sides'); setTimeout(() => frame.classList.remove('sides'), 3400); }
+    if (!meta.seen.steer) { showHint(`${ICON.steer}<span>左右轻拖转向 · 上滑跳</span>`, 3.4); frame.classList.add('sides'); setTimeout(() => frame.classList.remove('sides'), 3400); }
   }
 
   // ---------- input (phone first) ----------
   // Two ways to steer, both always on:
-  //  · press and hold the left or right half of the screen (eases in over ~0.2 s);
+  //  · press and hold the left or right half of the screen (progressive lock);
   //  · or press anywhere and slide left/right like a little steering wheel.
-  // A touch that moves more than ~10 px becomes a slide; otherwise it is a hold.
+  // Commit to drag before a small sideways correction can turn into a full hold.
   // The newest finger wins, so two thumbs can hand over without a gap.
   const touches = new Map(); let active = null;
-  const lim = () => Math.max(40, Math.min(70, canvas.clientWidth * 0.15));
+  const lim = () => Math.max(52, Math.min(88, canvas.clientWidth * 0.205));
+  const ramp = x => { const t = Math.max(0, Math.min(1, x)); return t*t*(3-2*t); };
+  let keySince = 0;
+  const keySide = () => Number(keys.has('ArrowRight') || keys.has('KeyD')) - Number(keys.has('ArrowLeft') || keys.has('KeyA'));
   function steerValue() {
     const t = active !== null ? touches.get(active) : null;
     if (t) {
-      if (t.mode === 'drag') { const d = Math.max(-1, Math.min(1, (t.x - t.anchor) / lim())); const a = Math.max(0, (Math.abs(d) - 0.07) / 0.93); return Math.sign(d) * Math.min(1, a * (0.7 + 0.3 * a) * 1.1); }
-      const held = (performance.now() - t.t0) / 1000, k = Math.max(0, Math.min(1, (held - 0.06) / 0.2));
-      return t.side * k * k * (3 - 2 * k);
+      if (t.mode === 'drag') {
+        const dx=t.x-t.anchor, a=Math.min(1,Math.max(0,(Math.abs(dx)-6)/(lim()-6)));
+        return Math.sign(dx)*a*(.62+.38*a);
+      }
+      return t.side * ramp((performance.now()-t.t0-72)/330);
     }
-    return (keys.has('ArrowRight') || keys.has('KeyD') ? 1 : 0) - (keys.has('ArrowLeft') || keys.has('KeyA') ? 1 : 0);
+    return keySide() * (.16+.84*ramp((performance.now()-keySince)/225));
   }
   const showStick = () => {
     const st = $('stick'), t = active !== null ? touches.get(active) : null, rc = frame.getBoundingClientRect();
@@ -113,6 +116,11 @@ function run() {
     st.classList.add('on'); st.style.left = (t.anchor - rc.left) + 'px'; st.style.top = (t.y0 - rc.top) + 'px';
     st.firstChild.style.transform = `translateX(${Math.max(-1, Math.min(1, (t.x - t.anchor) / lim())) * 30}px)`;
   };
+  function hop(){
+    if(mode==='race' && canHop(race)) leap=true;
+  }
+  $('hop').addEventListener('pointerdown',e=>{e.preventDefault();hop()});
+  $('hop').onclick=e=>{if(!e.detail)hop()};
   canvas.addEventListener('pointerdown', e => {
     if (mode !== 'race' || e.button > 0) return;
     audio.unlock(); e.preventDefault();
@@ -124,7 +132,12 @@ function run() {
   canvas.addEventListener('pointermove', e => {
     const t = touches.get(e.pointerId); if (!t) return;
     t.x = e.clientX;
-    if (t.mode === 'hold' && Math.abs(t.x - t.x0) > 10) { t.mode = 'drag'; t.anchor = t.x0; }
+    if(!t.flick && t.y0-e.clientY>34){
+      t.flick=true;
+      if(t.mode==='hold'){t.mode='drag'; t.anchor=t.x;}
+      hop();
+    }
+    if (t.mode === 'hold' && Math.abs(t.x - t.x0) > 7) { t.mode = 'drag'; t.anchor = t.x0; }
     if (t.mode === 'drag') { const L = lim(); if (Math.abs(t.x - t.anchor) > L) t.anchor = t.x - Math.sign(t.x - t.anchor) * L; }
     if (e.pointerId === active) showStick();
   });
@@ -136,12 +149,13 @@ function run() {
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(t, release);
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   window.addEventListener('keydown', e => {
-    if (['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(e.code)) { e.preventDefault(); keys.add(e.code); if (mode === 'race') tapped = true; }
+    if(mode==='race' && e.code==='Space'){e.preventDefault();if(!e.repeat)hop();return}
+    if (['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(e.code)) { e.preventDefault(); const old=keySide(); keys.add(e.code); if(old!==keySide())keySince=performance.now(); if (mode === 'race') tapped = true; }
     if ((e.code === 'Space' || e.code === 'Enter') && mode === 'title') startRace();
     if ((e.code === 'Space' || e.code === 'Enter') && mode === 'result' && performance.now() - resultAt > 1200) startRace();
   });
-  window.addEventListener('keyup', e => keys.delete(e.code));
-  const resetInput = () => { touches.clear(); active = null; keys.clear(); $('stick').classList.remove('on'); };
+  window.addEventListener('keyup', e => {const old=keySide();keys.delete(e.code);if(old!==keySide())keySince=performance.now()});
+  const resetInput = () => { leap=tapped=false; touches.clear(); active = null; keys.clear(); $('stick').classList.remove('on'); };
   // Short buzzes on Android phones (iPhone browsers ignore this).
   const buzz = p => { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch { } };
   window.addEventListener('blur', resetInput);
@@ -149,26 +163,29 @@ function run() {
   // ---------- floaters / hints ----------
   function floater(text, cls = '', big) {
     const el = document.createElement('div'); el.className = 'fl ' + cls + (big ? ' big' : ''); el.textContent = text;
-    $('floaters').appendChild(el); setTimeout(() => el.remove(), 1000);
+    const stack=$('floaters');
+    const last=stack.firstElementChild;
+    if(mode==='race' && last?.classList.contains('big') && !big && cls!=='bad')return;
+    stack.replaceChildren(el); setTimeout(() => el.remove(), 1000);
   }
   function showHint(html, secs) { const h = $('hint'); h.innerHTML = html; h.classList.add('on'); hintTimer = secs; }
 
   // ---------- events ----------
+  let lastLightsNote = -99, lastShowerNote = -99;
   function events() {
-    if (race.over && !finishResult) {
-      finishResult = { ...settle(meta, race), coins: race.player.coins };
-      save();
-    }
     for (const e of race.events) {
       view.event(e); audio.event(e);
       const me = e.car === 0;
       switch (e.type) {
         case 'count': { const c = $('count'); c.className = ''; void c.offsetWidth; c.textContent = e.n; c.className = 'pop'; break; }
-        case 'go': { const c = $('count'); c.className = ''; void c.offsetWidth; c.textContent = 'GO!'; c.className = 'pop go'; break; }
+        case 'go': { if(!meta.seen.spring)showHint('绿灯跳！穿圈变巨车',1.25); const c = $('count'); c.className = ''; void c.offsetWidth; c.textContent = 'GO!'; c.className = 'pop go'; break; }
         case 'startboost': floater('起步喷射!', 'gold', true); break;
         case 'boost': if (me) { buzz([12, 18, 22][e.tier - 1] || 12); floater(['', '喷射!', '大喷射!', '超级喷射!'][e.tier], 't' + e.tier, e.tier > 1); if (!meta.seen.boost) { meta.seen.boost = 1; save(); $('hint').classList.remove('on'); } } break;
         case 'tier': if (me) buzz(6 + e.tier * 4); if (me && e.tier === 1 && !meta.seen.boost) showHint('<span>松手 → 喷射!</span>', 2.2); break;
         case 'drift': if (me && !meta.seen.drift) { meta.seen.drift = 1; save(); } break;
+        case 'giant': buzz(32);floater('巨车出动！','gold',true); break;
+        case 'smash': buzz(22);floater((e.target.id?'压扁对手':e.target.stack!=null?'积木飞啦':'撞飞玩具')+' × '+e.chain,'gold',true); break;
+        case 'hoop': if(!meta.seen.spring){meta.seen.spring=1;save()} buzz([12,30,18]); floater('穿圈 × '+race.player.rings,'gold',true); break;
         case 'near': if (me) floater('擦边!', 'good'); break;
         case 'draft': floater('尾流加速!', 't1'); break;
         case 'surface': if (me && (e.kind === 'soap' || e.kind === 'oil')) { buzz(15); floater(e.kind === 'soap' ? '肥皂滑!' : '机油滑!', 'bad'); } break;
@@ -190,9 +207,20 @@ function run() {
 
   function hud(now) {
     const p = race.player;
-    $('place').textContent = finishResult?.place ?? p.place; $('place').parentElement.classList.toggle('first', (finishResult?.place ?? p.place) === 1);
+    const meter=$('mega');
+    meter.hidden=!(p.giant>0);
+    if(!meter.hidden){
+      meter.firstElementChild.style.transform='scaleX('+p.giant/GIANT+')';
+      meter.lastElementChild.textContent='巨车 '+p.giant.toFixed(1)+'s'+(p.chain?'  ×'+p.chain:'');
+    }
+    const ready=canHop(race),btn=$('hop');
+    const cue=ready && !!jumpTarget(race);
+    btn.classList.toggle('ready',ready);btn.classList.toggle('cue',cue);
+    btn.style.setProperty('--turn',360*(1-p.spring/SPRING_TIME)+'deg');
+    btn.querySelector('span').textContent=cue?'跳！':p.spring>0?p.spring.toFixed(1):'弹跳';
+    $('place').textContent = p.place; $('place').parentElement.classList.toggle('first', p.place === 1);
     $('lap').textContent = `${Math.max(1, Math.min(race.laps, p.lap + 1))}/${race.laps}`;
-    $('coins').textContent = finishResult?.coins ?? p.coins;
+    $('coins').textContent = p.coins;
     frame.classList.toggle('boost', (p.boost > 0 || p.draftOn) && mode === 'race');
     const sv = steerValue(), bar = $('steerbar');
     bar.style.setProperty('--s', sv.toFixed(3));
@@ -203,7 +231,7 @@ function run() {
 
   // ---------- result ----------
   function showResult() {
-    const res = finishResult;
+    const res = settle(meta, race); save();
     setMode('result'); resetInput();
     const pl = $('rplace'); pl.className = 'rplace' + (res.place === 1 ? ' first' : ''); pl.innerHTML = `第${res.place}<small>名</small>`;
     const st = $('rstars'); st.innerHTML = [1, 2, 3].map(() => ICON.star(false)).join('');
@@ -211,12 +239,12 @@ function run() {
     const chips = [`<span>${ICON.star(true).replace('class="on"', '')}+${res.base}</span>`];
     chips.length = 0;
     chips.push(`<span>🏁 ${res.base}</span>`.replace('🏁', '<svg viewBox="0 0 24 24"><path d="M5 3v18M5 4h11l-2 3.5 2 3.5H5" fill="#3a2a50" stroke="#3a2a50" stroke-width="2" stroke-linejoin="round"/></svg>'));
-    if (res.coinPay) chips.push(`<span><i class="coin"></i>×${res.coins}</span>`);
+    if (res.coinPay) chips.push(`<span><i class="coin"></i>×${race.player.coins}</span>`);
     if (res.trick) chips.push(`<span>${ICON.flame}+${res.trick}</span>`);
     if (res.starBonus) chips.push(`<span>${ICON.star(true)}+${res.starBonus}</span>`);
     chips.push(`<span class="tot"><i class="coin"></i>+${res.earned}</span>`);
     $('rearn').innerHTML = chips.join('');
-    const un = [];
+    const un = []; if(race.player.smashes) un.push('碾压 '+race.player.smashes+' 次 · 最高连击 ×'+race.player.peak); else if(race.player.rings) un.push('空中穿圈 × '+race.player.rings);
     for (const id of res.opened) un.push(`新房间：${roomById(id).name}`);
     if (res.cupOpened) un.push(`${CUPS[res.cup + 1].name}开放!`);
     for (const id of res.got) un.push(`解锁：${ITEMS.find(i => i.id === id).name}`);
@@ -300,8 +328,8 @@ function run() {
     now += dt;
     if (mode === 'garage') { view.drawGarage(dt); audio.tick(null, false); return; }
     if (mode === 'race' || mode === 'result' || mode === 'title') {
-      const input = mode === 'race' ? { steer: steerValue(), touch: active !== null, tap: tapped } : { steer: 0 };
-      tapped = false;
+      const input = mode === 'race' ? { steer: steerValue(), manual:true, touch: active !== null, tap: tapped,hop:leap } : { steer: 0 };
+      leap=tapped=false;
       if (mode === 'title') { race.t = Math.min(race.t, -3.3); }
       stepRace(race, dt, input, ai);
       events();

@@ -87,10 +87,45 @@ function makeCar(id, look, gear, top, slot) {
   };
 }
 
+// Optional stunt line: punch through the ring above an obstacle, or take the safe lane.
+export const GIANT=3.8;
+export const SPRING_TIME=2.15;
+// A hoop beyond the start line already belongs to the upcoming lap.
+export function hoopInPlay(r,g){
+  const c=r.player, lap=c.lap+Number(g.s<c.s);
+  return !r.over && lap>=0 && lap<r.laps && g.claimed!==lap;
+}
+export function jumpTarget(r){
+  const c=r.player;
+  return r.hoops.find(g=>{
+    const ds=wrap(g.s-c.s,r.F.L);
+    return hoopInPlay(r,g) && Math.abs(g.d-c.d)<1.18 &&
+      ds>Math.max(3.5,c.v*.27) && ds<Math.max(7.1,c.v*.59);
+  });
+}
+export function canHop(r){
+  const c=r.player;
+  return !r.over && r.t>=0 && !c.air && c.spin<=0 && c.fall<=0 && c.spring<=0 && !frameAt(r.F,c.s).loop;
+}
 export function createRace(roomId, meta = freshMeta(), seed = 1, cup = 0) {
   const room = roomById(roomId), F = trackOf(room), rand = rng(seed), cupK = CUPS[cup].ai;
   const player = makeCar(0, { ...meta.wear, name: '我' }, { ...meta.gear }, TOP * (1 + 0.05 * meta.gear.engine), 3);
   player.isPlayer = true;
+  Object.assign(player,{giant:0,smashes:0,chain:0,peak:0,spring:0,rings:0,trickJump:false,charge:false});
+  const targets={kitchen:[0,1,3],living:[0,2,4],bedroom:[0,1,4],bathroom:[4,0,3],garage:[0,3,2]};
+  const hoops=targets[room.id].map(i=>{
+    const o=F.obstacles[i];
+    return {s:o.s,d:o.d*.84,y:Math.max(2.71,o.h+1.19),claimed:-1};
+  });
+  // Three toy brick stacks mark a slalom line after each hoop. They only
+  // pop up during the giant power and never block an ordinary racer.
+  const stacks=hoops.flatMap(g=>[15,28,41].map((gap,i)=>{
+    const s=wrap(g.s+gap,F.L);
+    const d=(Math.sign(g.d)||1)*[1.65,-.8,1.1][i];
+    return {gate:g,s,d,hit:-1};
+  }).filter(a=>!inGap(F,a.s)&&!frameAt(F,a.s).loop&&
+    !F.obstacles.some(o=>Math.abs(sdiff(a.s,o.s,F.L))<2.6)&&
+    !F.hazards.some(o=>Math.abs(sdiff(a.s,o.s,F.L))<4)));
   const cars = [player];
   RIVALS.forEach((r, i) => {
     const c = makeCar(i + 1, r, { engine: 0, tyres: 2, drift: 2, nitro: 1 }, TOP * room.aiTop * r.pace * cupK, i);
@@ -99,7 +134,7 @@ export function createRace(roomId, meta = freshMeta(), seed = 1, cup = 0) {
   });
   for (const c of cars) { c.s = wrap(c.s, F.L); c.lap = c.s > F.L / 2 ? -1 : 0; c.lastS = c.s; c.prog = c.lap * F.L + c.s; }
   return {
-    room, cup, F, cars, player, t: -3.2, laps: room.laps, rand, events: [], over: false, coinsTaken: new Uint8Array(F.coins.length),
+    room, cup, F, cars, player, hoops, stacks, broken:new Float32Array(F.obstacles.length), t: -3.2, laps: room.laps, rand, events: [], over: false, coinsTaken: new Uint8Array(F.coins.length),
     hz: F.hazards.map(h => ({ ...h, phase: 'idle', t: rand() * h.every, d0: 0, lightsOff: false })), touchedAtGo: false, lastPlace: 4, finalLap: false
   };
 }
@@ -162,9 +197,31 @@ function physics(r, c, input, dt) {
   const turn = (c.air ? u * TURN * 0.35 : (c.drift ? TURN * grip * 1.22 * u + c.drift * 0.6 : TURN * grip * u)) * slick;
   const speedFactor = Math.min(1, c.v / 6);
   const sdot = c.v * Math.cos(c.psi) / Math.max(0.4, 1 - f.k * c.d);
-  c.psi += (turn * speedFactor - f.k * sdot - (c.air ? 0 : ASSIST * slick * slick * c.psi * (Math.abs(u) < 0.1 ? 1 : 0.35))) * dt;
+  if(input.manual && racing && c.spin<=0){
+    // Command a lateral speed in track units, so nitro and engine upgrades
+    // cannot multiply a thumb correction. Only part of the bend is assisted.
+    const bend=Math.max(-1,Math.min(1,f.k*10));
+    const gripGain=1+(grip-1)*Math.abs(u);
+    const demand=(4.65*u*gripGain + (c.drift ? .65*u : 0))*(c.air ? .56 : 1);
+    const lateral=(demand-bend*(1.9+.45*Math.min(1,c.v/TOP)))*speedFactor;
+    const goal=Math.asin(Math.max(-.72,Math.min(.72,lateral/Math.max(c.v,1))));
+    const response=(c.air?5:Math.abs(u)<.055?12:8.6)*slick*slick;
+    c.psi+=(goal-c.psi)*(1-Math.exp(-dt*response));
+  } else {
+    c.psi += (turn * speedFactor - f.k * sdot - (c.air ? 0 : ASSIST * slick * slick * c.psi * (Math.abs(u) < 0.1 ? 1 : 0.35))) * dt;
+  }
   if (surf === 'oil' || surf === 'soap') { c.wob = (c.wob || 0) + dt; c.psi += Math.sin(c.wob * 7 + c.id * 2) * (surf === 'oil' ? 1.1 : 0.7) * dt; }
   if (c.spin > 0) c.roll += dt * 14;
+  // A centred take-off stabilises the toy over the curved approach.
+  // Any deliberate steering cancels the assist for this jump.
+  if(c.trickJump && c.hoopAim){
+    const left=sdiff(c.s,c.hoopAim.s,F.L);
+    if(Math.abs(u)>.32 || left < -1) c.hoopAim=null;
+    else {
+      const aim=Math.max(-.24,Math.min(.24,(c.hoopAim.d-c.d)/Math.max(1.4,left)));
+      c.psi+=(aim-c.psi)*(1-Math.exp(-dt*21));
+    }
+  }
   c.psi = Math.max(-1, Math.min(1, c.psi));
   c.d += c.v * Math.sin(c.psi) * dt;
   c.s = wrap(c.s + sdot * dt, F.L);
@@ -186,8 +243,25 @@ function physics(r, c, input, dt) {
     c.vh -= G * dt; c.h += c.vh * dt;
     if (c.h <= 0) {
       const g = inGap(F, c.s);
-      if (g) { c.fall = 1.1; c.fallGap = g; c.drift = 0; c.boost = 0; c.air = false; emit(r, 'fall', { car: c.id }); }
+      if (g) { c.giant=0; c.fall = 1.1; c.fallGap = g; c.drift = 0; c.boost = 0; c.air = false; emit(r, 'fall', { car: c.id }); }
       else { c.h = 0; c.vh = 0; c.air = false; emit(r, 'land', { car: c.id }); }
+    }
+  }
+  if(c.isPlayer && !r.over){
+    if(c.air && c.trickJump) for(const hoop of r.hoops){
+      if(hoop.claimed!==c.lap && crossed(c.lastS,c.s,hoop.s) &&
+          Math.hypot(c.d-hoop.d,c.h+.45-hoop.y)<1.17){
+        // Brief upward impulse clears the far edge even on a slightly early jump.
+        c.vh=Math.max(c.vh,-1.6);
+        c.gate=hoop; hoop.claimed=c.lap; c.charge=true; c.rings++;
+        emit(r,'hoop',{car:0});
+      }
+    }
+    if(!c.air){
+      if(c.charge && c.fall<=0 && c.spin<=0){
+        startBoost(c,3,r); c.giant=GIANT; c.chain=0; emit(r,'giant',{car:0});
+      }
+      c.trickJump=c.charge=false;
     }
   }
   // Laps.
@@ -197,9 +271,19 @@ function physics(r, c, input, dt) {
   c.wheel += c.v * dt / 0.28;
 }
 
+function smash(r, target) {
+  const p=r.player;
+  p.smashes++; p.chain++; p.peak=Math.max(p.peak,p.chain);
+  emit(r,'smash',{car:0,target,chain:p.chain});
+}
 function hitObstacles(r, c, prevS) {
   if (c.fall > 0 || c.spin > 0) return;
   const F = r.F;
+  if(c.giant>0 && c.h<1.45)for(const [j,a] of r.stacks.entries()){
+    if(a.gate===c.gate && a.hit!==a.gate.claimed && Math.abs(c.d-a.d)<1.45 && Math.abs(sdiff(a.s,c.s,F.L))<1.43){
+      a.hit=a.gate.claimed;smash(r,{stack:j});
+    }
+  }
   for (const h of r.hz) {
     if (h.kind !== 'gate' || c.h > 2.5 || !h.side) continue;
     const a = sdiff(h.s, prevS, F.L), b = sdiff(h.s, c.s, F.L);
@@ -209,8 +293,13 @@ function hitObstacles(r, c, prevS) {
       emit(r, 'gatehit', { car: c.id }); return;
     }
   }
-  for (const o of F.obstacles) {
+  for (let i=0;i<F.obstacles.length;i++) {
+    if(r.broken[i]>0) continue;
+    const o=F.obstacles[i];
     const ds = sdiff(o.s, c.s, F.L), dd = c.d - o.d;
+    if(c.giant>0 && Math.abs(ds)<o.r+1.08 && Math.abs(dd)<o.r+.86 && c.h<o.h){
+      r.broken[i]=4; smash(r,{i});continue;
+    }
     if (c.immune <= 0 && Math.abs(ds) < o.r + 0.6 && Math.abs(dd) < o.r + HALF_CAR && c.h < o.h) {
       crash(r, c, Math.sign(dd) || 1, o.kind);
       // Knock the car clear so it cannot hit the same thing again when it recovers.
@@ -227,7 +316,7 @@ function hitObstacles(r, c, prevS) {
   }
 }
 function crash(r, c, side, cause = 'thing') {
-  c.immune = 1.3; c.spin = 0.6; c.v *= 0.55; c.drift = 0; c.tier = 0; c.dtime = 0; c.boost = 0; c.crashes++; c.d += side * 0.3;
+  c.giant=0; c.charge=false; c.trickJump=false; c.immune = 1.3; c.spin = 0.6; c.v *= 0.55; c.drift = 0; c.tier = 0; c.dtime = 0; c.boost = 0; c.crashes++; c.d += side * 0.3;
   emit(r, 'crash', { car: c.id, cause });
 }
 
@@ -282,6 +371,14 @@ function bumps(r) {
     const [back, front] = ds > 0 ? [a, b] : [b, a];
     // Slipstream: tucked in behind another car, you get pulled along.
     if (Math.abs(ds) > 1.3 && Math.abs(ds) < 7 && Math.abs(dd) < 1.1) back.draftNow = true;
+    if (a.flat>0 || b.flat>0) continue;
+    if(a.giant>0 && Math.abs(ds)<1.87 && Math.abs(dd)<1.32){
+      if(b.safe<=0){
+        b.flat=.76; b.safe=GIANT; b.v*=.62; b.drift=0; b.boost=0; b.hold=0;
+        smash(r,{id:b.id});
+      }
+      continue;
+    }
     if (Math.abs(ds) < 1.25 && Math.abs(dd) < 0.8) {
       const sd = Math.sign(dd) || (a.id < b.id ? 1 : -1), push = 0.8 - Math.abs(dd);
       // Rub, don't block: you shove rivals aside; between rivals the push is shared.
@@ -323,9 +420,19 @@ export function stepRace(r, dt, input = {}, pilot) {
     if (before < -3 && r.t >= -3) emit(r, 'count', { n: 3 });
     if (before < 0 && r.t >= 0) emit(r, 'go');
     if (r.t >= 0 && r.t < 0.4 && input.tap && !r.touchedAtGo) { r.touchedAtGo = true; startBoost(r.player, 2, r); emit(r, 'startboost'); }
+    const driver=r.player;
+    driver.giant=Math.max(0,driver.giant-h);
+    for(let i=0;i<r.broken.length;i++) if(r.broken[i]>0)r.broken[i]=Math.max(0,r.broken[i]-h);
+    driver.spring=Math.max(0,driver.spring-h);
+    if(!k && input.hop && canHop(r)){
+      driver.hoopAim=jumpTarget(r);
+      Object.assign(driver,{spring:SPRING_TIME,trickJump:true,air:true,vh:12.36,drift:0,dtime:0,hold:0,tier:0});
+      emit(r,'bounce',{car:0});
+    }
     if (r.t >= 0) hazards(r, h);
     r.bumpCool = Math.max(0, (r.bumpCool || 0) - h);
     for (const c of r.cars) {
+      c.flat=Math.max(0,(c.flat||0)-h); c.safe=Math.max(0,(c.safe||0)-h);
       const prevS = c.s;
       physics(r, c, c.isPlayer ? input : (pilot ? pilot(c, r) : { steer: 0 }), h);
       if (r.t >= 0) hitObstacles(r, c, prevS);
@@ -362,7 +469,7 @@ export const PLACE_PAY = [60, 40, 27, 17];
 export function settle(meta, r) {
   const room = r.room, cup = r.cup || 0, p = r.player, place = r.place || 4;
   const stars = place === 1 ? 3 : place === 2 ? 2 : place === 3 ? 1 : 0;
-  const base = Math.round(PLACE_PAY[place - 1] * room.pay * CUPS[cup].pay), coinPay = p.coins * 2, trick = Math.min(30, p.boosts * 2 + p.nears * 2);
+  const base = Math.round(PLACE_PAY[place - 1] * room.pay * CUPS[cup].pay), coinPay = p.coins * 2, trick = Math.min(30, p.boosts * 2 + p.nears * 2 + p.smashes * 3);
   const arr = [...roomStars(meta, room.id)], prevStars = arr[cup], prevTotal = starTotal(meta);
   const starBonus = stars > prevStars ? (stars - prevStars) * 25 : 0;
   const earned = base + coinPay + trick + starBonus;
@@ -384,3 +491,4 @@ export function settle(meta, r) {
   }
   return { place, stars, prevStars, base, coinPay, trick, starBonus, earned, record, opened, got, cupOpened, cup, time: r.time };
 }
+

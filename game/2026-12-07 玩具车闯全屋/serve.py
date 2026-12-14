@@ -25,8 +25,8 @@ import webbrowser
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Serve Toy Car House on this computer.")
-    parser.add_argument("--port", type=int, default=9460)
+    parser = argparse.ArgumentParser(description="Serve Square Dance Parade on this computer.")
+    parser.add_argument("--port", type=int, default=18464)
     parser.add_argument("--open", action="store_true")
     args = parser.parse_args()
     handler = partial(NoStore, directory=str(Path(__file__).resolve().parent))
@@ -41,7 +41,7 @@ def main():
         url = f"http://127.0.0.1:{args.port}/"
         try:
             with urlopen(url, timeout=2) as response:
-                existing = b'name="application-name" content="toycar-house-v0.5.1"' in response.read(3000)
+                existing = b'name="application-name" content="bay-delivery-v0.2"' in response.read(3000)
         except OSError:
             existing = False
         if not existing:

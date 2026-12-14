@@ -1,4 +1,5 @@
 // Everything you see: the room, the toy track, the cars, sparks and flames, and the chase camera.
+import { GIANT,hoopInPlay } from './rules.mjs';
 import * as THREE from 'three';
 import { applyCartoonGrade } from './grade.mjs';
 import { buildProp, obstacleModel, vacuumModel, mat, mesh, rbox } from './props.mjs';
@@ -67,7 +68,11 @@ function trackGeometry(F, room) {
 function deckTexture(color) {
   return canvasTex(128, 256, (g, w, h) => {
     g.fillStyle = color; g.fillRect(0, 0, w, h);
-    g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(8, 0, 6, h); g.fillRect(w - 14, 0, 6, h);
+    for(const x of [0,w-9]){
+      g.fillStyle='#fff4d5';g.fillRect(x,0,9,h);
+      g.fillStyle='#ff5942';for(let i=0;i<4;i++)g.fillRect(x,i*64,9,32);
+      g.fillStyle='#0e294925';g.fillRect(x?x-6:9,0,6,h);
+    }
     g.fillStyle = 'rgba(255,255,255,0.75)'; g.fillRect(w / 2 - 3, 30, 6, 70); g.fillRect(w / 2 - 3, 158, 6, 70);
     g.fillStyle = 'rgba(0,0,0,0.16)'; g.fillRect(0, 0, w, 3);
   }, true);
@@ -230,20 +235,9 @@ export function makeView(canvas) {
   // Rooms never change, so each is built once and kept; only the cars are rebuilt per race.
   const built = {};
   let carGroup = new THREE.Group(); scene.add(carGroup);
-  function releaseCarMeshes(group) {
-    const paints = new Set();
-    group.traverse(o => {
-      if (!o.isMesh) return;
-      o.geometry.dispose();
-      if (o.material.name === 'paint') paints.add(o.material);
-    });
-    // Each car owns its paint material. Paint textures and trim materials are shared.
-    for (const paint of paints) paint.dispose();
-  }
   function disposeCars() {
-    marker.removeFromParent();
     scene.remove(carGroup);
-    releaseCarMeshes(carGroup);
+    carGroup.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material && o.material.name === 'paint') o.material.dispose(); } });
     carGroup = new THREE.Group(); scene.add(carGroup);
   }
   function setRace(race) {
@@ -305,6 +299,71 @@ export function makeView(canvas) {
     for (const sx of [-1, 1]) fin.add(mesh(rbox(0.5, 4.2, 0.5, 0.2), mat('#ffffff', 0.5), sx * (w0 / 2 + 0.6), 2.1, 0));
     const ban = mesh(rbox(w0 + 1.7, 1, 0.4, 0.15), new THREE.MeshStandardMaterial({ map: checker, roughness: 0.6 }), 0, 4.4, 0); fin.add(ban);
     for (const sx of [-1, 1]) fin.add(mesh(new THREE.SphereGeometry(0.45, 14, 10), mat('#ff5d73', 0.45), sx * (w0 / 2 + 0.6), 4.9, 0));
+    // Collectible stunt rings. Each room has its own icing colour.
+    const icing={kitchen:'#ff5087',bedroom:'#b188ff',living:'#ed551e',bathroom:'#08cab3',garage:'#e53935'}[room.id];
+    const sugar=mat('#fffbdc',.28,0,{emissive:'#ffd878',emissiveIntensity:.9});
+    roomGroup.userData.hoops=R.hoops.map((gate,i)=>{
+      const hoop=new THREE.Group();orient(hoop,gate.s,gate.d,gate.y);roomGroup.add(hoop);
+      hoop.add(mesh(new THREE.TorusGeometry(1.31,.139,9,40),mat('#ffae14',.25,.13,{emissive:'#ff970f',emissiveIntensity:.44})));
+      hoop.add(mesh(new THREE.TorusGeometry(1.31,.10,8,40),mat(icing,.28),0,0,-.085));
+      const beads=new THREE.InstancedMesh(new THREE.SphereGeometry(.06,8,6),sugar,16);
+      for(let j=0;j<16;j++)beads.setMatrixAt(j,new THREE.Matrix4().makeTranslation(1.31*Math.cos(j*Math.PI/8),1.31*Math.sin(j*Math.PI/8),-.18));
+      hoop.add(beads);
+      const mark=new THREE.Group();orient(mark,gate.s-6,gate.d,.038);roomGroup.add(mark);
+      for(let j=0;j<2;j++)for(const side of [-1,1]){
+        const stripe=mesh(new THREE.BoxGeometry(.78,.022,.182),sugar,.32*side,0,j*.44,false);
+        stripe.rotation.y=side*.55;mark.add(stripe);
+      }
+      return {hoop,mark,beads};
+    });
+    // Wind-up spectators in a trackside toy grandstand.
+    const stand=new THREE.Group(); orient(stand,-6.9,4.45,0); roomGroup.add(stand);
+    stand.add(mesh(rbox(1.7,.51,5.85,.14,1),mat('#13518b'),0,-.11,0));
+    stand.add(mesh(rbox(1.76,.11,5.8,.035,1),sugar,0,.14,0));
+    roomGroup.userData.fans=[];
+    for(let i=0;i<4;i++){
+      const toy=new THREE.Group(),c=mat(['#ff9b18','#15c199','#fd5579','#4c59e0'][i],.4);
+      toy.position.set(0,.2,i*1.36-2.05);toy.scale.setScalar(.87);stand.add(toy);roomGroup.userData.fans.push(toy);
+      toy.add(mesh(rbox(.7,.64,.7,.14,1),c,0,.37,0));
+      toy.add(mesh(rbox(.85,.76,.97,.21,2),mat('#ffe1ad'),0,.95,0));
+      toy.add(mesh(rbox(.96,.19,1.04,.08,1),c,0,1.29,0));
+      toy.add(mesh(new THREE.SphereGeometry(.46,14,10,0,Math.PI*2,0,Math.PI/2),c,0,1.34,0));
+      toy.add(mesh(new THREE.SphereGeometry(.105,8,6),sugar,0,1.79,0));
+      for(const side of [-1,1]){
+        toy.add(mesh(new THREE.SphereGeometry(.067,8,6),mat('#211f35'),.423,1,side*.209));
+        const arm=mesh(rbox(.27,.78,.23,.05,1),c,.06,.66,side*.493);arm.rotation.x=side*.62;toy.add(arm);
+      }
+      toy.add(mesh(new THREE.TorusGeometry(.11,.026,5,10,Math.PI).rotateZ(Math.PI).rotateY(Math.PI/2),mat('#372443'),.43,.877,0));
+    }
+    // Accessorise the little pit crew for this room.
+    const foam=mat('#fff8dc'), rubber=mat('#202742');
+    for(const toy of roomGroup.userData.fans){
+      const ornament=(geo,m,x,y,z)=>toy.add(mesh(geo,m,x,y,z,false));
+      if(room.id==='kitchen'){
+        for(let i=-1;i<=1;i++)ornament(new THREE.SphereGeometry(.277,10,7),foam,0,1.75-.1*Math.abs(i),.262*i);
+      }else if(room.id==='bedroom'){
+        for(const d of [-1,1])ornament(new THREE.ConeGeometry(.19,.42,4),mat('#ff96c0'),0,1.75,.29*d);
+      }else if(room.id==='bathroom'){
+        for(let j=0;j<4;j++)ornament(new THREE.SphereGeometry(.16+j*.029,9,6),j%2?foam:mat('#7de7ff'),.2,1.63+.16*(j%2),j*.2-.33);
+      }else if(room.id==='garage'){
+        for(const d of [-1,1])ornament(new THREE.CylinderGeometry(.21,.21,.138,12).rotateX(Math.PI/2),rubber,0,1.07,.485*d);
+      }else{
+        for(const d of [-1,1])ornament(rbox(.09,.22,.36,.044,1),rubber,.435,1,.211*d);
+        ornament(new THREE.BoxGeometry(.07,.06,.15),rubber,.438,1,0);
+      }
+    }
+    // Racing pennants, free of the driving line.
+    for(let j=0;j<11;j++){
+      const x=(j-5)*.58, y=3.8-.25*Math.cos(x*.48);
+      const flag=mesh(new THREE.ConeGeometry(.33,.55,3).rotateX(Math.PI),mat([icing,'#ffc917','#26d6d3','#fffce9'][j%4]),x,y,0,false);
+      fin.add(flag);
+    }
+    // Keep the pennants and overhead checker clear of a jumping ice cream truck.
+    for(const obj of fin.children) {
+      if(obj===strip) continue;
+      if(obj.position.y===2.1){obj.scale.y=1.36;obj.position.y*=1.36}
+      else obj.position.y+=1.51;
+    }
     // Pads.
     for (const p of F.pads) {
       const g = new THREE.Group(); orient(g, p.s, p.d, 0.02); roomGroup.add(g);
@@ -321,6 +380,15 @@ export function makeView(canvas) {
     bubbles = null;
     if (room.id === 'bathroom') { bubbles = makeBubbles(); roomGroup.add(bubbles); }
     // Obstacles.
+    roomGroup.userData.targets=R.stacks.map(a=>{
+      const tower=new THREE.Group();orient(tower,a.s,a.d,0);roomGroup.add(tower);
+      for(let k=0;k<3;k++){
+        const brick=mesh(rbox(.88,.65,.8,.07),mat(['#ff5352','#ffbe1c','#0cbfbe'][k],.32),[.38,-.38,0][k],k===2?.99:.34,0);
+        for(const x of [-.22,.22])brick.add(mesh(new THREE.CylinderGeometry(.115,.115,.12,9),brick.material,x,.355,0));
+        tower.add(brick);
+      }
+      return tower;
+    });
     obstacleObjs = F.obstacles.map(o => { const g = obstacleModel(o.kind); orient(g, o.s, o.d, 0); g.rotateY((o.s * 7) % 6); roomGroup.add(g); return g; });
     // Coins.
     const coinGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.12, 22); coinGeo.rotateX(Math.PI / 2);
@@ -354,6 +422,9 @@ export function makeView(canvas) {
   }
 
   function carTransform(obj, c, dt, now) {
+    const size=1+.86*Math.min(1,(c.giant||0)/.29,Math.max(0,GIANT-(c.giant||0))/.14);
+    const flat=Math.min(1,(c.flat||0)/.2);
+    obj.scale.set(size+flat*.38,size-flat*.79,size+flat*.16);
     const slip = c.drift ? c.drift * 0.38 : 0, spin = c.spin > 0 ? c.roll : 0;
     if (c.fall > 0) { orient(obj, c.s, c.d, c.h, c.psi); obj.rotateX(-0.8 * (1.1 - c.fall)); return; }
     orient(obj, c.s, c.d, c.h + (c.air ? 0 : Math.sin(now * 30 + c.id) * 0.01 * Math.min(1, c.v / 10)), c.psi + slip + spin);
@@ -387,6 +458,15 @@ export function makeView(canvas) {
     const c = e.car !== undefined ? R.cars[e.car] : null, obj = c ? carObjs[c.id] : null;
     const at = () => obj ? obj.position.clone() : v3();
     switch (e.type) {
+      case 'smash': case 'giant': {
+        const src=e.target?.stack!=null?roomGroup.userData.targets[e.target.stack]:e.target?.id?carObjs[e.target.id]:e.target?obstacleObjs[e.target.i]:obj;
+        if(e.target?.stack!=null)src.userData.hit=lastNow;
+        for(let i=0;i<24;i++)spark(src.position.clone().add(v3(0,.6,0)),v3(Math.cos(i*2.4)*6,2+Math.random()*6,Math.sin(i*2.4)*6),['#fc3554','#11ccff','#ffde15','#ffffff'][i%4],.5);
+        shake=.145;break;
+      }
+      case 'hoop':
+        for(let i=0;i<24;i++)spark(at().add(v3(0,.4,0)),v3(Math.cos(i*2.4)*6,Math.sin(i*2.4)*6,Math.sin(i)*4),i%2?'#ffbc16':'#ffecb3',.49);
+        break;
       case 'scrape': if (obj) { const p = obj.localToWorld(v3().set(-e.side * 0.45, 0.25, 0.3)); for (let k = 0; k < 6; k++) spark(p, v3().set((Math.random() - 0.5) * 4, Math.random() * 3, (Math.random() - 0.5) * 4), '#ffe066', 0.3); } break;
       case 'crash': case 'whack': case 'bonk': if (obj) { for (let k = 0; k < 8; k++) puff(at().add(v3(0, 0.4, 0)), v3().set((Math.random() - 0.5) * 3, Math.random() * 2, (Math.random() - 0.5) * 3), 1, 0.7); for (let k = 0; k < 10; k++) spark(at().add(v3(0, 0.5, 0)), v3().set((Math.random() - 0.5) * 6, Math.random() * 5, (Math.random() - 0.5) * 6), '#ffffff', 0.4); } if (c?.isPlayer) shake = 0.5; break;
       case 'land': if (obj) for (let k = 0; k < 6; k++) puff(at(), v3().set((Math.random() - 0.5) * 4, 0.6, (Math.random() - 0.5) * 4), 0.8, 0.5); if (c?.isPlayer) shake = Math.max(shake, 0.25); break;
@@ -447,6 +527,38 @@ export function makeView(canvas) {
   function draw(r, dt, now) {
     if (!R) return;
     lastNow = now;
+    roomGroup.userData.targets.forEach((tower,i)=>{
+      const a=R.stacks[i],t=now-tower.userData.hit;
+      const smashed=a.hit===a.gate.claimed && a.hit>=0;
+      tower.visible=R.player.giant>0 && R.player.gate===a.gate && (smashed?t<.54:wrap(a.s-R.player.s,F.L)<48);
+      if(tower.visible)tower.children.forEach((o,k)=>{
+        const age=smashed?t:0;
+        o.position.set([.38,-.38,0][k]+[6,-6,1][k]*age,(k===2?.99:.34)+age*(8-12*age),age*(k+4));
+        o.rotation.x=age*12;
+        o.scale.setScalar(smashed?Math.max(0,1-age*1.85):Math.min(1,(GIANT-R.player.giant)*6));
+      });
+    });
+    obstacleObjs.forEach((o,i)=>{
+      const t=R.broken[i],age=4-t;
+      o.visible=t<=0 || age<.72;
+      if(o.visible && (t>0 || o.userData.flying)){
+        const spec=F.obstacles[i],a=t>0?age:0;
+        orient(o,spec.s+8*a,spec.d+Math.sign(spec.d||1)*7*a,Math.max(0,10*a-11*a*a));
+        o.rotateY((spec.s*7)%6);o.rotateX(a*11);o.scale.setScalar(Math.min(1,(.72-a)*4));
+        o.userData.flying=t>0;
+      }
+    });
+    roomGroup.userData.fans.forEach((fan,i)=>{
+      fan.position.y=.16+Math.max(0,Math.sin(now*5+i*1.38))*.23;
+      fan.rotation.x=Math.sin(now*4+i)*.12;
+      fan.rotation.y=-.38;
+    });
+    roomGroup.userData.hoops.forEach(({hoop,mark,beads},i)=>{
+      const g=R.hoops[i],ahead=wrap(g.s-R.player.s,F.L);
+      hoop.visible=mark.visible=mode!=='title' && hoopInPlay(R,g) && ahead<65;
+      beads.rotation.z=now*1.2;
+      if(hoop.visible)hoop.scale.setScalar(1+.018*Math.sin(now*5));
+    });
     // Cars.
     R.cars.forEach((c, i) => { carTransform(carObjs[i], c, dt, now); if (mode === 'race') emitCarFx(c, carObjs[i], dt, now); });
     // Coins.
@@ -459,9 +571,9 @@ export function makeView(canvas) {
     updateHazards(now);
     if (tubDucks) tubDucks.forEach((d, i) => { d.position.y = 6.35 + Math.sin(now * 2 + i) * 0.15; d.rotation.z = Math.sin(now * 1.6 + i) * 0.1; });
     if (bubbles) { const sd = bubbles.userData.seeds; sd.forEach((b, i) => { const y = ((now * b.sp + b.ph * 3) % 34) + 4; M.compose(v3(b.x + Math.sin(now + b.ph) * 1.5, y, b.z), Q.identity(), S.setScalar(b.s * (1 + Math.sin(now * 3 + i) * 0.08))); bubbles.setMatrixAt(i, M); }); bubbles.instanceMatrix.needsUpdate = true; }
-    marker.visible = mode !== 'garage';
+    marker.visible = mode === 'race'; arrow.visible=false;
     const pulse = 0.5 + 0.5 * Math.sin(now * 5);
-    ring.scale.setScalar(1 + pulse * 0.12); ringMat.opacity = 0.6 + pulse * 0.35;
+    ring.scale.setScalar(1 + pulse * 0.12); ringMat.opacity = 0.22 + pulse * 0.19;
     arrow.position.y = 1.85 + Math.sin(now * 4) * 0.12 + (R.player.look.body === 'monster' || R.player.look.body === 'icecream' ? 0.45 : 0); arrow.rotation.y = now * 2;
     ring.visible = glow.visible = !R.player.air && R.player.fall <= 0;
     // Particles.
@@ -498,12 +610,13 @@ export function makeView(canvas) {
     const c = R.player;
     // Sit behind the car on the track itself, so the camera never sinks under a deck on a climb.
     const tall = camera.aspect < 0.6 ? 0.86 : 1; // tall phones: sit a little closer so the car is not tiny
-    const dist = (4.4 + Math.min(1.6, c.v * 0.08) + (c.boost > 0 ? 0.7 : 0)) * tall, height = (2.75 + Math.min(0.4, c.v * 0.025)) * tall;
+    const extra=Math.min(1,(c.giant||0)*3);
+    const dist = (4.4+.95*extra + Math.min(1.6, c.v * 0.08) + (c.boost > 0 ? 0.7 : 0)) * tall, height = (2.96+.66*extra + Math.min(0.4, c.v * 0.025)) * tall + Math.max(0,c.h)*.56;
     const back = c.s - dist;
-    worldAt(F, back, c.d * 0.55, height, wp, fr2);
+    worldAt(F, back, c.d * 0.64, height, wp, fr2);
     const want = v3(...wp), up = v3(...fr2.U);
     if (c.fall > 0) want.copy(camPos);
-    worldAt(F, c.s + 3.2, c.d * 0.7, 0.7 + c.h * 0.6, wp, fr);
+    worldAt(F, c.s + 3.2, c.d * 0.7, 0.26 + c.h * 0.62, wp, fr);
     const look = v3(...wp);
     const k = instant ? 1 : 1 - Math.exp(-dt * 7);
     camPos.lerp(want, k); camLook.lerp(look, instant ? 1 : 1 - Math.exp(-dt * 10)); camUp.lerp(up, instant ? 1 : 1 - Math.exp(-dt * 4)).normalize();
@@ -520,11 +633,22 @@ export function makeView(canvas) {
     if (shake > 0) { shake = Math.max(0, shake - dt * 1.8); camera.position.add(v3((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake)); }
     camera.up.copy(camUp); camera.lookAt(camLook);
   }
+  let titleCrop='';
   function titleCam(dt) {
-    orbit += dt * 0.35;
-    worldAt(F, -11, Math.sin(orbit) * 2.5, 4.6 + Math.sin(orbit * 0.7) * 0.6, wp, fr2);
-    camera.position.set(...wp); camera.up.set(0, 1, 0);
-    worldAt(F, 5, 0, 0, wp, fr2); camera.lookAt(...wp);
+    if(mode==='title'){
+      const w=canvas.clientWidth,h=canvas.clientHeight, key=w+'x'+h;
+      if(titleCrop!==key){
+        const bottom=document.getElementById('rooms').getBoundingClientRect().top-canvas.getBoundingClientRect().top;
+        const mid=bottom-(h>670?h*.20:h*.205);
+        camera.setViewOffset(w,h,0,h/2-mid,w,h);
+        titleCrop=key;
+      }
+    }
+    orbit += dt*.4;
+    const car=carObjs[0], r=(R.player.look.body==='icecream'?3.36:2.94)*Math.max(1,.46/camera.aspect),a=.72+.16*Math.sin(orbit);
+    const y=R.player.look.body==='icecream'?.74:.37;
+    camera.position.copy(car.localToWorld(v3(Math.sin(a)*r,y+.81,Math.cos(a)*r)));
+    camera.up.set(0,1,0);camera.lookAt(car.localToWorld(v3(0,y,.07)));
   }
   function snap() { if (R) { camPos.set(0, 0, 0); camLook.set(0, 0, 0); carObjs.forEach((o, i) => carTransform(o, R.cars[i], 0, 0)); chase(0, 0, true); } }
 
@@ -538,10 +662,7 @@ export function makeView(canvas) {
   let gCar = null, gAngle = 0.6, gDrag = 0;
   let gEnv = null;
   function garageLook(look) {
-    if (gCar) {
-      gScene.remove(gCar);
-      releaseCarMeshes(gCar);
-    }
+    if (gCar) gScene.remove(gCar);
     gCar = carModel(look); gCar.scale.setScalar(1.6); gScene.add(gCar);
     if (!gEnv) { gEnv = true; gScene.environment = scene.environment; gScene.environmentIntensity = 0.5; }
   }
@@ -564,7 +685,7 @@ export function makeView(canvas) {
       if (sun.shadow.mapSize.x !== size) { sun.shadow.mapSize.set(size, size); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
       resize();
     },
-    setMode(m) { mode = m; if (m === 'race') snap(); },
+    setMode(m) { mode = m; titleCrop=''; if(camera.view?.enabled)camera.clearViewOffset(); if (m === 'race') snap(); },
     // Dev check: furniture that pokes into the space a car drives through.
     clipReport() {
       roomGroup.updateMatrixWorld(true);

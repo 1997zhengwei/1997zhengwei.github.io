@@ -16,7 +16,7 @@ for (const room of ROOMS) for (let cup = 0; cup < 3; cup++) for (let i = 0; i < 
     if (f % 20 === 0) { const x = Math.random(); steer = x < 0.3 ? 0 : x < 0.6 ? Math.random() * 2 - 1 : Math.sign(Math.random() - 0.5); }
     // Half the time a mashing player, half the time someone who at least tries to follow the road.
     const inp = i % 3 === 2 ? { steer, touch: true } : (f % 240 < 120 ? { steer, touch: true } : null);
-    stepRace(r, 1 / 60, inp || { steer: Math.max(-1, Math.min(1, (r.F.k[Math.floor(r.player.s / 0.25) % r.F.n] * r.player.v) / 2.7 - r.player.d * 0.3 + steer * 0.3)), touch: true }, (c, rr) => pilots[c.id](c, rr));
+    stepRace(r, 1 / 60, {manual:true,hop:f%167===0,...(inp || { steer: Math.max(-1, Math.min(1, (r.F.k[Math.floor(r.player.s / 0.25) % r.F.n] * r.player.v) / 2.7 - r.player.d * 0.3 + steer * 0.3)), touch: true })}, (c, rr) => pilots[c.id](c, rr));
     r.events.length = 0;
     for (const c of r.cars) {
       if (![c.s, c.d, c.v, c.h, c.psi].every(Number.isFinite)) { why.push('NaN car ' + c.id); break; }

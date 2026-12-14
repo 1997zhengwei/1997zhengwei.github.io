@@ -8,6 +8,10 @@ svg{display:block}
 .coin{display:inline-block;width:1em;height:1em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a8 0 18%,#ffcf33 19% 62%,#e09a12 63%);box-shadow:inset 0 -2px 0 #c27c08;vertical-align:-.12em}
 
 /* ---------- HUD (left side; the right 200x68 corner belongs to the host) ---------- */
+.race #mega:not([hidden]){display:block}
+#mega{display:none;position:absolute;bottom:44px;left:50%;transform:translateX(-50%);background:#311e42e3;border:2px solid white;color:white;overflow:hidden;text-align:center;border-radius:18px;pointer-events:none;padding:3px;width:138px;z-index:2}
+#mega i{position:absolute;inset:0;transform-origin:left;background:linear-gradient(90deg,#e62e55,#ffac0b)}
+#mega b{position:relative;font-size:15px;text-shadow:0 1px 3px #371636}
 #hud{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;align-items:flex-start;pointer-events:none;max-width:calc(100% - 214px);min-width:150px;transition:opacity .2s}
 .place{display:flex;align-items:baseline;background:#1d1a2bcc;border-radius:16px;padding:2px 12px 4px 10px;box-shadow:0 3px 0 #0003}
 .place b{font-size:42px;line-height:1;font-weight:900;color:#ffd23f;text-shadow:0 3px 0 #b5740b;font-variant-numeric:tabular-nums}
@@ -27,8 +31,8 @@ svg{display:block}
 #count.go{color:#7cf2a5;text-shadow:0 6px 0 #1d8a52,0 10px 20px #0006}
 @keyframes countpop{0%{transform:scale(1.8);opacity:0}15%{transform:scale(1);opacity:1}75%{opacity:1}100%{transform:scale(.9);opacity:0}}
 #floaters{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.fl{position:absolute;left:50%;top:56%;transform:translate(-50%,0);font-weight:900;font-size:24px;white-space:nowrap;text-shadow:0 3px 0 #0006;animation:flup 1s ease-out forwards}
-.fl.big{font-size:32px}.fl.t1{color:#4fb8ff}.fl.t2{color:#ff9a2e}.fl.t3{color:#d77bff}.fl.good{color:#7cf2a5}.fl.bad{color:#ff8a8a}.fl.gold{color:#ffd23f}
+.fl{position:absolute;left:50%;top:30%;transform:translate(-50%,0);font-weight:900;font-size:21px;white-space:nowrap;text-shadow:0 3px 0 #0006;animation:flup 1s ease-out forwards}
+.fl.big{font-size:25px}.fl.t1{color:#4fb8ff}.fl.t2{color:#ff9a2e}.fl.t3{color:#d77bff}.fl.good{color:#7cf2a5}.fl.bad{color:#ff8a8a}.fl.gold{color:#ffd23f}
 @keyframes flup{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}15%{opacity:1;transform:translate(-50%,0) scale(1.1)}30%{transform:translate(-50%,-6px) scale(1)}100%{opacity:0;transform:translate(-50%,-60px)}}
 #stick{position:absolute;width:86px;height:86px;margin:-43px 0 0 -43px;border-radius:50%;border:3px solid #ffffff55;background:#ffffff14;pointer-events:none;opacity:0;transition:opacity .15s}
 #stick i{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0005}
@@ -146,3 +150,15 @@ svg{display:block}
 
 #steerbar.slick b{animation:slick .12s linear infinite alternate}
 @keyframes slick{from{transform:translateX(-4px)}to{transform:translateX(4px)}}
+
+#hop{display:none;position:absolute;bottom:calc(30px + env(safe-area-inset-bottom));right:16px;width:76px;height:76px;border-radius:50%;background:conic-gradient(#ffcb37 var(--turn,360deg),#27335599 0);align-items:center;justify-content:center;flex-direction:column;box-shadow:0 4px 0 #20264570;isolation:isolate;font-weight:900;font-size:14px;touch-action:none}
+.race #hop{display:flex}
+#hop:before{content:"";position:absolute;inset:5px;z-index:-1;border:2px solid #fff9;border-radius:50%;background:#263152df}
+#hop.ready:before{background:#ea4c26}
+#hop svg{width:30px;margin-bottom:2px}
+#hop.cue{animation:popJump .38s infinite alternate;background:white}
+#hop.cue:before{background:#079474}
+@keyframes popJump{to{transform:scale(1.11);box-shadow:0 0 0 7px #8affd596}}
+.tagline{align-self:flex-start;color:#fff;border-radius:12px;background:#152142e8;padding:7px 12px;margin-top:13px;font-size:13px;font-weight:800}
+@container(max-height:660px){#titleUi{padding-top:16px}.logo b{font-size:34px}.logo em{font-size:40px}.tagline{margin-top:7px}.rooms{margin-bottom:4px}#hop{width:66px;height:66px;bottom:18px}}
+@container(max-height:660px){.tagline{order:0;margin-top:auto;align-self:center;padding:4px 11px}.rooms{margin-top:1px}}
