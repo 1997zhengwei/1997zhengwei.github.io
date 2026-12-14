@@ -3,6 +3,35 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js';
 
+// An inverted hull with a fixed screen-space stroke. Reuse each model's
+// geometry, including rotating wheels, without an extra full-screen pass.
+const pen=new THREE.ShaderMaterial({
+  side:THREE.BackSide,toneMapped:false,uniforms:{screen:{value:new THREE.Vector2(400,580)}},
+  vertexShader:`
+    uniform vec2 screen;
+    void main(){
+      vec4 v=modelViewMatrix*vec4(position,1.);
+      vec3 n=normalMatrix*normal;
+      vec4 q=projectionMatrix*v;
+      vec2 d=n.xy+v.xy*n.z/max(1.,-v.z);
+      float w=clamp(24./max(-v.z,1.),.48,1.28);
+      q.xy+=d/max(.0001,length(d))*w*2.*q.w/screen;
+      q.z+=0.00004*q.w;
+      gl_Position=q;
+    }`,
+  fragmentShader:`void main(){gl_FragColor=vec4(.048,.092,.166,1.);}`
+});
+export function inkSize(w,h){pen.uniforms.screen.value.set(w,h)}
+function ink(root){
+  const parts=[];
+  root.traverse(o=>{
+    if(!o.isMesh||o.material.transparent||o.material.map||o.geometry.type==='PlaneGeometry')return;
+    const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
+    if(g.boundingSphere.radius>.265 && !(g.type==='BoxGeometry'&&Math.min(g.parameters.width,g.parameters.depth,g.parameters.height)<.11))parts.push(o);
+  });
+  for(const o of parts){const edge=new THREE.Mesh(o.geometry,pen);edge.renderOrder=1;o.add(edge)}
+  return root;
+}
 const cache = new Map();
 export function mat(color, rough = 0.58, metal = 0.04, extra = {}) {
   const k = color + rough + metal + JSON.stringify(extra);
@@ -34,6 +63,8 @@ function paintMat(base, id) {
 function wheel(r = 0.62, w = 0.5, hub = '#e9eef5') {
   const g = new THREE.Group();
   g.add(mesh(cyl(r, r, w, 18).rotateZ(Math.PI / 2), mat('#23232b', 0.7)));
+  g.add(mesh(cyl(r*.72,r*.72,w+.025,20).rotateZ(Math.PI/2),mat('#dce8ec',.26,.35)));
+  g.add(mesh(cyl(r*.24,r*.24,w+.09,8).rotateZ(Math.PI/2),mat('#192745')));
   g.add(mesh(cyl(r * 0.55, r * 0.55, w + 0.04, 14).rotateZ(Math.PI / 2), mat(hub, 0.3, 0.5)));
   return g;
 }
@@ -60,8 +91,8 @@ function rimWheel(r, w, hub, spokes = 5) {
   const g = new THREE.Group();
   g.add(mesh(cyl(r, r, w, 22).rotateZ(Math.PI / 2), mat('#23232b', 0.7)));
   g.add(mesh(new THREE.TorusGeometry(r * 0.94, r * 0.08, 6, 22).rotateY(Math.PI / 2), mat('#3a3a44', 0.6), 0, 0, 0, false));
-  g.add(mesh(cyl(r * 0.6, r * 0.6, w + 0.04, 18).rotateZ(Math.PI / 2), mat(hub, 0.2, 0.8)));
-  for (let k = 0; k < spokes; k++) { const s = mesh(new THREE.BoxGeometry(w + 0.08, r * 1.05, 0.1), mat(hub, 0.2, 0.8)); s.rotation.x = k / spokes * Math.PI; g.add(s); }
+  g.add(mesh(cyl(r * 0.68, r * 0.68, w + 0.04, 18).rotateZ(Math.PI / 2), mat('#d9ecf5', 0.24, 0.38)));
+  for (let k = 0; k < spokes; k++) { const s = mesh(new THREE.BoxGeometry(w + 0.08, r * 1.05, 0.105), mat(hub, 0.24, 0.32)); s.rotation.x = k / spokes * Math.PI; g.add(s); }
   g.add(mesh(cyl(r * 0.18, r * 0.18, w + 0.1, 10).rotateZ(Math.PI / 2), mat('#ffd23f', 0.3, 0.6)));
   return g;
 }
@@ -92,6 +123,15 @@ export function playerCar(id, paint) {
   const glass = mat('#1d3a55', 0.06, 0.5), dark = mat('#2b2b33', 0.6), spin = [];
   let wl = [], flameZ = -2.6;
   if (id === 'icecream') {
+    for(const s of [-1,1]){
+      // Bright eyes and a little grille smile on the ice cream van.
+      body.add(mesh(rbox(.25,.34,.07,.034),mat('#f6ffff'),s*.46,2.34,2.014));
+      body.add(mesh(rbox(.07,.16,.04,.018),mat('#172438'),s*.46+.027,2.31,2.06));
+      body.add(mesh(rbox(.31,.105,.06,.03),mat('#ff4360'),s*.66,1.06,2.49));
+    }
+    body.add(mesh(new THREE.TorusGeometry(.32,.046,8,20,Math.PI).rotateZ(Math.PI),dark,0,1.45,2.51));
+    body.add(mesh(rbox(2.43,.115,1.15,.05),mat('#19d3c9'),0,2.85,1.53));
+    body.add(mesh(rbox(1.3,.17,1.3,.07),mat('#fe5977'),0,3.55,-.7));
     const cream = mat('#fff6e8', 0.45);
     body.add(panel(rbox(2.6, 1.3, 5, 0.45), 0, 1.25, 0));
     body.add(mesh(rbox(2.5, 1.7, 3.2, 0.35), cream, 0, 2.7, -0.75));
@@ -99,10 +139,10 @@ export function playerCar(id, paint) {
     body.add(mesh(rbox(0.1, 1, 2, 0.05), mat('#5a3420', 0.4), 1.27, 2.6, -0.8));
     for (let i = 0; i < 6; i++) body.add(mesh(new THREE.BoxGeometry(0.55, 0.16, 0.5), mat(i % 2 ? '#ffffff' : '#ff6b9a', 0.5), 1.45, 3.25, -2.05 + i * 0.5).rotateZ(-0.5));
     const menu = tex(96, 64, (c, w, h) => { c.fillStyle = '#5a3420'; c.fillRect(0, 0, w, h); ['#ff9ec7', '#fff3c4', '#7cc6a6'].forEach((col, k) => { c.fillStyle = col; c.beginPath(); c.arc(18 + k * 30, 26, 10, 0, 7); c.fill(); c.fillStyle = '#e8b36a'; c.beginPath(); c.moveTo(10 + k * 30, 30); c.lineTo(26 + k * 30, 30); c.lineTo(18 + k * 30, 54); c.fill(); }); });
-    body.add(mesh(new THREE.PlaneGeometry(1.6, 1), new THREE.MeshStandardMaterial({ map: menu }), 1.33, 2.9, 0.6, false).rotateY(Math.PI / 2));
+    body.add(mesh(new THREE.PlaneGeometry(1.55, .88), new THREE.MeshStandardMaterial({ map: menu }), 1.34, 2.62, -.82, false).rotateY(Math.PI / 2));
     const cone = new THREE.Group(); cone.position.set(0, 3.55, -0.7); body.add(cone); spin.push({ o: cone, ax: 'y', sp: 1.4 });
     cone.add(mesh(new THREE.ConeGeometry(0.6, 1.6, 18).rotateX(Math.PI), mat('#e8b36a', 0.6), 0, 0.8, 0));
-    for (let k = 0; k < 5; k++) cone.add(mesh(new THREE.TorusGeometry(0.42, 0.05, 6, 16).rotateX(Math.PI / 2), mat('#c99212', 0.6), 0, 0.4 + k * 0.25, 0, false));
+    for (let k = 0; k < 5; k++) cone.add(mesh(new THREE.TorusGeometry(0.15+k*.079, 0.031, 6, 16).rotateX(Math.PI / 2), mat('#c99212', 0.6), 0, 0.4 + k * 0.25, 0, false));
     cone.add(mesh(sph(0.68), mat('#ff9ec7', 0.45), 0, 1.75, 0)); cone.add(mesh(sph(0.55), mat('#fff3c4', 0.45), 0.08, 2.35, 0)); cone.add(mesh(sph(0.42), mat('#7cc6a6', 0.45), -0.05, 2.85, 0)); cone.add(mesh(sph(0.17), mat('#e94c3d', 0.3), 0, 3.3, 0));
     for (let k = 0; k < 10; k++) cone.add(mesh(new THREE.BoxGeometry(0.06, 0.06, 0.18), mat(['#ff6b6b', '#3a7bff', '#ffd23f', '#7cf2a5'][k % 4]), Math.cos(k) * 0.55, 1.9 + (k % 3) * 0.2, Math.sin(k) * 0.55, false));
     trim(body, { L: 5, W: 2.6, y: 0.75, lights: 1 });
@@ -185,11 +225,16 @@ export function playerCar(id, paint) {
     body.add(panel(new THREE.BoxGeometry(2.3, 0.1, 3.3), 0, 1.05, 0));
     body.add(mesh(cyl(0.12, 0.12, 2.4, 10).rotateZ(Math.PI / 2), mat('#e63946', 0.5), 0, 3, -1.75));
     [['#ff8c2b', 0.5, 0.4, -0.5, 'box'], ['#7cc6a6', -0.5, 0.5, 0.4, 'box'], ['#ffffff', 0.3, 0.6, 0.6, 'bottle'], ['#ffd23f', -0.4, 0.7, -0.6, 'ball']].forEach(([c, x, s2, z, k]) => body.add(k === 'ball' ? mesh(sph(0.35, 10, 8), mat(c, 0.5), x, 1.6, z) : mesh(rbox(0.7, 0.9, 0.5, 0.1), mat(c, 0.6), x, 1.55, z)));
+    for(const side of [-1,1]){
+      body.add(mesh(rbox(.12,.16,3.38,.05),mat('#fa3449'),1.1*side,2.85,0));
+      body.add(mesh(new THREE.BoxGeometry(.11,2.05,.12),chrome(),1.1*side,2.03,-1.64));
+    }
+    for(let k=0;k<3;k++)body.add(mesh(sph(.4,10,9),mat(['#f64e23','#a4d424','#ffc621'][k]),k*.69-.73,2.52,0));
     const rocket = new THREE.Group(); rocket.position.set(0, 1.9, -2.3); body.add(rocket);
     rocket.add(mesh(new THREE.CapsuleGeometry(0.45, 1.6, 8, 14).rotateX(Math.PI / 2), mat('#e63946', 0.35, 0.2), 0, 0, 0));
     rocket.add(mesh(new THREE.ConeGeometry(0.45, 0.8, 14).rotateX(Math.PI / 2), mat('#ffffff', 0.3), 0, 0, 1.4));
     for (let k = 0; k < 3; k++) { const fin = mesh(new THREE.BoxGeometry(0.08, 0.6, 0.6), mat('#ffd23f', 0.4), 0, 0, -0.9); fin.rotation.z = k * Math.PI * 2 / 3; fin.translateY(0.45); rocket.add(fin); }
-    for (const [x, z] of [[1, 1.3], [-1, 1.3], [1, -1.3], [-1, -1.3]]) { const c = new THREE.Group(); c.position.set(x, 0.32, z); root.add(c); c.add(mesh(cyl(0.32, 0.32, 0.25, 14).rotateZ(Math.PI / 2), dark)); c.add(mesh(new THREE.BoxGeometry(0.1, 0.7, 0.1), chrome(), 0, 0.55, 0)); wl.push(c); }
+    for (const [x, z] of [[1, 1.3], [-1, 1.3], [1, -1.3], [-1, -1.3]]) { const c = new THREE.Group(); c.position.set(x, 0.32, z); root.add(c); c.add(mesh(cyl(0.32, 0.32, 0.25, 14).rotateZ(Math.PI / 2), dark)); body.add(mesh(new THREE.BoxGeometry(0.12, 0.72, 0.12), chrome(), x, .77, z)); wl.push(c); }
     flameZ = -3.3;
   } else { // neon: the flashy one
     const neonA = mat('#b46bff', 0.2, 0, { emissive: '#b46bff', emissiveIntensity: 2.2 }), neonB = mat('#2bffd5', 0.2, 0, { emissive: '#2bffd5', emissiveIntensity: 2.2 });
@@ -206,7 +251,7 @@ export function playerCar(id, paint) {
     wl = fourWheels(root, 1.18, 1.6, 0.6, 0.55, '#e9eef5');
   }
   root.userData = { body, wheels: wl, spin, setPaint, flame: flame(root, flameZ), glow: CAR_GLOW[id] || '#ffffff' };
-  return root;
+  return ink(root);
 }
 function flame(root, z) {
   const g = new THREE.Group(); g.position.set(0, 1, z); root.add(g);
@@ -225,7 +270,7 @@ export function copCar(kind) {
   body.add(mesh(new THREE.BoxGeometry(W + 0.02, 0.5, L * 0.55), fast ? white : navy, 0, 0.75 + H * 0.45, -0.1));
   const cab = heavy ? [W * 0.95, 1.3, L * 0.6] : [W * 0.85, 0.9, L * 0.48];
   body.add(mesh(rbox(...cab, 0.3), fast ? navy : white, 0, 0.7 + H + cab[1] / 2, heavy ? -0.3 : -0.25));
-  body.add(mesh(rbox(cab[0] + 0.04, cab[1] * 0.55, cab[2] * 0.85, 0.15), glass, 0, 0.7 + H + cab[1] / 2 + 0.05, heavy ? -0.3 : -0.25));
+  body.add(mesh(rbox(cab[0] + 0.04, cab[1] * 0.55, cab[2] + .045, 0.15), glass, 0, 0.7 + H + cab[1] / 2 + 0.05, heavy ? -0.3 : -0.25));
   const barY = 0.7 + H + cab[1] + 0.15;
   body.add(mesh(rbox(W * 0.7, 0.3, 0.6, 0.12), mat('#2b2b33'), 0, barY, -0.2));
   const red = new THREE.Mesh(rbox(W * 0.32, 0.34, 0.55, 0.12), new THREE.MeshStandardMaterial({ color: '#ff3b3b', emissive: '#ff1a1a', emissiveIntensity: 1 })); red.position.set(-W * 0.18, barY + 0.05, -0.2); body.add(red);
@@ -237,13 +282,13 @@ export function copCar(kind) {
   const r = heavy ? 0.75 : 0.6;
   const wl = wheels(root, [[W / 2 - 0.15, L / 2 - 1], [-W / 2 + 0.15, L / 2 - 1], [W / 2 - 0.15, -L / 2 + 1], [-W / 2 + 0.15, -L / 2 + 1]], r, 0.5);
   root.userData = { body, wheels: wl, red, blue, flame: flame(root, -L / 2 - 0.2) };
-  return root;
+  return ink(root);
 }
 
 // ---------- town ----------
 export function building(b) {
   const g = new THREE.Group();
-  const win = tex(64, 64, (c, w, h) => { c.fillStyle = b.color; c.fillRect(0, 0, w, h); c.fillStyle = '#6aa8d8'; c.fillRect(14, 16, 36, 30); c.fillStyle = '#ffffff'; c.fillRect(14, 14, 36, 3); c.fillRect(30, 16, 3, 30); c.fillStyle = 'rgba(0,0,0,0.08)'; c.fillRect(0, h - 4, w, 4); }, true);
+  const win = tex(128, 128, (c, w, h) => { c.scale(2,2);w=h=64; c.fillStyle = b.color; c.fillRect(0, 0, w, h); c.fillStyle='#213554';c.fillRect(11,11,42,38);c.fillStyle='#2883b1';c.fillRect(14,14,36,32);c.fillStyle='#73dcfa';c.beginPath();c.moveTo(14,36);c.lineTo(47,16);c.lineTo(14,16);c.fill();c.fillStyle='#293758';c.fillRect(9,47,45,5);c.fillStyle='white';c.fillRect(9,46,45,3); c.fillStyle = '#ffffff'; c.fillRect(14, 14, 36, 3); c.fillRect(30, 16, 3, 30); c.fillStyle = 'rgba(0,0,0,0.08)'; c.fillRect(0, h - 4, w, 4); }, true);
   const tx = win.clone(); tx.needsUpdate = true; tx.repeat.set(Math.max(1, Math.round(b.w / 5)), Math.max(1, Math.round((b.h - 4) / 5)));
   const tz = win.clone(); tz.needsUpdate = true; tz.repeat.set(Math.max(1, Math.round(b.d / 5)), Math.max(1, Math.round((b.h - 4) / 5)));
   const mx = new THREE.MeshStandardMaterial({ map: tx, roughness: 0.6 }), mz = new THREE.MeshStandardMaterial({ map: tz, roughness: 0.6 }), top = mat(b.roof, 0.7);
@@ -251,12 +296,38 @@ export function building(b) {
   // Ground floor: shop fronts with awnings.
   g.add(mesh(new THREE.BoxGeometry(b.w + 0.2, 4, b.d + 0.2), mat('#f6efe2', 0.6), 0, 2, 0));
   const awn = ['#e76f51', '#2a9d8f', '#e9c46a', '#457b9d'][Math.abs(Math.round(b.x * 7 + b.z)) % 4];
+  const stripes=tex(128,32,(c)=>{
+    c.fillStyle=awn;c.fillRect(0,0,128,32);c.fillStyle='#fffbec';
+    for(let x=0;x<128;x+=32)c.fillRect(x,0,14,32);
+    c.fillStyle='#173947';c.fillRect(0,29,128,3);
+  });
+  const stripeMat=new THREE.MeshStandardMaterial({map:stripes});
   for (const [w, d, x, z, ry] of [[b.w * 0.7, 1.4, 0, b.d / 2 + 0.7, 0], [b.w * 0.7, 1.4, 0, -b.d / 2 - 0.7, Math.PI], [b.d * 0.7, 1.4, b.w / 2 + 0.7, 0, Math.PI / 2], [b.d * 0.7, 1.4, -b.w / 2 - 0.7, 0, -Math.PI / 2]]) {
-    const a = mesh(new THREE.BoxGeometry(w, 0.25, d), mat(awn, 0.6), x, 3.6, z); a.rotation.y = ry; a.rotateX(0.25); g.add(a);
-    const glassF = mesh(new THREE.PlaneGeometry(w * 0.9, 2.2), mat('#9fd4f0', 0.15, 0.3), x * 1.0, 1.6, z, false);
+    const a = mesh(new THREE.BoxGeometry(w, 0.35, d), stripeMat, x, 3.6, z); a.rotation.y = ry; a.rotateX(0.25); g.add(a);
+    const glassF = mesh(new THREE.PlaneGeometry(w * 0.9, 2.2), mat('#216281',.33,.1), x * 1.0, 1.6, z, false);
     glassF.position.set(x === 0 ? 0 : Math.sign(x) * (b.w / 2 + 0.12), 1.6, z === 0 ? 0 : Math.sign(z) * (b.d / 2 + 0.12)); glassF.rotation.y = ry; g.add(glassF);
   }
   g.add(mesh(new THREE.BoxGeometry(b.w + 0.5, 0.6, b.d + 0.5), mat(b.roof, 0.6), 0, b.h + 0.3, 0));
+  g.add(mesh(new THREE.BoxGeometry(b.w+.62,.27,b.d+.62),mat('#233453'),0,b.h-.09,0));
+  // Rooftop signs double as downtown navigation landmarks.
+  const district=Math.abs(Math.round(b.x*1.24+b.z*3.38))%7;
+  if(district<3){
+    const sign=new THREE.Group();g.add(sign);sign.position.set(-1,b.h+1.4,0);
+    if(district===0){
+      sign.add(mesh(new THREE.TorusGeometry(2.35,1.08,10,26),mat('#d66e2f')));
+      sign.add(mesh(new THREE.TorusGeometry(2.35,1.04,10,26),mat('#ff6098'),0,0,.29));
+      for(let i=0;i<11;i++)sign.add(mesh(new THREE.BoxGeometry(.25,.64,.17),mat(['#fff597','#40f3c3','#fff6e5'][i%3]),2.3*Math.sin(i*.57),2.3*Math.cos(i*.57),1.34,false).rotateZ(i*2));
+    }else if(district===1){
+      for(const [y,r,h,col] of [[0,2.72,.84,'#ed8924'],[.64,2.8,.63,'#682f1e'],[1,2.9,.25,'#7bcd27'],[1.27,2.87,.28,'#f74926']])sign.add(mesh(cyl(r,r,h,16),mat(col),0,y,0));
+      sign.add(mesh(new THREE.SphereGeometry(2.72,18,8,0,6.29,0,1.58).scale(1,.64,1),mat('#ffac25'),0,1.4,0));
+      sign.rotation.x=.3;
+    }else{
+      sign.add(mesh(rbox(6,1.25,5,.55),mat('#fb404e')));
+      for(const r of [0,1.57])sign.add(mesh(rbox(3.9,.23,1,.09),mat('#ffffff'),0,.7,0).rotateY(r));
+    }
+    if(district===0){sign.rotation.x=-.95;sign.position.y+=1.58}
+    if(district===1)sign.position.y+=.78;
+  }
   // Roof clutter.
   g.add(mesh(rbox(2.2, 1.4, 2.2, 0.2), mat('#c7d2da', 0.4, 0.3), b.w * 0.2, b.h + 1.3, -b.d * 0.15));
   if ((b.h | 0) % 2) { g.add(mesh(cyl(1.4, 1.4, 2.6, 14), mat('#a86d40', 0.7), -b.w * 0.2, b.h + 3.3, b.d * 0.2)); for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) g.add(mesh(cyl(0.12, 0.12, 2, 6), mat('#3d3d48'), -b.w * 0.2 + x, b.h + 1, b.d * 0.2 + z)); }

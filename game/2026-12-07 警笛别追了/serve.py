@@ -27,7 +27,7 @@ import webbrowser
 
 def main():
     parser = argparse.ArgumentParser(description="Serve Siren Chase on this computer.")
-    parser.add_argument("--port", type=int, default=9470)
+    parser.add_argument("--port", type=int, default=18466)
     parser.add_argument("--open", action="store_true")
     args = parser.parse_args()
     handler = partial(NoStore, directory=str(Path(__file__).resolve().parent))
@@ -42,7 +42,7 @@ def main():
         url = f"http://127.0.0.1:{args.port}/"
         try:
             with urlopen(url, timeout=2) as response:
-                existing = b'name="application-name" content="siren-chase-v0.3.1"' in response.read(3000)
+                existing = b'name="application-name" content="siren-chase-v0.5"' in response.read(3000)
         except (OSError, HTTPException):
             existing = False
         if not existing:

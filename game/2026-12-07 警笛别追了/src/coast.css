@@ -1,0 +1,67 @@
+body{background:#102842}
+#frame{max-width:520px;margin:auto}
+#titleUi{padding: max(env(safe-area-inset-top),16px) 0 0;justify-content:flex-start;background:linear-gradient(0deg,#0b2042cc,transparent 42%)}
+#titleUi .logo{margin:0 0 0 4%;position:relative;transform:skew(-9deg) rotate(-5deg);filter:drop-shadow(0 5px #102339) drop-shadow(0 2px 0 #ffffffea)}
+#titleUi .logo b,#titleUi .logo em{position:relative;font-size:clamp(34px,min(11.8cqw,7.8cqh),56px);color:#fff9df;letter-spacing:1px;line-height:1.08;-webkit-text-stroke:7px #102339;paint-order:stroke fill;font-weight:1000;text-shadow:0 3px #4eaad5}
+#titleUi .logo em{color:#ffdf37;text-shadow:0 3px #fc6317;margin-left:13px}
+.logo b:after{content:"";position:absolute;width:33%;bottom:6%;height:49%;right:0;border:3px solid #102339;border-radius:9px 9px 2px 2px;background:linear-gradient(90deg,#ff4341 40%,#fff 40% 57%,#218cff 57%);box-shadow:inset 0 4px #fff8,inset 0 -4px #1113}
+.best{margin:13px 0 0 15px;font-size:12px;background:#0d2946cd}
+#titleUi .dock{margin-top:auto;display:flex;flex-direction:column;gap:9px;pointer-events:none;padding:0 12px max(16px,env(safe-area-inset-bottom))}
+.dock>*{pointer-events:auto}
+.dock .cars{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:7px;margin:-6px -12px;padding:6px 13px 11px;position:relative;touch-action:pan-x}
+.dock .car{flex:0 0 21%;background:#fff9ed;border:2px solid #fff;box-shadow:0 4px #b1c7d4;color:#142d4a;gap:2px;padding:5px 1px 3px;scroll-snap-align:center}
+.dock .car.locked{background:#dcf1f8}
+.dock .car.sel{background:#ffdf55;border-color:#fff5bc;box-shadow:0 4px #ea6c20,0 0 0 2px #ff911e;transform:translateY(-2px)}
+.result #mute,.garage #mute{display:none}
+.dock .car .ico svg{height:100%;width:100%}
+.points{position:absolute;pointer-events:none;display:none}
+.race .points{display:block;color:#ffe433;animation:flup .82s forwards;font:bold italic 22px system-ui;-webkit-text-stroke:4px #102037;paint-order:stroke fill}
+.dock .car b{font-size:clamp(11px,3.2cqw,14px)}
+.dock .car .pr{color:#854202;font-size:11px}
+.dock .carinfo{background:#102441ec;margin:0;border:1px solid #fff4;border-radius:30px;padding:4px 14px 4px 5px;font-size:14px}
+.carinfo em{font-size:12px}
+.dock .big,#again{background:linear-gradient(#ffe34b,#ffaf20);border:2px solid #ffec90;box-shadow:0 5px #da581a,0 7px #1d283e;font-weight:1000;padding:8px;color:#46260e}
+#go.buy{background:linear-gradient(#81fbd2,#23dba8);border-color:#9effe3;box-shadow:0 5px #107577,0 7px #15233b;color:#073749;font-size:20px;letter-spacing:0}
+.dock .ghost{background:#fffaf0;color:#1c3756;border:2px solid white;box-shadow:0 5px #9cacbb,0 7px #1d283e}
+#radar{position:absolute;inset:0;pointer-events:none;display:none}
+.race #radar{display:block}
+#radar:before{content:"";position:absolute;inset:0;opacity:var(--alarm,0);box-shadow:inset 18px 2px 44px #ff183dbb,inset -18px 2px 44px #0ba0ffbb;animation:pulseAlarm .64s ease-in-out infinite alternate}
+@keyframes pulseAlarm{to{box-shadow:inset -15px 2px 32px #f3132b80,inset 16px 2px 36px #0065df80}}
+#radar i{position:absolute;left:50%;top:50%;width:23px;height:20px;margin:-10px 0 0 -12px;clip-path:polygon(0 0,100% 50%,0 100%,22% 50%);background:#fff}
+#radar i:after{content:"";position:absolute;inset:3px;background:linear-gradient(#f52637 50%,#1777ff 50%);clip-path:inherit}
+#radar i.hot{filter:saturate(1.5);background:#ffdf25}
+#timer{position:absolute;color:#fff;font-size:26px;text-shadow:0 2px 3px #123}
+.fl,.fl.big{top:29%;background:#0d203edb;padding:5px 13px;border-radius:12px;font-size:19px}
+.fl.big{font-size:22px}
+#hint{bottom:22%;font-size:14px}
+#result{background:#10204088;justify-content:center;gap:20px}
+.poster{text-align:center;border:5px solid #19314a;border-radius:13px;background:#fff1c6;box-shadow:0 0 0 4px #ffe7a1,0 10px 16px #10254488;width:min(96%,358px);padding:10px 6px;color:#122a45;transform:rotate(-2deg)}
+.wanted{font-weight:1000;background:#183454;color:#ffdc53;font-size:19px;padding:3px;letter-spacing:3px}
+#badge{font-size:28px;font-weight:1000;margin-top:8px}
+.poster .why{font-size:15px;color:#b24621;text-shadow:none}
+.poster .rscore{color:#ed4a31;text-shadow:0 3px #92273a;font-size:54px;margin-bottom:14px}
+.poster .earn{gap:3px}
+.poster .earn span{font-size:14px;padding:5px 7px}
+.poster .unlocks{margin:2px 0}
+@container (max-height:610px){.dock .car .ico{height:23px}.dock .car{padding:3px 0}.dock .carinfo .ci{height:23px;width:23px}#titleUi .dock{gap:6px}.dock .row button{padding:7px}.best{margin-top:10px}}
+@container (max-height:545px){.dock .car .ico{height:18px}.best{display:none}.dock .carinfo{font-size:13px}.dock .row button{font-size:20px}}
+
+#frame.race #mini{pointer-events:auto;cursor:pointer;touch-action:none}
+#district,#buff{display:none;pointer-events:none;position:absolute;left:12px;font-weight:800;font-size:12px;line-height:1.4;padding:3px 7px;background:#112a48e6;border-radius:10px;color:#fff}
+#district{bottom:calc(45px + env(safe-area-inset-bottom));width:80px;text-align:center;z-index:2}
+#buff{left:auto;right:12px;text-align:right;max-width:43%;top:max(14px,env(safe-area-inset-top));color:#acf6ff}
+#frame.race #district,#frame.race #buff:not(:empty){display:block}
+#atlas{margin:auto;width:min(96vw,456px);max-height:97dvh;background:#102746;border:2px solid #88bcda;border-radius:23px;padding:clamp(8px,1.7vh,16px);color:white;font-family:inherit;touch-action:pan-y;overflow-y:auto}
+#atlas[open]{display:flex;flex-direction:column;align-items:center;gap:clamp(4px,1.1vh,10px)}
+#atlas::backdrop{background:#05162bc9}
+#atlasName{font-size:clamp(19px,3vh,26px);font-weight:1000;color:#ffdf59}
+#atlasTip{font-size:13px;color:#daf0ff}
+#mapFrame{position:relative;width:min(100%,calc(90dvh - 216px));flex-shrink:0}
+#chart{display:block;border:2px solid #43709a;width:100%;border-radius:16px}
+#key{display:flex;gap:4px 12px;justify-content:center;flex-wrap:wrap;font-size:clamp(10px,2.85vw,12px);line-height:1.45}
+#key span:before{content:'';border-radius:50%;background:var(--tag);display:inline-block;width:8px;height:8px;margin-right:4px}
+#atlasClose{background:#ffcb34;box-shadow:0 3px #ff8327;color:#412708;border-radius:14px;padding:8px;font-size:17px;font-weight:1000;width:80%}
+
+#way{display:none;pointer-events:none;position:absolute;right:11px;top:calc(62px + env(safe-area-inset-top));padding:6px 9px;max-width:calc(100% - 155px);font-size:clamp(11px,3.35cqw,15px);font-weight:900;border:1.5px solid #eafffc;border-radius:8px;box-shadow:0 3px #0a3345b8;background:#006455ed;color:#fff;white-space:nowrap}
+#frame.race #way:not([hidden]){display:block}
+#frame.race #district{background:#091e38f5}

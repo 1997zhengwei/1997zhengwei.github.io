@@ -11,7 +11,7 @@ export function makeDriver(skill = { err: 0.15, think: 1.2 }, seed = 1) {
     if (!goal || plan <= 0 || Math.hypot(goal.x - p.x, goal.z - p.z) < 10) {
       // Pick a road spot 40–90 away that is far from every cop.
       let best = -1e9;
-      for (let k = 0; k < 40; k++) {
+      for (let k = 0; k < 150; k++) {
         const q = roadSpots[Math.floor(rnd() * roadSpots.length)], d = Math.hypot(q.x - p.x, q.z - p.z);
         if (d < 35 || d > 95) continue;
         let score = Math.min(...cops.map(c => Math.hypot(c.x - q.x, c.z - q.z)), 120);
