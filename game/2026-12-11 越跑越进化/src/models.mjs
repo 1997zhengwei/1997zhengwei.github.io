@@ -120,8 +120,8 @@ export function vehicleSpec(tier, paintId) {
     add('rbox', [0, 0.64, -0.5], [0.82, 0.05, 0.46], P);
     add('rbox', [0, 0.64, -0.16], [0.34, 0.1, 0.36], '#3a2f3f');
     for (const sx of [-1, 1]) add('cyl', [sx * 0.06, 0.7, 0.58], [0.03, 0.62, 0.03], CHROME, [-0.25, 0, 0]);
-    add('cyl', [0, 0.98, 0.5], [0.03, 0.66, 0.03], CHROME, [0, 0, Math.PI / 2]);
-    for (const sx of [-1, 1]) add('ball', [sx * 0.33, 0.98, 0.5], [0.06, 0.06, 0.09], '#ff5d73');
+    add('cyl', [0, 0.98, 0.5], [0.03, 0.60, 0.03], CHROME, [0, 0, Math.PI / 2]);
+    for (const sx of [-1, 1]) add('ball', [sx * 0.30, 0.98, 0.5], [0.036, 0.036, 0.036], '#ff5d73');
     add('ball', [0.2, 1.04, 0.52], [0.06, 0.045, 0.06], '#ffd23f');
     add('rbox', [0, 0.84, 0.8], [0.42, 0.24, 0.3], (x, y, z) => (Math.floor((y + 2) * 22) % 2 ? '#d9a35a' : '#b97f3c'));
     add('cyl', [-0.36, 1.0, -0.66], [0.018, 0.9, 0.018], '#ffffff');
@@ -170,7 +170,7 @@ export function vehicleSpec(tier, paintId) {
     add('rbox2', [0, 0.68, -0.78], [1.6, 0.3, 0.9], stripe);
     add('rbox', [0, 0.3, 0], [1.4, 0.12, 2.7], TRIM);
     for (const sx of [-1, 1]) add('rbox', [sx * 0.56, 0.95, -0.15], [0.08, 0.42, 1.0], P2, [0, 0, sx * -0.25]);
-    add('rbox', [0, 1.16, -0.2], [1.0, 0.07, 0.7], stripe);
+    // Open cockpit for the taller driver.
     glass.push(['rbox', [0, 0.94, -0.12], [1.1, 0.42, 1.2], '#9fd8ff']);
     for (const sx of [-1, 1]) add('rbox', [sx * 0.77, 0.56, -0.2], [0.06, 0.16, 0.5], TRIM);
     for (const sx of [-1, 1]) add('rbox', [sx * 0.5, 0.9, -1.12], [0.08, 0.36, 0.14], TRIM);
@@ -211,47 +211,96 @@ export function stickerParts(id, at) {
   return out;
 }
 
-// Q-version drivers: big heads, tiny bodies. Origin = seat; eyes look down +z.
+// Six teams retain the original inventory IDs. Equipment is cosmetic only.
 export const DRIVERS = {
-  cat: { head: '#ffa24a', face: '#fff3e0', ear: 'point', inner: '#ff9db0', body: '#ff7a3a' },
-  dog: { head: '#f0b060', face: '#fff6e8', ear: 'point', inner: '#c97a3a', body: '#4a8cff' },
-  panda: { head: '#ffffff', face: '#ffffff', ear: 'round', inner: '#26262e', body: '#3fd0a0', patch: true },
-  bunny: { head: '#fff2f6', face: '#ffffff', ear: 'long', inner: '#ff9db0', body: '#ff8fc8' },
-  frog: { head: '#6ad04a', face: '#c8f2a8', ear: 'frog', inner: '#ffffff', body: '#ffcf33' },
-  penguin: { head: '#2b2f40', face: '#ffffff', ear: 'none', inner: '#ff9d2a', body: '#9a5cff', beak: true }
+  cat: ['#f33830','#fcfcf3','#24244c'], dog: ['#ff9621','#263963','#faf6df'],
+  panda: ['#202637','#f4fffe','#0dd6bf'], bunny: ['#ef53a1','#fff4ec','#721157'],
+  frog: ['#10c47c','#dbff54','#113c53'], penguin: ['#5160fb','#5dfcff','#2c1748']
 };
-export function driverGeo(id) {
-  const d = DRIVERS[id] || DRIVERS.cat, p = [];
-  p.push(['rbox2', [0, 0.17, 0], [0.38, 0.34, 0.3], d.body]);
-  for (const sx of [-1, 1]) p.push(['ball', [sx * 0.2, 0.26, 0.14], [0.07, 0.07, 0.07], d.face]);
-  const hy = 0.56;
-  p.push(['ball', [0, hy, 0], [0.36, 0.33, 0.33], d.head]);
-  // Surface-mounted features, on the +z hemisphere facing the front wheels.
-  const ink = '#241e2b', frog = id === 'frog';
-  p.push(['ball', [0, hy - 0.077, 0.258], [0.235, 0.14, 0.098], d.face]);
-  for (const side of [-1, 1]) {
-    const x = side * (frog ? 0.176 : 0.133);
-    const y = hy + (frog ? 0.206 : 0.068), z = frog ? 0.204 : 0.296;
-    if (frog) p.push(['ball', [x, y, 0.122], [0.123, 0.132, 0.116], d.head]);
-    if (d.patch) p.push(['ball', [x, y, z], [0.106, 0.106, 0.046], '#353444', [0, side * 0.32, -side * 0.23]]);
-    if (frog || d.patch || d.beak) p.push(['ball', [x, y, z + 0.027], [0.066, 0.074, 0.038], '#fff6e6']);
-    const eyeZ = z + (frog || d.patch || d.beak ? 0.056 : 0.014);
-    p.push(['ball', [x, y, eyeZ], [0.047, 0.060, 0.036], ink]);
-    p.push(['ball', [x - 0.010, y + 0.018, eyeZ + 0.028], [0.015, 0.017, 0.010], '#ffffff']);
-    if (!d.patch) p.push(['ball', [side * 0.207, hy - 0.049, 0.258], [0.051, 0.028, 0.023], '#ff9691', [0, side * 0.45, 0]]);
-    if (id === 'cat') p.push(['ball', [side * 0.073, hy + 0.219, 0.226], [0.022, 0.055, 0.025], '#be692a', [-0.65, 0, side * -0.22]]);
-    if (id === 'dog') p.push(['ball', [x, hy + 0.153, 0.259], [0.056, 0.027, 0.026], '#fff0d3']);
-    if (frog) p.push(['ball', [side * 0.049, hy - 0.018, 0.351], [0.014, 0.010, 0.008], '#497548']);
+export function driverGeo(id, level, tier) {
+  const [team,second,navy]=DRIVERS[id]||DRIVERS.cat, skin='#ffda38',gold='#ffb715',ink='#101326',p=[];
+  const accent=level===4?gold:second, white='#fffdf2', suit=level===4?'#22224d':team;
+  const box=(x,y,z,w,h,d,c,rz=0,rx=0)=>p.push(['box',[x,y,z],[w,h,d],c,[rx,0,rz]]);
+  const cap=(y,r,h,c)=>p.push(['disc',[0,y,0],[r,h,r],c]);
+  const bone=(x,a,b,w,c)=>{
+    const dy=b[0]-a[0], dz=b[1]-a[1];
+    box(x,(a[0]+b[0])/2,(a[1]+b[1])/2,w,w,Math.hypot(dy,dz)+.042,c,0,-Math.atan2(dy,dz));
+  };
+  // Seated, hands aligned to handlebars or wheel.
+  const [reach,grip,width]=[[.69,.32,.3],[.54,.21,.20],[.40,.21,.24],[.4,.24,.21],[.4,.3,.24]][tier];
+  box(0,.294,0,.484,.44,.27,suit);cap(.54,.125,.1,skin);
+  box(0,.11,0,.494,.08,.282,navy);box(0,.325,.143,.034,.345,.022,white);
+  cap(.51,.198,.052,accent);
+  for(const s of [-1,1]){
+    bone(s*.125,[.058,0],[.105,.335],.211,navy);
+    if(tier<2){
+      bone(s*.125,[.105,.32],[-.12,.44],.16,navy);
+      box(s*.125,-.12,.47,.183,.14,.25,accent);
+      box(s*.125,-.19,.47,.19,.036,.26,ink);
+    }
+    const elbow=[.232,reach*.42];
+    bone(s*.322,[.435,.012],elbow,.158,suit);
+    const arm=Math.atan2(.322-width,reach-elbow[1]);
+    bone(s*(.322+width)/2,elbow,[grip,reach-.045],.146,level>0?navy:skin);
+    p.at(-1)[4][1]=-s*arm;
+    box(s*width,grip,reach,.16,.16,.154,level>=2?accent:skin);
+    box(s*.318,.472,0,.158,.059,.192,accent);
+    box(s*.146,.35,-.145,.067,.30,.022,accent,-s*.32);
+    box(s*.17,.371,.145,.066,.27,.022,accent,s*.32);
   }
-  if (d.beak) p.push(['ball', [0, hy - 0.064, 0.356], [0.090, 0.047, 0.076], '#ff982c']);
-  else if (!frog) p.push(['ball', [0, hy - 0.045, 0.354], [0.047, 0.032, 0.029], id === 'bunny' ? '#eb8496' : ink]);
-  for (const sx of [-1, 1]) {
-    if (d.ear === 'point') { p.push(['cone4', [sx * 0.194, hy + 0.305, -0.014], [0.131, 0.244, 0.098], d.head, [0, 0.78, sx * -0.25]]); p.push(['cone4', [sx * 0.194, hy + 0.31, 0.026], [0.083, 0.15, 0.06], d.inner, [0, 0.78, sx * -0.25]]); }
-    if (d.ear === 'round') p.push(['ball', [sx * 0.22, hy + 0.22, -0.02], [0.09, 0.09, 0.06], d.inner]);
-    if (d.ear === 'long') { p.push(['ball', [sx * 0.1, hy + 0.42, -0.04], [0.07, 0.24, 0.05], d.head, [0, 0, sx * -0.15]]); p.push(['ball', [sx * 0.1, hy + 0.42, -0.01], [0.035, 0.18, 0.03], d.inner, [0, 0, sx * -0.15]]); }
+  // Racing number on the back.
+  box(0,.31,-.154,.053,.17,.022,white);box(.025,.38,-.154,.081,.04,.022,white);
+  p.push(['disc',[0,.761,0],[.237,.42,.237],skin,[0,0,0],.32]);
+  for (const s of [-1,1]) p.push(['ball',[s*.086,.764,.222],[.024,.038,.013],ink]);
+  const arc=Array.from({length:15},(_,i)=>{
+    const x=(i-7)*.015;
+    return new T.Vector3(x,.637+.08*(x/.105)**2,Math.sqrt(.237**2-x*x)+.004);
+  });
+  p.push([new T.TubeGeometry(new T.CatmullRomCurve3(arc),14,.011,5,false),[0,0,0],[1,1,1],ink]);
+  // Each team has its own silhouette even when seen from behind.
+  const hat=level===4?'#342169':team;
+  cap(.928,.26,.097,hat);
+  p.push(['half',[0,.966,0],[.262,.143,.262],hat]);
+  if(!level) {
+    box(0,.891,.226,.42,.032,.209,team,0,.055);
+    box(0,.879,.333,.425,.025,.018,second);
+    cap(1.108,.04,.034,second);
+  } else {
+    cap(.886,.266,.052,accent);
+    p.push([new T.CylinderGeometry(.267,.266,.285,20,1,false,1.01,Math.PI*2-2.02),[0,.744,0],[1,1,1],hat]);
+    for(const s of [-1,1]){
+      p.push(['wheel',[s*.263,.765,.025],[.096,.045,.096],navy]);
+      p.push(['wheel',[s*.29,.765,.025],[.066,.021,.066],accent]);
+    }
+    if(level>=2) {
+      box(0,.948,.244,.346,.105,.062,ink);
+      for(const s of [-1,1]) box(s*.087,.954,.28,.141,.059,.021,'#56eaff');
+      for(const s of [-1,1]) box(s*.105,.75,-.26,.144,.056,.028,accent,-s*.37);
+    }
+    if(level>=3){
+      for(const s of [-1,1])for(let j=0;j<3;j++){
+        const w=.27-j*.059;
+        box(s*(.27+w*.43),.81-j*.056,-.089,w,.052,.106,j===1?team:accent,s*.47);
+      }
+    }
   }
-  // A little racing scarf under the chin.
-  p.push(['torus', [0, hy - 0.27, 0], [0.2, 0.2, 0.2], d.body === '#ffcf33' ? '#ff5d5d' : '#ffffff', [Math.PI / 2, 0, 0]]);
+  if(level===4){
+    cap(1.072,.20,.084,gold);
+    for(let i=0;i<6;i++){
+      const x=.172*Math.sin(i*Math.PI/3),z=.172*Math.cos(i*Math.PI/3);
+      p.push(['cone4',[x,1.168,z],[.103,.19,.103],gold]);
+      p.push(['lowball',[x,1.265,z],[.033,.033,.033],i%2?white:'#51f3ff']);
+    }
+  }else if(id==='penguin'){
+    for(let i=0;i<3;i++)box(0,1.112,.12-i*.12,.062,.12+i*.035,.125,accent,0,-.3);
+  }else for(const s of [-1,1]){
+    const x=s*.174;
+    if(id==='cat'){p.push(['cone4',[x,1.085,-.022],[.105,.206,.106],team,[0,Math.PI/4,-s*.23]]);box(x,1.078,.043,.063,.068,.022,white,-s*.23)}
+    if(id==='dog')box(s*.251,.955,-.092,.109,.275,.122,navy,s*.32);
+    if(id==='panda')p.push(['ball',[x,1.093,0],[.105,.105,.068],ink]);
+    if(id==='bunny'){box(s*.12,1.176,0,.107,.294,.085,team,-s*.26);box(s*.12,1.18,.046,.05,.212,.016,white,-s*.26)}
+    if(id==='frog'){p.push(['ball',[s*.14,1.074,.1],[.095,.097,.076],team],['ball',[s*.14,1.082,.154],[.062,.062,.034],white],['ball',[s*.14,1.08,.18],[.027,.032,.016],ink])}
+  }
   return merge(p);
 }
 

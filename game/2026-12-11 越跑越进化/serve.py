@@ -26,7 +26,7 @@ import webbrowser
 
 def main():
     parser = argparse.ArgumentParser(description="Serve the Frog Hitchhike game on your computer.")
-    parser.add_argument("--port", type=int, default=9640)
+    parser.add_argument("--port", type=int, default=18461)
     parser.add_argument("--open", action="store_true")
     args = parser.parse_args()
     handler = partial(NoStore, directory=str(Path(__file__).resolve().parent))

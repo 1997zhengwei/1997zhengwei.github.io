@@ -1,7 +1,7 @@
 // 越跑越进化: screens, input (auto throttle, drag = steer), save, the frame loop and the ?dev API.
 import { makeView, THEMES } from './view.mjs';
 import { makeAudio } from './audio.mjs';
-import { createRace, stepRace, freshMeta, settle, UPGRADES, ITEMS, SLOTS, buyUpgrade, buyItem, unlocked, courseStars, COURSES, courseById, TIERS, MAX_TIER, devEvolve, devCrash, pathOf } from './rules.mjs';
+import { SUITS,TARGETS,rankOf,createRace, stepRace, freshMeta, settle, UPGRADES, ITEMS, SLOTS, buyUpgrade, buyItem, unlocked, courseStars, COURSES, courseById, TIERS, MAX_TIER, devEvolve, devCrash, pathOf } from './rules.mjs';
 import { makePilot } from './pilot.mjs';
 import { TIER_NAMES } from './courses.mjs';
 import { PAINT, DRIVERS } from './models.mjs';
@@ -74,6 +74,9 @@ function run() {
   $('chain').innerHTML = VEH.map((v, i) => `<span style="animation-delay:${i * 0.25}s">${v}</span>`).join('<i>›</i>');
   function showTitle() {
     newRace(); setMode('title');
+    const lv=rankOf(meta);
+    $('crewBtn').innerHTML=itemSwatch({slot:'driver',id:meta.wear.driver})+'<b>LV.'+(lv+1)+' '+SUITS[lv]+'  ›</b>';
+    $('crewBtn').onclick=()=>{gTab='driver'; gTier=lv;openGarage()};
     $('titleCoins').textContent = meta.coins;
     $('courseGoal').textContent = '本关挑战 · ' + courseById(courseId).goal.label;
     const box = $('courses'); box.innerHTML = '';
@@ -269,7 +272,8 @@ function run() {
     if (res.starBonus) chips.push(`<span>${ICON.star(true)}+${res.starBonus}</span>`);
     chips.push(`<span class="tot"><i class="coin"></i>+${res.earned}</span>`);
     $('rearn').innerHTML = chips.join('');
-    const un = [];
+    const rank=rankOf(meta), promoted=TARGETS[rank]===meta.races;
+    const un = promoted?['车手升级 · 永久获得'+SUITS[rank]]:rank<4?['再完赛'+(TARGETS[rank+1]-meta.races)+'场 · '+SUITS[rank+1]]:[];
     for (const id of res.opened) un.push(`新赛道：${courseById(id).name}`);
     if (res.record) un.push('最快纪录!');
     $('runlock').innerHTML = un.map(t => `<span>${t}</span>`).join('');
@@ -285,22 +289,30 @@ function run() {
 
   // ---------- garage ----------
   let gTab = 'upgrade', preview = null, back = 'title', gTier = Math.min(MAX_TIER, 1);
-  function openGarage() { back = mode === 'result' ? 'result' : 'title'; audio.unlock(); setMode('garage'); preview = null; view.garageLook(meta.wear, gTier, gTab === 'driver'); renderGarage(); }
+  function openGarage() { back = mode === 'result' ? 'result' : 'title'; audio.unlock(); setMode('garage'); preview = null; view.garageLook({...meta.wear,rank:rankOf(meta)}, gTier, gTab === 'driver'); renderGarage(); }
   $('gback').onclick = () => { audio.event({ type: 'tap' }); if (back === 'result') setMode('result'); else showTitle(); };
   function itemSwatch(it) {
     if (it.slot === 'paint') { const p = PAINT[it.id]; const bg = it.id === 'zebra' ? 'repeating-linear-gradient(60deg,#fff 0 6px,#26262e 6px 12px)' : it.id === 'night' ? 'linear-gradient(135deg,#2b2b36 55%,#ffc83a 55% 70%,#2b2b36 70%)' : `linear-gradient(160deg,${p[0]} 60%,${p[1]})`; return `<span class="sw" style="background:${bg}"></span>`; }
-    if (it.slot === 'driver') { const d = DRIVERS[it.id]; const ear = d.ear === 'long' ? `<ellipse cx="15" cy="7" rx="3.5" ry="8" fill="${d.head}"/><ellipse cx="25" cy="7" rx="3.5" ry="8" fill="${d.head}"/>` : d.ear === 'round' ? '<circle cx="11" cy="11" r="5" fill="#26262e"/><circle cx="29" cy="11" r="5" fill="#26262e"/>' : d.ear === 'point' ? `<path d="M9 16l2-10 7 6zM31 16l-2-10-7 6z" fill="${d.head}"/>` : d.ear === 'frog' ? `<circle cx="13" cy="12" r="5" fill="${d.head}"/><circle cx="27" cy="12" r="5" fill="${d.head}"/><circle cx="13" cy="12" r="2" fill="#1d2430"/><circle cx="27" cy="12" r="2" fill="#1d2430"/>` : '';
-      return `<span class="sw" style="background:#f3ecf8"><svg viewBox="0 0 40 40">${ear}<ellipse cx="20" cy="23" rx="13" ry="12" fill="${d.head}" stroke="#26262e" stroke-width="1.2"/><ellipse cx="20" cy="27" rx="8" ry="6" fill="${d.face}"/>${d.patch ? '<ellipse cx="15" cy="22" rx="3.5" ry="4" fill="#26262e"/><ellipse cx="25" cy="22" rx="3.5" ry="4" fill="#26262e"/>' : ''}<circle cx="15" cy="22" r="2" fill="${d.patch ? '#fff' : '#1d2430'}"/><circle cx="25" cy="22" r="2" fill="${d.patch ? '#fff' : '#1d2430'}"/>${d.beak ? '<path d="M17 26h6l-3 4z" fill="#ff9d2a"/>' : '<circle cx="20" cy="26" r="1.4" fill="#3a2a30"/>'}</svg></span>`; }
+    if (it.slot === 'driver') {
+      const [c,a]=DRIVERS[it.id], ears={cat:'M9 14L10 2L18 10M31 14L30 2L22 10',dog:'M10 9L3 21L8 25L14 12M30 9L37 21L32 25L26 12',panda:'M9 17a6 6 0 1 1 7-7M31 17a6 6 0 1 0-7-7',bunny:'M12 12L8 1H14L18 10M28 12L32 1H26L22 10',frog:'M9 15a5 5 0 1 1 9-5M31 15a5 5 0 1 0-9-5',penguin:'M18 11L16 1L23 4L23 10'}[it.id];
+      return '<span class="sw"><svg viewBox="0 0 40 40"><rect x="8" y="10" width="24" height="26" rx="6" fill="#ffdc44"/><path fill="'+c+'" d="'+ears+' M6 17Q6 6 20 6T34 17Z"/><rect x="7" y="15" width="26" height="2" rx="1" fill="'+a+'"/><path d="M15 26Q20 34 25 26M15 21v1M25 21v1" fill="none" stroke="#171326" stroke-width="2.2" stroke-linecap="round"/></svg></span>';
+    }
     const st = { none: '<circle cx="20" cy="20" r="11" fill="none" stroke="#c9bfd6" stroke-width="3"/><path d="M12 28L28 12" stroke="#c9bfd6" stroke-width="3"/>', star: '<path d="M20 6l4 9 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#ffcf33"/>', heart: '<path d="M20 32S7 24 7 15a6 6 0 0 1 13-2 6 6 0 0 1 13 2c0 9-13 17-13 17z" fill="#ff4f7a"/>', bolt: '<path d="M23 4L10 22h9l-3 14 14-19h-9z" fill="#ffb21e"/>', flame: '<path d="M20 4c2 7 10 9 10 19a10 10 0 0 1-20 0c0-5 3-8 5-10 0 4 2 5 3 5 0-6-1-9 2-14z" fill="#ff6b1a"/>', num: '<circle cx="20" cy="20" r="14" fill="#26262e"/><path d="M14 13h12l-7 15" stroke="#fff" stroke-width="3.4" fill="none" stroke-linejoin="round"/>' }[it.id] || '';
     return `<span class="sw" style="background:#f3ecf8"><svg viewBox="0 0 40 40">${st}</svg></span>`;
   }
   function renderGarage() {
     $('gCoins').textContent = meta.coins;
     $('gtiers').innerHTML = VEH.map((v, i) => `<button class="${i === gTier ? 'on' : ''}" data-t="${i}" aria-label="${TIER_NAMES[i]}">${v}</button>`).join('');
-    [...$('gtiers').children].forEach(b => b.onclick = () => { gTier = +b.dataset.t; audio.event({ type: 'tap' }); view.garageLook(preview ? { ...meta.wear, [ITEMS.find(x => x.id === preview).slot]: preview } : meta.wear, gTier, gTab === 'driver'); renderGarage(); });
+    [...$('gtiers').children].forEach(b => b.onclick = () => { gTier = +b.dataset.t; audio.event({ type: 'tap' }); view.garageLook(preview ? { ...meta.wear, rank:rankOf(meta), [ITEMS.find(x => x.id === preview).slot]: preview } : {...meta.wear,rank:rankOf(meta)}, gTier, gTab === 'driver'); renderGarage(); });
     const tabs = [{ id: 'upgrade', name: '改装' }, ...SLOTS];
     $('tabs').innerHTML = tabs.map(t => `<button class="tab${t.id === gTab ? ' on' : ''}" data-t="${t.id}">${t.name}</button>`).join('');
-    [...$('tabs').children].forEach(b => b.onclick = () => { gTab = b.dataset.t; preview = null; view.garageLook(meta.wear, gTier, gTab === 'driver'); audio.event({ type: 'tap' }); renderGarage(); });
+    [...$('tabs').children].forEach(b => b.onclick = () => { gTab = b.dataset.t; if(gTab==='driver')gTier=rankOf(meta); preview = null; view.garageLook({...meta.wear,rank:rankOf(meta)}, gTier, gTab === 'driver'); audio.event({ type: 'tap' }); renderGarage(); });
+    const rank=rankOf(meta), bar=$('rankBar');
+    bar.hidden=gTab!=='driver';
+    if(!bar.hidden) {
+      const lv=Math.max(rank,gTier);
+      bar.textContent=SUITS[lv]+(lv>rank?' · 局内进化可穿，完赛 '+meta.races+'/'+TARGETS[lv]+' 场永久解锁':rank<4?' · 再完赛 '+(TARGETS[rank+1]-meta.races)+' 场升到'+SUITS[rank+1]:' · 全套已解锁');
+    }
     const list = $('glist');
     if (gTab === 'upgrade') {
       list.className = 'list up';
@@ -310,7 +322,7 @@ function run() {
         return `<div class="upg"><span class="ic">${ICON[u.icon]}</span><div><b>${u.name}</b><div class="pips2">${Array.from({ length: max }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</div><small>${fx}</small></div>` +
           (price === undefined ? `<button class="buy max">MAX</button>` : `<button class="buy${meta.coins < price ? ' no' : ''}" data-u="${u.id}"><i class="coin"></i>${price}</button>`) + '</div>';
       }).join('');
-      list.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { if (buyUpgrade(meta, b.dataset.u)) { save(); audio.event({ type: 'buy' }); floater('升级!', 'good'); if (b.dataset.u === 'start') { gTier = meta.up.start; view.garageLook(meta.wear, gTier, gTab === 'driver'); } } else { audio.event({ type: 'no' }); floater('金币不够', 'bad'); } renderGarage(); });
+      list.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { if (buyUpgrade(meta, b.dataset.u)) { save(); audio.event({ type: 'buy' }); floater('升级!', 'good'); if (b.dataset.u === 'start') { gTier = meta.up.start; view.garageLook({...meta.wear,rank:rankOf(meta)}, gTier, gTab === 'driver'); } } else { audio.event({ type: 'no' }); floater('金币不够', 'bad'); } renderGarage(); });
     } else {
       list.className = 'list';
       list.innerHTML = ITEMS.filter(i => i.slot === gTab).map(it => {
@@ -320,11 +332,11 @@ function run() {
       }).join('');
       list.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
         const it = ITEMS.find(x => x.id === b.dataset.i), own = meta.owned.includes(it.id);
-        if (preview !== it.id && meta.wear[it.slot] !== it.id) { preview = it.id; view.garageLook({ ...meta.wear, [it.slot]: it.id }, gTier, gTab === 'driver'); audio.event({ type: 'tap' }); renderGarage(); return; }
+        if (preview !== it.id && meta.wear[it.slot] !== it.id) { preview = it.id; view.garageLook({ ...meta.wear, rank:rankOf(meta), [it.slot]: it.id }, gTier, gTab === 'driver'); audio.event({ type: 'tap' }); renderGarage(); return; }
         if (own) { meta.wear[it.slot] = it.id; save(); audio.event({ type: 'buy' }); }
         else if (buyItem(meta, it.id)) { save(); audio.event({ type: 'buy' }); floater('到手!', 'good'); }
         else { audio.event({ type: 'no' }); floater('金币不够', 'bad'); }
-        preview = null; view.garageLook(meta.wear, gTier, gTab === 'driver'); renderGarage();
+        preview = null; view.garageLook({...meta.wear,rank:rankOf(meta)}, gTier, gTab === 'driver'); renderGarage();
       });
     }
   }

@@ -184,3 +184,11 @@ svg{display:block}
 
 #courseGoal{align-self:center;margin:-3px 0 6px;padding:3px 12px;border-radius:16px;background:#253349e8;color:white;font-size:14px;font-weight:700}
 .rplace.dnf{font-size:clamp(38px,10vw,58px);color:#fff;-webkit-text-stroke:4px #43526a}
+
+#crewBtn{display:flex;align-self:flex-start;align-items:center;border-radius:22px;padding:3px 12px 3px 4px;background:#161d3cea;color:white;gap:6px;font-size:13px;margin-top:7px;box-shadow:0 3px 0 #0c0b272b}
+#crewBtn .sw{height:30px;width:30px;border-radius:50%;background:#fff8e5}
+#rankBar{font-size:13px;text-align:center;color:#593668;font-weight:900;padding:4px 0}
+#rankBar:not([hidden])+.list{grid-template-columns:repeat(3,1fr);gap:6px}
+#rankBar:not([hidden])+.list .item{min-height:76px;gap:0;padding:3px}
+#rankBar:not([hidden])+.list .sw{height:36px;background:#eef5ff}
+@container(max-height:660px){#titleUi{padding-top:18px}.chain{display:none}#crewBtn{font-size:12px}#crewBtn .sw{width:24px;height:24px}}

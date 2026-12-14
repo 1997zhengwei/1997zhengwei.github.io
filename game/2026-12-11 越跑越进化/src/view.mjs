@@ -97,13 +97,13 @@ function seaMaterial(shared, color) {
 }
 
 export function makeView(canvas) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: /[?&]dev\b/.test(location.search) });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: /[?&]dev\b/.test(location.search) });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.09;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(62, 1, 0.3, 1600);
   const shared = { uGlowK: { value: 1 }, uTime: { value: 0 } };
-  const toy = toyMaterial(shared), ink = outlineMaterial(0.045), inkThin = outlineMaterial(0.028), faceInk = outlineMaterial(0.009), inkProp = outlineMaterial(0.07);
+  const toy = toyMaterial(shared), ink = outlineMaterial(0.045), inkThin = outlineMaterial(0.028), inkProp = outlineMaterial(0.07);
   // Environment light: a procedural sky dome baked once per theme.
   const pmrem = new THREE.PMREMGenerator(renderer);
   function bakeEnv(top, hor, gnd) {
@@ -462,8 +462,9 @@ export function makeView(canvas) {
     const bm = new THREE.Mesh(vehicleCache[key], toy); bm.castShadow = true; bm.add(new THREE.Mesh(vehicleCache[key], ink)); body.add(bm);
     const wheels = spec.wheels.map(([x, y, z, r, w, rim, knobby]) => { const g = wheelGeo(r, w, rim, !!knobby); const m = new THREE.Mesh(g, toy); m.position.set(x, y, z); m.castShadow = true; m.add(new THREE.Mesh(g, inkThin)); root.add(m); m.userData.front = z > 0; return m; });
     if (spec.glass.length) { const gm = new THREE.Mesh(glassShapes[tier] ??= merge(spec.glass), glassMaterial); gm.renderOrder = 3; body.add(gm); }
-    if (!drivers.has(look.driver)) drivers.set(look.driver, driverGeo(look.driver));
-    const dg = drivers.get(look.driver); const drv = new THREE.Mesh(dg, toy); drv.castShadow = true; drv.add(new THREE.Mesh(dg, faceInk)); drv.position.set(...spec.seat); body.add(drv);
+    const level=Math.max(tier,look.rank||0), uniform=look.driver+'-'+level+'-'+tier;
+    if (!drivers.has(uniform)) drivers.set(uniform,driverGeo(look.driver,level,tier));
+    const drv=new THREE.Mesh(drivers.get(uniform),toy); drv.castShadow=true; drv.position.set(...spec.seat); body.add(drv);
     const flames = (spec.flames.length ? spec.flames : [[0, 0.4, -0.9, 0.6]]).map(([x, y, z, s]) => {
       const f = new THREE.Group(); f.position.set(x, y, z); f.scale.setScalar(s);
       const o = new THREE.Mesh(...outerFlame); o.position.z = -0.7; f.add(o);
@@ -700,8 +701,27 @@ export function makeView(canvas) {
     if (shake > 0) { shake = Math.max(0, shake - dt * 1.8); camera.position.add(v3(rand(shake), rand(shake), rand(shake))); }
     camera.up.copy(camUp); camera.lookAt(camLook);
   }
+  let titleCrop='';
   function titleCam(dt) {
+    if(mode==='title'){
+      const w=canvas.clientWidth,h=canvas.clientHeight, key=w+'x'+h;
+      if(titleCrop!==key){
+        const bottom=document.getElementById('courses').getBoundingClientRect().top-canvas.getBoundingClientRect().top;
+        const mid=bottom-(h>670?h*.20:h*.205);
+        camera.setViewOffset(w,h,0,h/2-mid,w,h);
+        titleCrop=key;
+      }
+    }
     orbit += dt * 0.25;
+    if(mode==='title'){
+      const hero=carObjs[0], tier=R.player.tier;
+      const radius=(4.37+tier*.66)*Math.max(1,.46/camera.aspect);
+      const a=.48+Math.sin(orbit)*.12;
+      const y=.81+.18*tier;
+      camera.position.copy(hero.localToWorld(v3(Math.sin(a)*radius,y+.84,Math.cos(a)*radius)));
+      camera.up.set(0,1,0);camera.lookAt(hero.localToWorld(v3(0,y,.14)));
+      return;
+    }
     const c = R.player;
     worldAt(F, c.s + 6 + Math.sin(orbit) * 2, c.d + 5 * Math.cos(orbit * 0.8), 2.4, wp, fr);
     camera.position.set(...wp); camera.up.set(0, 1, 0);
@@ -778,7 +798,7 @@ export function makeView(canvas) {
   let gCar = null, gAngle = 0.45, driverPreview = false, portraitLayout = null, gTier = 0, gPop = 0;
   function garageLook(look, tier = gTier, portrait = false) {
     driverPreview = portrait;
-    if (portrait) gAngle = 0.12;
+    if (portrait) gAngle = 0.27;
     portraitLayout = null;
     if (gCar) gScene.remove(gCar);
     gTier = tier; gCar = vehicleModel(tier, look); gCar.scale.setScalar(1.0); gScene.add(gCar); gPop = 1;
@@ -794,8 +814,8 @@ export function makeView(canvas) {
         const top = document.querySelector('.gtop').getBoundingClientRect().bottom - canvas.getBoundingClientRect().top;
         const bottom = document.getElementById('gtiers').getBoundingClientRect().top - canvas.getBoundingClientRect().top;
         const visible = Math.max(90, bottom - top);
-        const span = Math.max(2.58 * h / w, 1.85 * h / visible);
-        const seat = gCar.userData.spec.seat, focusY = seat[1] + 0.32;
+        const span = Math.max(2.58 * h / w, 2.36 * h / visible);
+        const seat = gCar.userData.spec.seat, focusY = seat[1] + 0.35;
         gCam.position.set(0, focusY + 1.45, seat[2] + 5.0);
         gCam.lookAt(0, focusY, seat[2]);
         gCam.fov = 2 * Math.atan(span / (2 * Math.hypot(1.45, 5.0))) * 180 / Math.PI;
@@ -822,7 +842,7 @@ export function makeView(canvas) {
       if (sun.shadow.mapSize.x !== size) { sun.shadow.mapSize.set(size, size); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
       resize();
     },
-    setMode(m) { mode = m; if (m === 'race') snap(); },
+    setMode(m) { mode = m; titleCrop=''; if(camera.view?.enabled)camera.clearViewOffset(); if (m === 'race') snap(); },
     garageLook, drawGarage, spinGarage(dx) { gAngle += dx * 0.012; },
     info() { return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, quality }; }
   };

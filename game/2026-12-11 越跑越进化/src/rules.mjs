@@ -49,16 +49,19 @@ export const ITEMS = [
   { id: 'bolt', slot: 'sticker', name: '闪电', price: 120 },
   { id: 'flame', slot: 'sticker', name: '火焰', price: 150 },
   { id: 'num', slot: 'sticker', name: '幸运7', price: 200 },
-  { id: 'cat', slot: 'driver', name: '橘猫', price: 0 },
-  { id: 'dog', slot: 'driver', name: '柴犬', price: 160 },
-  { id: 'panda', slot: 'driver', name: '熊猫', price: 260 },
-  { id: 'bunny', slot: 'driver', name: '兔子', price: 260 },
-  { id: 'frog', slot: 'driver', name: '青蛙', price: 320 },
-  { id: 'penguin', slot: 'driver', name: '企鹅', price: 380 }
+  { id: 'cat', slot: 'driver', name: '赤焰猫', price: 0 },
+  { id: 'dog', slot: 'driver', name: '疾风犬', price: 160 },
+  { id: 'panda', slot: 'driver', name: '墨熊', price: 260 },
+  { id: 'bunny', slot: 'driver', name: '桃兔', price: 260 },
+  { id: 'frog', slot: 'driver', name: '电光蛙', price: 320 },
+  { id: 'penguin', slot: 'driver', name: '冰企鹅', price: 380 }
 ];
 export function freshMeta() {
   return { coins: 0, total: 0, races: 0, stars: {}, best: {}, up: { start: 0, magnet: 0, shield: 0 }, owned: ['red', 'none', 'cat'], wear: { paint: 'red', sticker: 'none', driver: 'cat' }, seen: {}, last: 'town' };
 }
+export const SUITS = ['街头新秀','极速头盔','拉力风镜','飞翼王牌','金冠车王'];
+export const TARGETS = [0,1,3,6,10];
+export const rankOf = m => TARGETS.filter(n=>m.races>=n).length-1;
 export const courseStars = (meta, id) => meta.stars[id] || [0, 0, 0];
 export const starTotal = meta => COURSES.reduce((a, c) => a + courseStars(meta, c.id).reduce((x, y) => x + y, 0), 0);
 export const unlocked = (meta, id) => { const i = COURSES.findIndex(c => c.id === id); return i <= 0 || courseStars(meta, COURSES[i - 1].id)[0] > 0; };
@@ -90,7 +93,7 @@ function makeCar(id, look, tier, slot, F) {
 export function createRace(courseId, meta = freshMeta(), seed = 1, opts = {}) {
   const def = courseById(courseId), F = courseTrack(def.id), rand = rng(seed);
   const startTier = Math.min(2, meta.up.start || 0);
-  const player = makeCar(0, { ...meta.wear }, startTier, 3, F);
+  const player = makeCar(0, { ...meta.wear, rank:rankOf(meta) }, startTier, 3, F);
   player.isPlayer = true; player.shield = meta.up.shield || 0; player.magnet = meta.up.magnet || 0;
   const cars = [player];
   const taken = new Set([meta.wear.driver]);
