@@ -1,0 +1,14 @@
+摩天楼救援 clipping audit — 6 seeds per building; static: furniture-in-lane, slab gaps, civilians in props/debris, cameras; dynamic: bots + stress on all 8 heroes
+building           lane      gap civ·prop  civ·deb      cam        |     wall  thruDeb  goneFlr     warp   civOut civInDeb  civFall    tower    stuck        |   rounds    ticks
+1.入门公寓              0        0        0        0        0        |        0        0        0        0        0        0        0        0        0        |       84   248199
+2.花园公寓              0        0        0        0        0        |        0        0        0        0        0        0        0        0        0        |       84   114311
+3.医院                0        0        0        0        0        |        0        0        0        0        0        0        0        0        0        |       84   132571
+4.住院楼               0        0        0        0        0        |        0        0        0        0        0        0        0        0        0        |       84   136006
+5.学校                0        0        0        0        0        |        0        0        0        0        0        0        0        0        0        |       84   161775
+6.教学楼               0        0        0        0        0        |        0        0        0        0        0        0        0        0        0        |       84   178784
+7.酒店                0        0        0        0        0        |        0        0        0        0        0        0        0        0        0        |       84   193707
+8.云端酒店              0        0        0        0        0        |        0        0        0        0        0        0        0        0        0        |       84   202300
+9.电视塔               0        0        0        0        0        |        0        0        0        0        0        0        0        0        0        |       84   210919
+10.摩天大楼             0        0        0        0        0        |        0        0        0        0        0        0        0        0        0        |       84   218555
+
+ALL CLEAR — every count is 0

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+    <meta name="application-name" content="tower-rescue" />
+    <meta name="theme-color" content="#ff6a3a" />
+    <title>摩天楼救援</title>
+    <meta name="claude:search" content="竖屏 3D 英雄救援：8 位高个子英雄，从天而降落在着火大楼的楼顶，楼层剖面像娃娃屋，火一层层往上烧、烧完的楼层会塌。把被困的人（上班族、奶奶、婴儿床里的宝宝、柜顶的猫、挂在窗外的人、被瓦砾挡住的人）一个个叠在肩上背走，送上直升机、云梯，或者从窗口扔到楼下气垫上；每位英雄一个超能力（雷霆万钧、喷射飞行、狂暴变身、万藤牵引、回旋飞盾、音速升空、飓风转移、极限超载）。10 关从 4 层到 13 层逐层解锁，入门公寓有救人指引。" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="src/style.css" />
+    <script type="importmap">
+      { "imports": { "three": "./vendor/three.module.js" } }
+    </script>
+  </head>
+  <body>
+    <main id="game">
+      <canvas id="world" aria-label="着火的大楼"></canvas>
+      <div id="tags"></div>
+      <div id="pops"></div>
+      <div id="stick" hidden><b></b></div>
+      <div id="vignette"></div>
+      <div id="banner" hidden><i></i><b></b></div>
+      <section id="hud" hidden>
+        <div id="chips">
+          <span class="chip" id="savedChip"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.2" fill="#ffd2b0" stroke="#1e2b48" stroke-width="2" /><path d="M4 21c0-5 3.5-8 8-8s8 3 8 8z" fill="#ff7a6a" stroke="#1e2b48" stroke-width="2" stroke-linejoin="round" /></svg><b id="savedN">0</b><small id="savedT">/0</small></span>
+          <span class="chip" id="spChip"></span>
+        </div>
+        <div id="gauge"></div>
+        <div id="route" hidden role="status"><b></b><strong></strong><span></span></div>
+      </section>
+      <button id="throwBtn" class="act" hidden aria-label="点按投送到气垫">
+        <svg viewBox="0 0 48 48"><path d="M10 34c8-2 14-10 16-22" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 6" /><path d="M20 10l8-2 2 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><rect x="6" y="36" width="36" height="8" rx="4" fill="#ffcf3a" stroke="#8a3a12" stroke-width="2.5" /></svg>
+        <span>投送</span>
+      </button>
+      <button id="powerBtn" class="act" hidden aria-label="超能力"><i id="powerIc"></i></button>
+      <aside id="side">
+        <button id="mute" class="side3d" aria-label="声音"></button>
+        <button id="home" class="side3d" aria-label="返回" hidden><svg viewBox="0 0 32 32"><path d="M6 15L16 6l10 9M9 13v12h14V13" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+      </aside>
+      <section id="intro">
+        <div id="coinChip" class="chip"><i class="coin"></i><b id="coinN">0</b></div>
+        <h1>摩天楼<span>救援</span></h1>
+        <div id="fans"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.2" fill="#ffd2b0" stroke="#1e2b48" stroke-width="2" /><path d="M4 21c0-5 3.5-8 8-8s8 3 8 8z" fill="#ff7a6a" stroke="#1e2b48" stroke-width="2" stroke-linejoin="round" /></svg><b id="fansN">0</b></div>
+        <div class="spacer"></div>
+        <div id="pickRow">
+          <button id="prev" class="arrow" aria-label="上一个">‹</button>
+          <div id="heroCard"><b id="heroName"></b><small id="heroPower"></small><span id="skillTip"></span></div>
+          <button id="next" class="arrow" aria-label="下一个">›</button>
+        </div>
+        <div id="dots"></div>
+        <div id="bRow"><button id="bPrev" class="arrow sm" aria-label="上一栋">‹</button><div id="bCard"><i id="bIc"></i><div><b></b><small></small></div></div><button id="bNext" class="arrow sm" aria-label="下一栋">›</button></div>
+        <div id="ups"></div>
+        <button id="start" class="btn3d">出发！</button>
+      </section>
+      <section id="news" hidden>
+        <div class="live"><i></i>LIVE 直播</div>
+        <div class="lower"><b id="newsHead"></b><small id="newsSub"></small></div>
+      </section>
+      <section id="result" hidden>
+        <div class="card">
+          <div class="medal"><i>★</i><b id="resN">0</b><small>人获救</small></div>
+          <div class="stars" id="resStars">
+            <div><i></i><small><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4" fill="#ffd2b0" stroke="#1e2b48" stroke-width="2" /><path d="M4 21c0-5 3.5-8 8-8s8 3 8 8z" fill="#ff7a6a" stroke="#1e2b48" stroke-width="2" /></svg><span id="resPct"></span></small></div>
+            <div><i></i><small id="resSp"></small></div>
+            <div><i></i><small><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#7ad0ff" stroke="#1e2b48" stroke-width="2" stroke-linejoin="round" /><path d="M8 12l3 3 5-6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg><span>零失误</span></small></div>
+          </div>
+          <div id="resCoins"><i class="coin"></i><b></b></div>
+          <div id="newB" hidden><small>新大楼！</small><b></b></div>
+          <div class="btns">
+            <button id="toHome" class="btn3d alt" aria-label="英雄广场"><svg viewBox="0 0 32 32"><path d="M6 15L16 6l10 9M9 13v12h14V13" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+            <button id="again" class="btn3d">再救一栋</button>
+          </div>
+        </div>
+      </section>
+      <div id="flash"></div>
+      <div id="error" hidden></div>
+    </main>
+    <script type="module" src="src/main.mjs"></script>
+  </body>
+</html>
