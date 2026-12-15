@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>长腿进化大奖赛</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./src/game.css"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
+<body><main id="app" data-m="start">
+<canvas id="stage"></canvas>
+<div id="wind"></div>
+<header><button id="sound" aria-label="声音">♫</button><button id="pause">Ⅱ</button><span id="currency"></span></header>
+<section id="home"><div id="brand"><em>LEG RALLY　/　KICK OFF</em><h1>长腿进化<br><strong>大奖赛</strong></h1></div>
+<div class="controls"><div id="hub"><button id="skins"></button><button id="train">强化</button><button id="mode"></button></div><div class="picker"><button id="prev">‹</button><div id="route"><b id="course"></b><small id="badges"></small></div><button id="next">›</button></div>
+<button class="cta" id="go">开 跑 <i>➜</i></button></div></section>
+<section id="garage" hidden><div id="shop">
+<div id="tabs"></div><div class="details"><b id="model"></b><span id="effect"></span></div>
+<div class="actions"><button id="back">返回</button><button id="buy"></button><button id="equip">使用</button></div>
+</div></section>
+<section id="training" hidden class="veil"><article><h2>飞踢训练营</h2><b id="funds"></b><div id="tree"></div><p>每条赛道有三枚勋章，两种模式都能拿。<br>强化对所有腿型生效。</p><button id="exitTrain">返回</button></article></section>
+<section id="hud"><canvas id="minimap" role="img" aria-label="附近赛道，黄色箭头是自己，彩点是对手"></canvas><div id="board"><b id="place"></b><div id="road"><div id="line"></div></div><b id="stars"></b></div>
+<div id="evolution"><b id="height"></b><div id="steps"><i></i><i></i><i></i><i></i><i></i></div></div><div id="knock"></div><div id="call"></div><div id="flash"></div><div id="count"></div>
+<div id="guide"><p id="tip"></p></div>
+<div id="speedo"><b id="kmh">0</b><small>km/h</small></div>
+<button id="kick" aria-label="飞踢"><div><svg viewBox="0 0 56 40" aria-hidden="true"><path d="M15 3h18l-3 12 9 6 10 2q6 2 5 10l-5 3H9l-3-5 4-13 6-2z" fill="#fff6d9" stroke="#192344" stroke-width="3"/><path d="M8 30l45 1M26 18l5-4M30 22l5-4M15 10h15" fill="none" stroke="#e83743" stroke-width="4"/><path d="M3 7h8M1 13h8M0 20h6" stroke="#fff" stroke-width="3"/></svg><b id="kickText"></b></div></button>
+<button id="legBtn" aria-label="长腿"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="ring"/><circle id="gauge" cx="50" cy="50" r="44" class="gauge"/></svg><span id="legTxt">长腿</span></button></section>
+<section id="finish" class="veil"><article><h2 id="rank"></h2><b id="record"></b><p id="stats"></p><b id="achieved"></b><p id="prize"></p><button id="again" class="cta">再跑一场</button><div id="endActions"><button id="homeBtn">回车库</button><button id="nextRun"></button></div></article></section>
+<section id="stop" class="veil" hidden><article><h2>中场休息</h2><p>左手拖动转向，按住长腿跨栏<br>蓝门收腿，绿门跨栏，断桥绿区松手<br>吃星、尾流和完美过障都能充能<br>点飞踢，或从长腿键滑向飞踢<br>有红标踢车，无目标冲刺，射门免费<br><span id="rules"></span></p><button id="resume" class="cta">继续</button><button id="quit">退出本场</button></article></section>
+</main><script type="module" src="./src/main.mjs"></script></body></html>

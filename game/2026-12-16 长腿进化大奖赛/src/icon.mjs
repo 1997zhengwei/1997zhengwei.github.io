@@ -1,0 +1,1 @@
+export function soundIcon(mute){return '<svg width="23" height="23" style="display:block;margin:auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path fill="currentColor" d="M3 10v4h4l5 4V6l-5 4Z"/><path d="'+(mute?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8m3-11q7 7 0 14')+'"/></svg>'}
