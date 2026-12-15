@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><meta name="application-name" content="hero-rumble-v06"><title>英雄大乱斗</title><link rel="icon" href="data:,"><link rel="stylesheet" href="src/style.css"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
+<body><main id="game">
+<canvas id="scene"></canvas><canvas id="hud"></canvas>
+<div id="top"><button id="record">总夺冠 0 次 ›</button><button id="sound" aria-label="声音">♫</button></div>
+<section id="menu">
+<header><em>★　HERO RUMBLE　★</em><h1>英雄<span>大乱斗</span></h1></header>
+<div id="select"><strong id="hero"></strong><b id="ability"></b><p id="desc"></p><button id="rating" aria-label="查看英雄能力对比"></button></div>
+<footer>
+<div class="bar"><span>选择英雄</span><div class="stripes"></div><span>8 人擂台赛</span></div>
+<div id="dots"></div>
+<div id="map"><button id="prev">‹</button><div><strong id="arena"></strong><span id="cups"></span><small id="rule"></small></div><button id="next">›</button></div>
+<button id="start" class="gold">开　战 <i>»</i></button><small>前三晋级　·　夺冠得奖杯　·　每人可扒边一次</small></footer></section>
+<section id="play" hidden>
+<div id="stats"><b id="alive"></b><b id="ko"></b><b id="life"></b><button id="pause">Ⅱ</button></div>
+<div id="tip"></div>
+<div id="pad"><span id="stick"></span><label>移动</label></div>
+<button id="fight">攻击<small>长按蓄力</small></button><button id="super">绝招<small>0%</small></button>
+<div id="meter"><span id="rage"></span></div><div id="damage">怒气</div>
+</section>
+<section id="modal" hidden><article><em id="ribbon"></em><h2 id="title"></h2><p id="detail"></p><button class="gold" id="again"></button><button id="retry" hidden>重赛</button><button id="back">换英雄</button></article></section>
+<section id="compare" hidden><article><h3>英雄能力对比</h3><p>每人 20 星 · 单项最高 5 星</p><div id="rows"></div><small>控制影响眩晕时长，抗飞减少被击退距离</small><button id="close">返回选人</button></article></section></main><script type="module" src="src/main.mjs"></script></body></html>

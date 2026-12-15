@@ -1,0 +1,1 @@
+Hero Rumble v0.6.2. Serve index.html, src/ and vendor/ with the import map and LICENSE. No build needed. Preserve eight heroes, five arenas, 150 HP, 8 s ultimate cooldown and per-map trophies. Exclude tools, records, archive and local launchers from runtime.
