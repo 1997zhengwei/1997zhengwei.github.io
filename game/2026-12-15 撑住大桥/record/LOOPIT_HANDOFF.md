@@ -1,0 +1,1 @@
+Hold the Bridge. Use index.html, src/ and vendor/ including import map and LICENSE. No build. Translate all UI to compact English only. Keep eight heroes, costs, ranks and powers, five bridges (6/12/16/20/24), auto traffic while holding, release to rest, manual Send, drag rescue, saves, audio and results. Check 320px width. Ignore tools, zip and serve.py in runtime.

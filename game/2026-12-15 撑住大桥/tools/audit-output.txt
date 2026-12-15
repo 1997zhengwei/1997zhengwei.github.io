@@ -1,0 +1,11 @@
+撑住大桥 audit — 12 rounds × 5 bridges (casual/good bots)
+carOverlap             0
+carUnderDeck           0
+queueSpawnOverlap      0
+fallBelowSea           0
+handDeckGap            0
+heroHeadInDeck         0
+heroFeetBelowSeaBed    0
+camInBridge            0
+camUnderSea            0
+OK: all zero
