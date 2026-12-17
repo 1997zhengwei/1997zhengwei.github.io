@@ -1,0 +1,1 @@
+Zombie Siege v0.4. Serve index.html with src/ and vendor/ including the Three.js license and import map. Keep the four heroes, wave and revival rules, upgrades, saved progress, minimap and lighting. The archive, launchers, tests and records are outside the runtime.

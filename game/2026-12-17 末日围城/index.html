@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="application-name" content="city-siege"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>复仇者联盟 · 末日围城</title><link rel="icon" href="data:,"><link rel="stylesheet" href="src/style.css"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
+<body><main><canvas id="view"></canvas><canvas id="fx"></canvas>
+<section id="home"><div id="logo"><b>★　复 仇 者 联 盟　★</b><h1>末日<span>围城</span></h1><em>Z O M B I E　 S I E G E</em></div>
+<footer><div id="summary"></div><button id="start" class="gold">进入战场　»</button><div class="line"><button id="base">英雄基地</button><button id="guide">作战指南</button></div></footer></section>
+<section id="battle" hidden>
+<div id="stats"><b id="name"></b><div class="bar"><div id="hp"></div><span id="num"></span></div></div>
+<div id="info"><button id="pause">Ⅱ</button><button id="store"></button><b id="wave"></b></div>
+<div id="alert"></div><div id="tip"></div><div id="stick"><i></i></div>
+<button class="orb" id="hit">攻击<small>按住连击</small></button><button class="orb" id="skill"></button><button class="orb" id="jump"></button><button class="orb" id="ult"></button>
+<div id="teamrow"><div id="slots"></div><button id="team"></button></div></section>
+<section id="overlay" hidden><article><h2 id="title"></h2><div id="content"></div><button class="gold" id="close">返回</button></article></section>
+</main><script type="module" src="src/main.mjs"></script></body></html>
