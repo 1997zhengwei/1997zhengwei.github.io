@@ -1,0 +1,212 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="application-name" content="santa-slap-v4"><title>圣诞一巴掌抢豪车 · V4.2 连抢狂欢</title>
+<style>
+*{box-sizing:border-box;margin:0;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{overscroll-behavior:none}
+body{background:#1b2a5c;color:#fff8ee;font:900 13px "Microsoft YaHei","PingFang SC",system-ui,sans-serif;overflow:hidden}
+canvas#world,#hud,#fx{position:fixed;inset:0;width:100%;height:100%}
+#hud,#fx{pointer-events:none}
+#fx{z-index:5}
+button{pointer-events:auto;font:inherit;color:inherit;border:0;background:none;cursor:pointer;transition:transform .1s}
+button:active{transform:scale(.92)}button:disabled{filter:grayscale(.85);opacity:.55;cursor:default}
+[hidden]{display:none!important}
+.glass{background:linear-gradient(160deg,rgba(38,58,104,.93),rgba(16,26,56,.93));border:1.5px solid rgba(206,224,255,.55);box-shadow:inset 0 1px rgba(255,255,255,.22),0 3px 8px rgba(8,14,40,.35)}
+
+/* 左上：钱 + 锁门 + 商店（右上 200×68 留给宿主胶囊） */
+#topLeft{position:absolute;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));display:flex;flex-direction:column;align-items:flex-start;gap:6px;z-index:3}
+#wallet{padding:6px 13px 5px;border-radius:16px;min-width:112px;transform-origin:left center}
+#wallet.bump{animation:bump .32s}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.13)}100%{transform:scale(1)}}
+#coins{display:flex;align-items:center;gap:5px;font:900 22px Arial,sans-serif;color:#ffe59d;letter-spacing:.3px;line-height:1.05}
+#coins i{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffac0,#ffc820 55%,#b87408);box-shadow:0 0 6px #ffd84488;flex:none}
+#rate{display:block;font-size:12px;color:#66ebbf}
+#rate.tick{animation:tick .5s}
+@keyframes tick{0%{color:#fff;transform:scale(1.25)}100%{color:#66ebbf;transform:scale(1)}}
+#owed{display:block;font-size:11px;color:#ffe9a6}
+#lockTag{display:flex;align-items:center;gap:4px;padding:4px 9px;border-radius:11px;font-size:11px}
+#lockTag svg{width:13px;height:13px}
+#lockTag.on{background:linear-gradient(160deg,#1fb862,#0e7a3e);border-color:#b8ffd6}
+#lockTag.off{color:#ffd9c0}
+#btnShop{width:58px;height:58px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;position:relative;background:linear-gradient(170deg,#ff6a4a,#c8143a);border:2px solid #ffe39a;box-shadow:0 4px #6e0c26,inset 0 2px 4px #fff6}
+#btnShop svg{width:28px;height:28px}
+#btnShop .dot{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;border-radius:10px;background:#ffe14a;color:#7a1a08;font-size:11px;display:grid;place-items:center;border:2px solid #fff;padding:0 4px;animation:pulse .9s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+
+/* 右侧：富豪榜胶囊 + 小地图（点小地图回家） */
+#rightCol{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(76px,calc(env(safe-area-inset-top) + 72px));display:flex;flex-direction:column;align-items:flex-end;gap:6px;z-index:3}
+#board{border-radius:13px;overflow:hidden}
+#rankToggle{display:flex;align-items:center;gap:5px;padding:5px 10px;color:#ffe2a2;font-size:13px}
+#rankToggle svg{width:17px;height:17px}
+#rankList{display:none;padding:0 10px 8px;width:150px}
+#board.expanded #rankList{display:block}
+.rrow{display:flex;justify-content:space-between;gap:4px;font-size:11px;line-height:1.6;color:#dceaff;white-space:nowrap}
+.rrow.me{color:#ffe458}
+#mapWrap{position:relative;border:2px solid #e5f3ff;border-radius:16px;overflow:hidden;box-shadow:0 3px 9px #0a142e66;background:#12243c;pointer-events:auto;cursor:pointer}
+#minimap{display:block;width:96px;height:96px}
+#mapHome{position:absolute;left:3px;bottom:3px;width:24px;height:24px;border-radius:8px;background:#18b85c;border:1.5px solid #fff;display:grid;place-items:center}
+#mapHome svg{width:15px;height:15px}
+
+/* 稀有车金色横幅 */
+#banner{position:absolute;left:0;right:0;top:max(178px,calc(env(safe-area-inset-top) + 172px));display:flex;align-items:center;justify-content:center;gap:10px;padding:9px 12px;background:linear-gradient(90deg,transparent,rgba(255,176,30,.95) 14%,rgba(255,214,70,.98) 50%,rgba(255,176,30,.95) 86%,transparent);color:#5a1c00;font-size:20px;text-shadow:0 1px #fff8;transform:scaleY(0);transition:transform .2s;z-index:4}
+#banner.on{transform:scaleY(1)}
+#banner.red{background:linear-gradient(90deg,transparent,rgba(230,30,50,.95) 14%,rgba(255,70,70,.98) 50%,rgba(230,30,50,.95) 86%,transparent);color:#fff;text-shadow:0 2px #6a0010}
+#banner .ic{width:40px;height:40px;flex:none}
+#banner .ic svg{width:40px;height:40px}
+#banner small{display:block;font-size:12px;opacity:.85}
+
+/* 屏幕边缘红闪 + 方向箭头 */
+#vignette{position:absolute;inset:0;box-shadow:inset 0 0 90px 30px rgba(255,20,40,0);transition:box-shadow .2s;z-index:2}
+#vignette.on{box-shadow:inset 0 0 90px 30px rgba(255,20,40,.75)}
+#edges{position:absolute;inset:0;z-index:4}
+.edge{position:absolute;left:0;top:0;width:48px;height:48px;margin:-24px 0 0 -24px;display:grid;place-items:center}
+.edge .ar{position:absolute;inset:0}
+.edge .ic{position:relative;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#0e1a38e6;border:2.5px solid currentColor}
+.edge .ic svg{width:19px;height:19px}
+
+/* 世界飘字（啪！/ +$ / 短提示） */
+.pop{position:absolute;left:0;top:0;white-space:nowrap;font:900 20px "Microsoft YaHei",Arial,sans-serif;color:#fff;-webkit-text-stroke:1px #4a1200;text-shadow:0 3px 0 #0006;pointer-events:none;animation:popUp 1s ease-out forwards}
+.pop.big{font-size:58px;color:#ffe14a;-webkit-text-stroke:2.5px #8a1400;text-shadow:0 6px 0 #6a0a0a,0 0 26px #ff7a2a;animation:popSlap .8s cubic-bezier(.2,1.6,.4,1) forwards}
+.pop.money{color:#ffe46a;font-size:19px;-webkit-text-stroke:1px #6a4200}
+.pop.total{font-size:36px;color:#ffe46a;-webkit-text-stroke:2px #6a4200;animation:popSlap 1.5s cubic-bezier(.2,1.6,.4,1) forwards}
+.pop.warn{color:#ff4a4a;font-size:28px;-webkit-text-stroke:1.5px #fff;animation:popSlap 1.3s cubic-bezier(.2,1.6,.4,1) forwards}
+.pop.good{color:#7dffb0;font-size:24px;-webkit-text-stroke:1.5px #08361a}
+@keyframes popUp{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-180%) scale(1)}}
+@keyframes popSlap{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-14deg)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.25) rotate(4deg)}70%{opacity:1;transform:translate(-50%,-60%) scale(1) rotate(-2deg)}100%{opacity:0;transform:translate(-50%,-90%) scale(.9)}}
+.hint{position:absolute;left:0;top:0;transform:translate(-50%,-100%);white-space:nowrap;font-size:16px;color:#fff;background:#0e1a38e8;border:2px solid #7dffb0;border-radius:14px;padding:4px 11px;display:flex;align-items:center;gap:5px;z-index:4}
+.hint svg{width:20px;height:20px}
+.hint:after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-8px;border:8px solid transparent;border-top-color:#7dffb0;border-bottom:0}
+
+#toast{position:absolute;top:33%;left:50%;transform:translateX(-50%) scale(.7);opacity:0;white-space:nowrap;padding:7px 16px;border-radius:18px;font-size:15px;border:2px solid #fff;box-shadow:0 4px 18px #0008;transition:.22s;z-index:4;max-width:92vw}
+#toast.on{opacity:1;transform:translateX(-50%) scale(1)}
+#toast.good{background:linear-gradient(#24c462,#128a42)}
+#toast.warn{background:linear-gradient(#ff5c42,#cc1a2a)}
+#toast.rare{background:linear-gradient(90deg,#ffae1a,#ff3878,#42d8ff)}
+#toast.info{background:rgba(20,34,64,.92)}
+
+/* 左下摇杆 & 右下 SLAP */
+#stick{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:104px;height:104px;border-radius:50%;border:2.5px solid rgba(255,255,255,.6);background:rgba(16,32,64,.4);pointer-events:auto}
+#nub{margin:27px;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#d2e8ff);box-shadow:0 3px 6px #0006}
+#actWrap{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:10px;z-index:3}
+.actCol{display:flex;flex-direction:column;gap:8px;align-items:center}
+.actbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;border:3px solid #fff;box-shadow:0 4px #0b162c;font-size:12px;line-height:1.1;position:relative}
+.actbtn svg{width:28px;height:28px}
+#btnSlap{width:90px;height:90px;background:linear-gradient(#ff7954,#c70b36);border-color:#ffe478;box-shadow:0 5px #7a0e37,inset 0 2px 5px #ffffff65,0 0 22px #ff3c3888;font-size:14px}
+#btnSlap svg{width:42px;height:42px}
+#btnSlap.cool{filter:saturate(.55) brightness(.85)}
+#btnSlap.hot{animation:pulse .5s infinite}
+#btnAct{width:74px;height:74px;font-size:12px}
+#btnAct.pulse{animation:pulse .7s infinite}
+#btnAct.green{background:linear-gradient(180deg,#3ae872,#129e40)}
+#btnAct.orange{background:linear-gradient(180deg,#ff9e2a,#e63228)}
+#btnAct.blue{background:linear-gradient(180deg,#3cc0ff,#126ad8)}
+#btnAct.purple{background:linear-gradient(180deg,#b858ff,#6e24cc)}
+.tmini{width:48px;height:48px;border-radius:15px;font-size:11px}
+.tmini svg{width:24px;height:24px}
+#combo{position:absolute;right:max(24px,env(safe-area-inset-right));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 104px);font:900 30px Arial,sans-serif;color:#ffe14a;-webkit-text-stroke:2px #8a1400;text-shadow:0 4px 0 #6a0a0a;opacity:0;transform:scale(.5);transition:opacity .15s,transform .15s;z-index:3}
+#combo.on{opacity:1;transform:scale(1)}
+#combo small{font-size:16px}
+#jackCd{position:absolute;top:-6px;left:-6px;min-width:28px;height:28px;border-radius:14px;background:#ff8a1a;border:2px solid #fff;font-size:12px;display:grid;place-items:center;padding:0 4px}
+
+#pcHint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:11px;color:#dceaffbb;background:#142543cc;padding:4px 12px;border-radius:10px;white-space:nowrap}
+@media(max-width:720px),(pointer:coarse){#pcHint{display:none}}
+
+.flycoin{position:absolute;left:0;top:0;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffac0,#ffc820 55%,#b87408);box-shadow:0 0 10px #ffd844;transition:transform .6s cubic-bezier(.5,-.4,.6,1),opacity .6s ease-in;z-index:6}
+
+/* 商店弹窗（分页） */
+#shade{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:rgba(8,14,32,.74);backdrop-filter:blur(3px)}
+#panel{position:relative;width:min(390px,94vw);max-height:86vh;display:flex;flex-direction:column;border:3px solid #ffd868;border-radius:22px;background:linear-gradient(165deg,#22396b,#101d3b);box-shadow:0 8px #070e20;text-align:center;overflow:hidden}
+#phead{display:flex;align-items:center;gap:8px;padding:10px 12px 6px}
+#phead h2{flex:1;text-align:left;font-size:18px;color:#ffe260}
+#phead .cash{font:900 15px Arial;color:#ffe59d}
+.xbtn{width:36px;height:36px;border-radius:50%;background:#d81c2e;border:2px solid #ffe488;color:#fff;font-size:20px;display:grid;place-items:center;flex:none}
+.ibtn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ibtn svg{width:18px;height:18px}
+#tabs{display:flex;gap:4px;padding:0 8px 6px}
+.tab{flex:1;min-width:0;padding:5px 1px 4px;border-radius:12px;background:#15254a;border:1.5px solid #3c5a90;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:1px;color:#bcd2f4;position:relative}
+.tab svg{width:24px;height:24px}
+.tab.on{background:linear-gradient(170deg,#ffcf4a,#e8901a);border-color:#fff;color:#4a1800}
+.tab .dot{position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#ff3a4a;border:2px solid #fff}
+#pbody{overflow:auto;touch-action:pan-y;padding:2px 12px 12px;flex:1}
+.sub{font-size:12px;color:#bed8f8;margin:4px 0 6px}
+.prow{display:flex;align-items:center;gap:9px;background:rgba(14,24,50,.88);border:2px solid #4c6ea4;border-radius:14px;padding:7px 9px;margin:6px 0;text-align:left}
+.prow .icon{width:44px;height:44px;border-radius:12px;background:#0c1838;border:2px solid #ffffff44;display:grid;place-items:center;flex:none}
+.prow .icon svg{width:32px;height:32px}
+.pt{flex:1;min-width:0}.pt b{display:block;font-size:13px}.pt small{display:block;font-size:11px;color:#b4d2f4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow button{padding:8px 11px;border-radius:11px;background:linear-gradient(180deg,#30d868,#129640);border:2px solid #fff;font-size:12px;white-space:nowrap;min-height:40px}
+.prow button.alt{background:linear-gradient(180deg,#ffce38,#df8610);color:#4c1408}
+.prow button.on{background:#324870;border-color:#90b0dc}
+.bigbtn{width:100%;padding:11px;border-radius:14px;background:linear-gradient(180deg,#ff6248,#d41c2c);border:2px solid #ffe488;font-size:15px;box-shadow:0 3px #6a0a14;margin-top:8px}
+.bigbtn.alt{background:linear-gradient(180deg,#ffe058,#e89a14);color:#5c1408}
+.wheel{width:200px;height:200px;margin:8px auto 4px;position:relative}
+.wheel>svg{width:100%;height:100%;transition:transform 2.2s cubic-bezier(.15,.9,.25,1)}
+.wheel .ptr{position:absolute;left:50%;top:-8px;transform:translateX(-50%);width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:24px solid #fff;filter:drop-shadow(0 2px 2px #0008)}
+.spinres{font-size:16px;color:#ffe678;min-height:24px}
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
+.ccard{background:rgba(14,24,52,.9);border:2px solid #4c6a9c;border-radius:12px;padding:6px 3px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ccard.lock{opacity:.5}.ccard svg{width:46px;height:26px}
+.ccard b{font-size:11px}.ccard small{font-size:9.5px}
+#views{display:flex;flex-direction:column;gap:5px}
+#views button,#leap{border-radius:14px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;width:49px;height:48px;font-size:11px}
+#views svg,#leap svg{width:21px;height:21px;stroke:#93e9ff;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;fill:none}
+#views button[aria-pressed=true]{background:#12605c;border-color:#84ffdc}
+#leap{border-radius:50%;background:linear-gradient(#379ff7,#2849b4);width:52px;height:52px;border:2px solid white;box-shadow:0 3px #132952}
+#leap svg{stroke:white}#combo{bottom:182px}
+@media(max-height:540px){#views{flex-direction:row}#views button{height:42px;width:43px}#minimap{width:74px;height:74px}#btnSlap{width:75px;height:75px}#stick{scale:.85;transform-origin:bottom left}}
+@media(max-height:420px){#mapWrap{margin-right:78px;margin-top:-34px}#topLeft{gap:3px}#views{position:absolute;left:65px;top:96px}#rankList{position:absolute;right:0;background:#172442;z-index:4}#pcHint{display:none}}
+#portrait{width:90px;height:50px;border-radius:14px;box-shadow:0 2px 0 #b76b26;border:2px solid #fff3b7;animation:arrive .45s ease-out}
+@keyframes arrive{from{transform:translateX(-42px) rotate(-10deg) scale(.65)}}
+#streak{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap;background:#123747ee;color:#ffdf70;border:1px solid #ffdd78;border-radius:16px;padding:5px 10px;font:bold 13px system-ui;box-shadow:0 2px 5px #001d32a0}
+#streak.urgent{background:#971b39;color:white}
+@media(max-width:600px){#streak{bottom:4px;font-size:11px;padding:2px 7px}}
+@media(max-height:600px){#banner{top:16%;font-size:16px;padding:4px}#portrait{width:65px;height:36px}}
+#banner:has(#portrait){top:max(9px,env(safe-area-inset-top));left:auto;right:9px;width:min(324px,calc(100vw - 170px));height:58px;border:2px solid #fff6ba;border-radius:15px;background:linear-gradient(115deg,#fff3a8,#ffc334);box-shadow:0 3px 0 #a45119,0 5px 10px #31180066;gap:6px;font-size:16px;padding:3px}
+#banner:has(#portrait) small{font-size:11px}
+#toast.chain{top:61%;background:linear-gradient(135deg,#a93512,#b41348);color:#fff4b8;font-size:14px}
+@media(max-width:470px){#portrait{width:35%;height:auto}#banner:has(#portrait){font-size:14px}#banner:has(#portrait) small{font-size:10px}}
+@media(max-height:610px){#toast.chain{top:24%}}
+</style></head>
+<body>
+<canvas id="world"></canvas>
+<div id="fx"></div>
+<div id="hud">
+ <div id="vignette"></div>
+ <div id="topLeft">
+  <div id="wallet" class="glass"><span id="coins"><i></i><b id="coinsN">$450</b></span><span id="rate">+$0/秒</span><span id="owed" hidden></span></div>
+  <div id="lockTag" class="glass off"></div>
+  <button id="btnShop" aria-label="商店"><span class="dot" id="shopDot" hidden>!</span></button>
+  <div id="views">
+   <button class="glass" id="overlook" aria-pressed="false" title="V 切换俯视"><svg viewBox="0 0 24 24"><path d="M2 13l10-5 10 5-10 5zM3 17l9 4 9-4M12 1v6m-3-3 3 3 3-3"/></svg><span>俯视</span></button>
+   <button class="glass" id="recenter" title="C 转向人物或车头朝向"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M9 15l3-7 3 7-3-1z"/></svg>回正</button>
+  </div>
+ </div>
+ <div id="rightCol">
+  <div id="board" class="glass"><button id="rankToggle" aria-expanded="false"></button><div id="rankList"></div></div>
+  <div id="mapWrap" aria-label="回家"><canvas id="minimap" width="120" height="120"></canvas><span id="mapHome"></span></div>
+ </div>
+ <div id="banner"></div>
+ <div id="edges"></div>
+ <div id="toast"></div>
+ <div id="combo"></div><div id="streak" hidden></div>
+ <div id="stick"><div id="nub"></div></div>
+ <div id="actWrap">
+  <div class="actCol">
+   <button class="actbtn tmini glass" id="btnTrap1" hidden></button>
+   <button class="actbtn tmini glass" id="btnTrap2" hidden></button>
+   <button class="actbtn" id="btnAct" hidden></button>
+  </div>
+  <div class="actCol">
+   <button id="leap" aria-label="跳跃"><svg viewBox="0 0 24 24"><path d="M4 20h16M12 16V3M5 10l7-7 7 7"/></svg>跳跃</button>
+   <button class="actbtn" id="btnSlap"><span id="jackCd" hidden></span></button>
+  </div>
+ </div>
+ <div id="pcHint">WASD 移动 · Q/R 转镜头 · V 俯视 · C 回正 · 滚轮缩放 · F 扇 · E 互动 · 空格跳 · H 回家 · B 商店</div>
+</div>
+<div id="shade" hidden><section id="panel"></section></div>
+<script src="three.min.js"></script>
+<script src="data.js"></script>
+<script src="icons.js"></script>
+<script src="audio.js"></script>
+<script src="winter.js"></script>
+<script src="cars3d.js"></script>
+<script src="world3d.js"></script>
+<script src="game.js"></script>
+</body></html>
