@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>驯鹿雪橇长龙 3D · Yule Sleigh 3D</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100dvh;overflow:hidden;background:#08142c;font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,sans-serif;color:#f6fbff;touch-action:none}
+#game-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;outline:none}
+#game-canvas:active{cursor:grabbing}
+
+/* 浮动 3D 投影文字层 */
+#fx-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:12}
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:11;background:radial-gradient(ellipse 85% 75% at 50% 46%,rgba(0,0,0,0) 58%,rgba(6,12,34,.38) 82%,rgba(4,8,26,.62) 100%),linear-gradient(180deg,rgba(60,110,200,.08),rgba(255,170,90,.06))}
+.float-tag{
+ position:absolute;transform:translate(-50%,-50%);
+ font-weight:800;white-space:nowrap;letter-spacing:.4px;
+ text-shadow:0 2px 10px rgba(6,14,38,.92),0 0 18px rgba(255,224,110,.45);
+ animation:floatUp 1.02s cubic-bezier(.16,.84,.32,1) forwards;
+ will-change:transform,opacity;
+}
+@keyframes floatUp{
+ 0%{opacity:0;transform:translate(-50%,-20%) scale(.72)}
+ 18%{opacity:1;transform:translate(-50%,-55%) scale(1.12)}
+ 100%{opacity:0;transform:translate(-50%,-155%) scale(.96)}
+}
+
+/* 顶部 HUD */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:15;padding:max(12px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
+.hud-top{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:680px;margin:0 auto}
+.hud-actions{display:flex;align-items:center;gap:7px;pointer-events:auto}
+.icon-btn{
+ height:36px;min-width:36px;padding:0 11px;border-radius:18px;border:1px solid rgba(154,212,255,.35);
+ background:rgba(10,24,56,.68);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+ color:#f2f8ff;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+ box-shadow:0 4px 14px rgba(4,10,28,.4);transition:transform .12s,background .15s,border-color .15s
+}
+.icon-btn:hover{background:rgba(20,44,94,.84);border-color:rgba(255,226,118,.6)}
+.icon-btn:active{transform:scale(.94)}
+
+.score-wrap{display:flex;align-items:center;gap:7px}
+.score-pill{
+ height:36px;padding:0 15px;border-radius:18px;border:1px solid rgba(255,222,110,.55);
+ background:linear-gradient(135deg,rgba(14,32,74,.82),rgba(22,42,88,.72));backdrop-filter:blur(10px);
+ display:inline-flex;align-items:center;font-size:16px;font-weight:800;color:#ffe98d;
+ box-shadow:0 4px 16px rgba(4,10,28,.45)
+}
+.combo-pill{
+ height:32px;padding:0 11px;border-radius:16px;
+ background:linear-gradient(135deg,#ff5e3a,#ff9d2e);color:#fff;font-size:13px;font-weight:800;
+ display:inline-flex;align-items:center;box-shadow:0 4px 14px rgba(255,112,48,.48);
+ animation:popIn .24s ease-out
+}
+@keyframes popIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+
+.status-bar{
+ margin:9px auto 0;max-width:440px;height:42px;padding:0 14px;border-radius:21px;
+ background:rgba(8,20,50,.72);border:1px solid rgba(138,206,255,.38);backdrop-filter:blur(10px);
+ display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:800;
+ box-shadow:0 6px 22px rgba(4,10,28,.42)
+}
+.st-lit{color:#fff4c8}
+.st-mult{color:#79ffe2}
+.st-timer{color:#fff3c7;min-width:56px;text-align:right;transition:color .2s}
+.st-timer.urgent{color:#ff6b78;animation:pulseUrgent .55s infinite alternate}
+@keyframes pulseUrgent{from{transform:scale(1)}to{transform:scale(1.12)}}
+
+/* 底部微提示与极光跃升按钮 */
+.hud-hint{
+ position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);
+ padding:7px 16px;border-radius:18px;background:rgba(8,20,48,.66);border:1px solid rgba(154,216,255,.28);
+ backdrop-filter:blur(8px);font-size:12.5px;font-weight:600;color:#dff2ff;white-space:nowrap;
+ max-width:calc(100vw - 116px);overflow:hidden;text-overflow:ellipsis;
+ box-shadow:0 4px 14px rgba(4,10,28,.35)
+}
+.hop-btn{
+ position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));
+ width:70px;height:70px;border-radius:50%;border:none;background:rgba(10,28,66,.78);
+ backdrop-filter:blur(10px);pointer-events:auto;cursor:pointer;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+ box-shadow:0 6px 24px rgba(4,12,34,.55);transition:transform .12s,box-shadow .2s;color:#e6fbff
+}
+.hop-btn svg{position:absolute;inset:0;width:70px;height:70px;transform:rotate(-90deg)}
+.hop-btn circle.bg{fill:none;stroke:rgba(130,196,255,.22);stroke-width:4.5}
+.hop-btn circle.fg{fill:none;stroke:#4effd8;stroke-width:4.5;stroke-linecap:round;stroke-dasharray:163.36;stroke-dashoffset:0;transition:stroke-dashoffset .08s linear}
+.hop-btn.ready{box-shadow:0 0 24px rgba(68,255,212,.52),0 6px 20px rgba(4,12,34,.55);animation:hopPulse 1.7s ease-in-out infinite}
+.hop-btn.active{background:rgba(36,160,152,.78);box-shadow:0 0 30px rgba(82,255,224,.8)}
+.hop-btn:active{transform:scale(.91)}
+.hop-icon{font-size:21px;line-height:1;z-index:1}
+.hop-label{font-size:11px;font-weight:800;z-index:1;color:#bffef0}
+.hop-key{position:absolute;top:-8px;right:-4px;font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:8px;background:#102956;border:1px solid rgba(114,244,224,.55);color:#8fffe8}
+@keyframes hopPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+
+/* 全屏遮罩层：开屏 / 暂停 / 结算 */
+.overlay{
+ position:fixed;inset:0;z-index:25;display:flex;align-items:center;justify-content:center;padding:20px;
+ background:radial-gradient(circle at 50% 42%,rgba(8,22,52,.22),rgba(6,14,36,.64));
+ transition:opacity .25s ease
+}
+.hidden{display:none!important}
+
+/* 开屏标题布局（通透展示背后实时 3D 雪夜小镇！） */
+#overlay-intro{
+ flex-direction:column;justify-content:space-between;
+ padding:max(38px,env(safe-area-inset-top)) 20px max(34px,env(safe-area-inset-bottom));
+ background:linear-gradient(180deg,rgba(7,18,46,.72) 0%,rgba(7,18,46,.08) 38%,rgba(7,18,46,.14) 64%,rgba(7,18,46,.78) 100%)
+}
+.intro-head{text-align:center;margin-top:6px}
+.intro-eyebrow{
+ display:inline-block;padding:4px 13px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:1.2px;
+ background:rgba(66,255,212,.16);border:1px solid rgba(90,255,220,.48);color:#8effe5;margin-bottom:10px
+}
+.intro-title{
+ font-size:clamp(32px,7.5vw,52px);font-weight:900;letter-spacing:2px;line-height:1.12;
+ background:linear-gradient(180deg,#fff9dc 0%,#ffd768 62%,#f49c3a 100%);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 4px 16px rgba(10,16,44,.88))
+}
+.intro-sub{margin-top:8px;font-size:14.5px;color:#dbeeff;text-shadow:0 2px 8px rgba(5,12,32,.9)}
+
+.intro-foot{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:440px}
+.feature-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.fpill{
+ padding:5px 11px;border-radius:14px;font-size:12px;font-weight:700;
+ background:rgba(10,24,58,.72);border:1px solid rgba(154,214,255,.32);backdrop-filter:blur(8px);color:#e5f4ff
+}
+.night-tag{
+ padding:5px 15px;border-radius:16px;background:rgba(14,32,72,.78);border:1px solid rgba(255,222,116,.45);
+ font-size:13.5px;font-weight:800;color:#ffe996
+}
+.primary-btn{
+ width:min(260px,82vw);height:54px;border-radius:27px;border:2px solid #ffe48a;
+ background:linear-gradient(180deg,#f02b4f 0%,#bf1638 100%);color:#fff;
+ font-size:18px;font-weight:900;letter-spacing:1px;cursor:pointer;
+ box-shadow:0 10px 28px rgba(206,24,62,.52),0 0 22px rgba(255,216,102,.32);
+ transition:transform .14s,box-shadow .18s
+}
+.primary-btn:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(224,32,72,.64),0 0 28px rgba(255,224,116,.48)}
+.primary-btn:active{transform:scale(.96)}
+
+/* 卡片弹窗（暂停 / 结算） */
+.modal-card{
+ width:min(368px,90vw);padding:26px 24px 24px;border-radius:24px;text-align:center;
+ background:linear-gradient(180deg,rgba(22,52,98,.92),rgba(13,28,60,.95));
+ border:2px solid rgba(255,218,108,.68);backdrop-filter:blur(14px);
+ box-shadow:0 20px 60px rgba(2,8,24,.72);display:flex;flex-direction:column;align-items:center;gap:13px
+}
+.end-badge{
+ padding:5px 14px;border-radius:999px;font-size:12.5px;font-weight:800
+}
+.end-badge.win{background:rgba(76,255,204,.18);border:1px solid rgba(88,255,212,.55);color:#8bffdf}
+.end-badge.lose{background:rgba(255,104,120,.2);border:1px solid rgba(255,120,136,.55);color:#ffb0b8}
+.modal-title{font-size:25px;font-weight:900;color:#ffe694}
+.modal-stats{font-size:16px;color:#edf6ff;line-height:1.5}
+.modal-stats b{color:#ffe47c;font-size:19px}
+.modal-sub{font-size:13px;color:#b8d7f5}
+.btn-row{display:flex;gap:10px;width:100%;justify-content:center;margin-top:4px}
+.ghost-btn{
+ height:46px;padding:0 20px;border-radius:23px;border:1px solid rgba(154,212,255,.45);
+ background:rgba(16,36,78,.72);color:#e4f3ff;font-size:15px;font-weight:800;cursor:pointer
+}
+.ghost-btn:hover{background:rgba(28,56,112,.85)}
+
+@media (max-width:480px){
+ .icon-btn{font-size:13px;padding:0 9px}
+ .status-bar{font-size:13px;height:38px}
+ .hop-btn{width:64px;height:64px}
+ .hop-btn svg{width:64px;height:64px}
+ .hop-key{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="game-canvas" aria-label="驯鹿雪橇长龙 3D"></canvas>
+<div id="vignette"></div>
+<div id="fx-layer"></div>
+
+<!-- 游戏中 HUD -->
+<div id="hud" class="hidden">
+ <div class="hud-top">
+  <div class="hud-actions">
+   <button id="btn-pause" class="icon-btn" title="暂停 (Esc)">⏸</button>
+   <button id="btn-sound" class="icon-btn" title="声音 (M)">🔊</button>
+   <button id="btn-cam" class="icon-btn" title="切换视角 (V)">🎥 3D跟拍</button>
+  </div>
+  <div class="score-wrap">
+   <div id="hud-combo" class="combo-pill hidden">🔥 2连击</div>
+   <div id="hud-score" class="score-pill">0 分</div>
+  </div>
+ </div>
+ <div class="status-bar">
+  <span id="hud-lit" class="st-lit">点亮 0/9</span>
+  <span id="hud-mult" class="st-mult">礼物 ×1</span>
+  <span id="hud-timer" class="st-timer">68 秒</span>
+ </div>
+ <div id="hud-hint" class="hud-hint">🔔 拖动飞行 · 找头顶铃铛的驯鹿</div>
+ <button id="btn-hop" class="hop-btn ready" title="极光跃升 (空格 / Shift / 右键)">
+  <svg viewBox="0 0 64 64">
+   <circle class="bg" cx="32" cy="32" r="26"></circle>
+   <circle id="hop-ring-fg" class="fg" cx="32" cy="32" r="26"></circle>
+  </svg>
+  <span class="hop-icon">✨</span>
+  <span id="hop-label" class="hop-label">跃升</span>
+  <span class="hop-key">Space</span>
+ </button>
+</div>
+
+<!-- 开屏 3D 实时场景标题层 -->
+<div id="overlay-intro" class="overlay">
+ <div class="intro-head">
+  <div class="intro-eyebrow">3D NORDIC CHRISTMAS FLIGHT</div>
+  <h1 class="intro-title">驯鹿雪橇长龙 3D</h1>
+  <p class="intro-sub">🎁 送礼 · 🏠 点亮全镇</p>
+ </div>
+ <div class="intro-foot">
+  <div class="feature-pills">
+   <span class="fpill">👆 拖动飞行</span>
+   <span class="fpill">✨ 双击跃升</span>
+   <span class="fpill">🎄 穿花环加速</span>
+  </div>
+  <div id="intro-night" class="night-tag">第 1 夜 · 点亮 9 栋雪屋</div>
+  <button id="btn-start" class="primary-btn">立即起飞 🛷</button>
+ </div>
+</div>
+
+<!-- 暂停遮罩 -->
+<div id="overlay-pause" class="overlay hidden">
+ <div class="modal-card">
+  <div class="end-badge win">⏸ 航程暂停</div>
+  <div class="modal-title">驯鹿们歇一会儿</div>
+  <p class="modal-sub">☕ 歇一会儿</p>
+  <div class="btn-row">
+   <button id="btn-restart-pause" class="ghost-btn">重飞本夜</button>
+   <button id="btn-resume" class="primary-btn" style="width:154px;height:46px;font-size:16px">继续飞行</button>
+  </div>
+ </div>
+</div>
+
+<!-- 胜利 / 失败结算 -->
+<div id="overlay-end" class="overlay hidden">
+ <div class="modal-card">
+  <div id="end-badge" class="end-badge win">🎄 圣诞奇迹达成</div>
+  <div id="end-title" class="modal-title">全镇灯火璀璨！</div>
+  <div id="end-stats" class="modal-stats">点亮雪屋 <b>9 / 9</b> · 本夜得分 <b>2400</b></div>
+  <div id="end-best" class="modal-sub">历史最高 2400 分 · 累计点亮 9 栋圣诞小屋</div>
+  <button id="btn-next" class="primary-btn" style="margin-top:6px">飞往下一座镇子 →</button>
+ </div>
+</div>
+
+<script src="three.min.js"></script>
+<script src="audio.js"></script>
+<script src="art3d.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
