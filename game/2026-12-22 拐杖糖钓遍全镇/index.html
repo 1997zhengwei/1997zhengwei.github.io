@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>拐杖糖钓遍全镇！V3.1</title>
+<meta name="claude:search" content="竖屏 3D 圣诞开放世界小游戏：圣诞老人驾着雪橇在雪夜小镇上空飞，拖动屏幕飞行，点一下从空中放下拐杖糖抓爪，把正下方的东西抓起来。越钓吨位越高，从糖果气球一路钓到雪人、汽车、松树、整栋房子和集市巨树。货舱满了飞回仓库卸货换金币，一晚三分钟，金币升级飞行速度、爪子、货舱、夜晚时长和起步吨位。">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100dvh;overflow:hidden;background:#060818;display:grid;place-items:center;color:#fff8e6;font:900 16px "PingFang SC","Microsoft YaHei","Arial Rounded MT Bold",system-ui,sans-serif;text-align:center}
+main{position:relative;overflow:hidden;width:min(100vw,56.25dvh);height:100dvh;container-type:size;background:#0a1430}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+section{position:absolute;inset:0;pointer-events:none}
+[hidden]{display:none!important}
+svg{display:block}
+button{pointer-events:auto;border:0;cursor:pointer;font:inherit;color:#fff;background:none;display:grid;place-items:center;transition:transform .14s cubic-bezier(.2,2,.4,1)}
+button:active{transform:scale(.9)}
+.ico{width:12cqw;height:12cqw;min-width:44px;min-height:44px;border-radius:50%;background:linear-gradient(#c8203a,#7a0e22);box-shadow:inset 0 0 0 .6cqw #fff0c0,0 1cqw #3a0612}
+.ico svg{width:55%;height:55%}
+.coin{width:6cqw;height:6cqw}
+.pill{display:flex;align-items:center;gap:1.4cqw;font-size:5cqw;background:rgba(30,8,20,.72);padding:1cqw 3cqw 1cqw 1.2cqw;border-radius:6cqw}
+
+/* 主页 */
+#home{background:linear-gradient(180deg,rgba(6,8,24,.8) 0%,rgba(6,8,24,0) 30%,rgba(6,8,24,0) 52%,rgba(6,8,24,.88) 100%)}
+#logo{position:absolute;top:calc(max(4%,env(safe-area-inset-top)) + 11cqw);width:100%;padding:0 6%}
+#logo h1{font:1000 min(9cqw,5cqh)/1.02 "PingFang SC","Microsoft YaHei",sans-serif;color:#fff6dc;transform:rotate(-3deg);paint-order:stroke fill;-webkit-text-stroke:1.6cqw #0e5a38;text-shadow:0 1cqw #083a24,0 2cqw 2cqw rgba(0,0,0,.45)}
+#logo h1 b{display:block;font-size:1.35em;color:#fff;-webkit-text-stroke:1.8cqw #c8142e;text-shadow:0 1.1cqw #7d0d22,0 2cqw 2cqw rgba(0,0,0,.45)}
+#wallet{position:absolute;left:4%;top:max(3.4%,env(safe-area-inset-top));color:#ffe36e}
+#snd{position:absolute;right:4%;top:max(3%,env(safe-area-inset-top))}
+#homeBottom{position:absolute;left:0;right:0;bottom:max(4%,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:3.4cqw}
+#homeStats{display:flex;gap:3cqw}
+#homeStats .pill{color:#fff2c0}#homeStats svg{width:6cqw;height:6cqw}
+#play{width:50cqw;height:16cqw;border-radius:9cqw;background:linear-gradient(#7cf268,#16be70 55%,#0b9862);box-shadow:inset 0 .9cqw rgba(255,255,255,.45),inset 0 -.9cqw #057e50,0 1.3cqw #045b3e,0 0 0 1.2cqw #fff3c2,0 2.6cqw 0 1.1cqw #5c1e2e,0 4cqw 5cqw rgba(0,0,0,.5)}
+#play svg{width:9cqw;height:9cqw}
+.hb{position:relative;width:15cqw;height:15cqw;min-width:52px;min-height:52px;border-radius:5cqw;background:linear-gradient(#ffcf4c,#f27718);box-shadow:inset 0 .7cqw #fff0a8,0 1.2cqw #882d18}
+.hb svg{width:62%;height:62%}
+.hb i{position:absolute;right:-1.2cqw;top:-1.2cqw;width:5cqw;height:5cqw;border-radius:50%;background:#ff2a50;box-shadow:0 0 0 .6cqw #fff;display:none}
+.hb.dot i{display:block;animation:beat 1s infinite}
+@keyframes beat{50%{transform:scale(1.25)}}
+
+/* HUD */
+#hud .top{position:absolute;top:max(2.2%,env(safe-area-inset-top));left:3.4%;right:3.4%;display:flex;align-items:flex-start;gap:2cqw}
+#timer{position:relative;width:13cqw;height:13cqw;flex:none}
+#timer svg{width:100%;height:100%}
+#timer b{position:absolute;inset:0;display:grid;place-items:center;font-size:4.6cqw;color:#fff;text-shadow:0 .4cqw #200810}
+#timer.low b{color:#ff6a7a;animation:beat .5s infinite}
+#mid{flex:1;display:flex;flex-direction:column;gap:1.2cqw;align-items:stretch}
+#gold{display:flex;align-items:center;justify-content:center;gap:1.4cqw;font-size:6.4cqw;color:#ffe45a;text-shadow:0 .5cqw #3a1a00;background:rgba(10,12,34,.72);border-radius:5cqw;padding:.6cqw 0}
+#gold svg{width:6.4cqw;height:6.4cqw}
+#lvBox{position:relative;height:7.4cqw;border-radius:4cqw;background:rgba(10,12,34,.78);box-shadow:inset 0 0 0 .4cqw rgba(255,226,160,.4);overflow:hidden}
+#lvBox i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#3cc0ff,#7cf268);border-radius:4cqw;transition:width .25s}
+#lvBox span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:1cqw;font-size:4.2cqw;color:#fff;text-shadow:0 .3cqw #001a30}
+#lvBox svg{width:5cqw;height:5cqw}
+#pause{flex:none}
+#mini{position:absolute;right:3.4%;top:calc(max(2.2%,env(safe-area-inset-top)) + 25cqw);width:28cqw;height:28cqw;border-radius:50%;box-shadow:0 0 0 .6cqw rgba(255,226,160,.6),0 1cqw 3cqw rgba(0,0,0,.4);background:rgba(10,12,34,.7)}
+#mini canvas{position:static;width:100%;height:100%;border-radius:50%}
+#cargo{position:absolute;left:3.4%;top:calc(max(2.2%,env(safe-area-inset-top)) + 25cqw);display:flex;flex-direction:column;align-items:center;gap:1cqw}
+#cargo .bar{width:7cqw;height:26cqw;border-radius:4cqw;background:rgba(10,12,34,.75);box-shadow:inset 0 0 0 .4cqw rgba(255,226,160,.45);position:relative;overflow:hidden}
+#cargo .bar i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#ffe45a,#ff9a20);transition:height .2s}
+#cargo.full .bar i{background:linear-gradient(#ff6a7a,#d8203a);animation:beat .5s infinite}
+#cargo svg{width:11cqw;height:11cqw}
+#homeArrow{position:absolute;left:50%;top:50%;width:13cqw;height:13cqw;margin:-6.5cqw;opacity:0;transition:opacity .2s}
+#homeArrow.on{opacity:1}
+#homeArrow svg{width:100%;height:100%;filter:drop-shadow(0 .6cqw rgba(0,0,0,.5))}
+#joy{position:absolute;width:26cqw;height:26cqw;margin:-13cqw;border-radius:50%;box-shadow:inset 0 0 0 .6cqw rgba(255,255,255,.45);background:rgba(255,255,255,.08);opacity:0;transition:opacity .15s}
+#joy.on{opacity:1}
+#joy b{position:absolute;left:50%;top:50%;width:11cqw;height:11cqw;margin:-5.5cqw;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 .6cqw 1.6cqw rgba(0,0,0,.3)}
+#tut{position:absolute;left:0;right:0;bottom:max(10%,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10cqw}
+#tut div{display:flex;flex-direction:column;align-items:center;gap:1cqw}
+#tut svg{width:16cqw;height:16cqw}
+#tut .drag svg{animation:drag 1.6s ease-in-out infinite}
+#tut .tap svg{animation:press 1s ease-in-out infinite}
+#tut span{font-size:4.6cqw;padding:.8cqw 3cqw;border-radius:4cqw;background:rgba(10,12,34,.8)}
+@keyframes drag{0%,100%{transform:translate(-5cqw,0)}50%{transform:translate(5cqw,-3cqw)}}
+@keyframes press{0%,100%{transform:translateY(0) scale(1)}40%,60%{transform:translateY(1.6cqw) scale(.88)}}
+#pops{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pop{position:absolute;transform:translate(-50%,-50%);font-size:6cqw;white-space:nowrap;color:#ffe45a;paint-order:stroke fill;-webkit-text-stroke:1.1cqw #4a1a0a;animation:pop 1s ease-out forwards}
+.pop.big{font-size:9cqw;color:#fff2a0;-webkit-text-stroke:1.5cqw #b3152f}
+.pop.xp{color:#9cf0ff;-webkit-text-stroke:1cqw #0a3050;font-size:5cqw}
+.pop.bad{color:#ff8a9a;-webkit-text-stroke:1.1cqw #3a0a18}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.5)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}30%{transform:translate(-50%,-55%) scale(1)}100%{opacity:0;transform:translate(-50%,-140%) scale(1)}}
+#banner{position:absolute;top:27%;width:100%;display:flex;flex-direction:column;align-items:center;gap:2cqw;opacity:0;transition:opacity .3s,transform .3s;transform:scale(.8);pointer-events:none}
+#banner.on{opacity:1;transform:scale(1)}
+#banner b{font-size:11cqw;color:#fff2a0;paint-order:stroke fill;-webkit-text-stroke:1.6cqw #1a5aa8;text-shadow:0 1cqw #0a2a5a}
+#banner span{display:flex;align-items:center;gap:1.4cqw;font-size:5.4cqw;background:rgba(10,12,34,.82);padding:1cqw 4cqw;border-radius:5cqw;color:#bff0ff}
+#banner svg{width:7cqw;height:7cqw}
+#flash{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s}
+
+/* 面板 */
+.panel{background:rgba(6,8,24,.5);pointer-events:auto;display:flex;align-items:flex-end;justify-content:center;padding-bottom:max(5%,env(safe-area-inset-bottom))}
+article{width:88%;background:linear-gradient(#24408e,#141f5a);border-radius:7cqw;box-shadow:inset 0 0 0 1cqw #ffe6a0,0 1.6cqw #08103a,0 4cqw 6cqw rgba(0,0,0,.5);padding:5cqw 4.5cqw 5cqw;animation:rise .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes rise{from{transform:translateY(30%);opacity:0}}
+article h2{font-size:6.4cqw;color:#fff6d6;margin-bottom:2cqw;display:flex;align-items:center;justify-content:center;gap:2cqw}
+article h2 svg{width:9cqw;height:9cqw}
+#stars{display:flex;justify-content:center;gap:3cqw;margin:1cqw 0}
+#stars svg{width:14cqw;height:14cqw;filter:drop-shadow(0 .8cqw rgba(0,0,0,.4))}
+#stars svg.off{filter:grayscale(1) brightness(.4)}
+#stars svg.got{animation:starIn .5s cubic-bezier(.2,2,.4,1) both}
+@keyframes starIn{from{transform:scale(0) rotate(-90deg)}}
+#res{font-size:12cqw;color:#ffe45a;line-height:1.1;display:flex;align-items:center;justify-content:center;gap:2cqw}
+#res svg{width:10cqw;height:10cqw}
+#newBest{display:inline-block;font-size:4cqw;background:#ffd23a;color:#6a2a00;padding:.3cqw 2.4cqw;border-radius:3cqw;margin:.6cqw 0;animation:beat 1s infinite}
+#resSub{display:flex;justify-content:center;flex-wrap:wrap;gap:1.6cqw 4cqw;font-size:4.6cqw;margin:2cqw 0;color:#e8f2ff}
+#resSub span{display:flex;align-items:center;gap:1cqw}#resSub svg{width:5.6cqw;height:5.6cqw}
+#resCoins{display:inline-flex;align-items:center;gap:1.4cqw;font-size:5.6cqw;color:#ffe36e;background:rgba(4,8,30,.5);padding:1cqw 4cqw;border-radius:5cqw;margin-bottom:3cqw}
+.btns{display:flex;justify-content:center;align-items:center;gap:4cqw}
+.btns button{position:relative;width:17cqw;height:17cqw;min-width:52px;min-height:52px;border-radius:50%;background:linear-gradient(#ffcf4c,#f27718);box-shadow:inset 0 .7cqw #fff0a8,0 1.2cqw #882d18}
+.btns button.main{width:22cqw;height:22cqw;background:linear-gradient(#7cf268,#16be70 55%,#0b9862);box-shadow:inset 0 .8cqw rgba(255,255,255,.45),0 1.3cqw #045b3e}
+.btns button svg{width:52%;height:52%}
+.btns button i{position:absolute;right:0;top:0;width:4.6cqw;height:4.6cqw;border-radius:50%;background:#ff2a50;box-shadow:0 0 0 .6cqw #fff;display:none}
+.btns button.dot i{display:block}
+#shop article{padding:4cqw 4cqw 4cqw}
+#tabs{display:flex;gap:2cqw;justify-content:center;margin:1cqw 0 3cqw}
+#tabs button{width:18cqw;height:12cqw;min-height:44px;border-radius:4cqw;background:rgba(4,8,30,.5);box-shadow:inset 0 0 0 .4cqw rgba(255,226,160,.3)}
+#tabs button.on{background:linear-gradient(#ffcf4c,#f27718);box-shadow:inset 0 0 0 .5cqw #fff}
+#tabs svg{width:60%;height:60%}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:2.4cqw;margin-bottom:3cqw;min-height:66cqw;align-content:start}
+.card{background:rgba(4,8,30,.55);border-radius:4cqw;padding:1.8cqw 2cqw;display:grid;grid-template-columns:11cqw 1fr;align-items:center;gap:.8cqw 1.6cqw;box-shadow:inset 0 0 0 .4cqw rgba(255,226,160,.3)}
+.card.sel{box-shadow:inset 0 0 0 .8cqw #ffe08a}
+.card svg.ic{width:11cqw;height:11cqw;grid-row:1/3}
+.card .nm{font-size:4cqw;color:#fff2d6;text-align:left;white-space:nowrap}
+.card .lv{display:flex;gap:1cqw}
+.card .lv i{width:4.4cqw;height:1.8cqw;border-radius:1cqw;background:rgba(255,255,255,.18)}
+.card .lv i.on{background:#ffd23a;box-shadow:0 0 1.6cqw #ffb020}
+.card button{grid-column:1/3;width:100%;height:9cqw;min-height:36px;border-radius:5cqw;display:flex;gap:1cqw;align-items:center;justify-content:center;font-size:4.6cqw;color:#5a2a00;background:linear-gradient(#fff2a0,#ffc21e);box-shadow:0 .9cqw #a05a00}
+.card button.no{filter:grayscale(.9);opacity:.55}
+.card button.max{background:linear-gradient(#7cf268,#16be70);color:#fff;box-shadow:0 .9cqw #045b3e}
+.card button svg{width:5cqw;height:5cqw}
+.card .sw{width:11cqw;height:11cqw;border-radius:50%;grid-row:1/3}
+#lvBox #goal{font-size:3.35cqw;font-weight:900;font-style:normal;white-space:nowrap;margin-left:1cqw}
+#lvBox span{text-shadow:0 1px 2px #001a30,0 0 4px #001a30}
+#returnBtn{white-space:nowrap;width:max-content;position:absolute;bottom:max(7%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:1.6cqw;min-height:13cqw;padding:1cqw 5cqw;border-radius:10cqw;border:.65cqw solid #fff3b5;background:linear-gradient(#66ed98,#009858);box-shadow:0 1cqw #005136,0 1.4cqw 3cqw #00152888;font-size:4.5cqw;text-shadow:0 .5cqw #00613b}
+#returnBtn:active{transform:translateX(-50%) scale(.96)}
+#returnBtn svg{width:7cqw;height:7cqw}
+#returnBtn.active{background:#135948ed;font-size:3.8cqw}
+#records{margin:0 auto 2.5cqw;font-size:3.85cqw;line-height:1.6;color:#ffdf78}
+#records:empty{display:none}
+</style>
+</head>
+<body>
+<main id="app">
+ <svg width="0" height="0" style="position:absolute"><defs>
+  <linearGradient id="gStar" x2="0" y2="1"><stop stop-color="#fff39a"/><stop offset=".55" stop-color="#ffc21e"/><stop offset="1" stop-color="#f08a00"/></linearGradient>
+  <symbol id="i-star" viewBox="0 0 40 40"><path fill="url(#gStar)" stroke="#fff2c0" stroke-width="2.2" stroke-linejoin="round" d="M20 3l5 10.6 11.6 1.4-8.6 8 2.3 11.5L20 28.8 9.7 34.5 12 23l-8.6-8L15 13.6z"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="url(#gStar)" stroke="#ffe680" stroke-width="2.5"/><path fill="#fff6c0" d="M20 9l3 6.4 7 .8-5.2 4.8 1.4 7L20 24.6l-6.2 3.4 1.4-7L10 16.2l7-.8z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 40 40"><path fill="#fff" d="M12 6l22 14-22 14z" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></symbol>
+  <symbol id="i-retry" viewBox="0 0 40 40"><path fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" d="M31 22a11 11 0 1 1-4-9"/><path fill="#fff" d="M24 5l9 2-2 9z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 40 40"><path fill="#fff" d="M6 8l14 12L6 32zM20 8l14 12-14 12z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 40 40"><path fill="#fff" d="M20 5L3 20h5v14h9V25h6v9h9V20h5z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 40 40"><path stroke="#fff" stroke-width="6" stroke-linecap="round" d="M10 10l20 20M30 10L10 30"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 40 40"><rect x="9" y="7" width="8" height="26" rx="2.5" fill="#fff"/><rect x="23" y="7" width="8" height="26" rx="2.5" fill="#fff"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 40 40"><path fill="#fff" d="M6 15h7l9-8v26l-9-8H6z"/><path fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" d="M27 13a9 9 0 0 1 0 14M31 8a15 15 0 0 1 0 24"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 40 40"><path fill="#fff" d="M6 15h7l9-8v26l-9-8H6z"/><path stroke="#ff6a7a" stroke-width="3.6" stroke-linecap="round" d="M27 14l10 12M37 14L27 26"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 40 40"><rect x="8" y="17" width="24" height="18" rx="4" fill="#ffd84a"/><path fill="none" stroke="#ffd84a" stroke-width="4" d="M13 17v-4a7 7 0 0 1 14 0v4"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 40 40"><circle cx="20" cy="9" r="7" fill="none" stroke="#fff" stroke-width="2.4" opacity=".7"/><path fill="#fff" stroke="#24324e" stroke-width="2" stroke-linejoin="round" d="M17 9a2.5 2.5 0 0 1 5 0v10l7 1.6a3 3 0 0 1 2.3 3.4L30 33a4 4 0 0 1-4 3.4h-7.5a4 4 0 0 1-3.3-1.8L10 27a2.4 2.4 0 0 1 3.6-3.1L17 27z"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 40 40"><rect x="5" y="16" width="30" height="20" rx="3" fill="#2a9a52" stroke="#fff" stroke-width="2"/><rect x="3" y="11" width="34" height="8" rx="2" fill="#3cc06a" stroke="#fff" stroke-width="2"/><rect x="17" y="11" width="6" height="25" fill="#ffd23a"/><path fill="#ffd23a" stroke="#fff" stroke-width="1.6" d="M20 11c-4-8-12-6-9-1zM20 11c4-8 12-6 9-1z"/></symbol>
+  <symbol id="i-hook" viewBox="0 0 40 40"><path fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" d="M14 4v20a7 7 0 0 0 14 0v-3"/><path fill="none" stroke="#e0203a" stroke-width="7" stroke-dasharray="4 5" d="M14 4v20a7 7 0 0 0 14 0v-3"/></symbol>
+  <symbol id="i-up" viewBox="0 0 40 40"><path fill="#7cf268" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" d="M20 4l14 16h-8v16h-12V20H6z"/></symbol>
+  <symbol id="i-rocket" viewBox="0 0 40 40"><path fill="#fff" stroke="#c8142e" stroke-width="2" d="M20 3c6 5 8 12 7 22H13c-1-10 1-17 7-22z"/><circle cx="20" cy="15" r="3.5" fill="#4ad0ff"/><path fill="#e0203a" d="M13 20l-6 9 7-2zM27 20l6 9-7-2z"/><path fill="#ffb020" d="M15 26h10l-5 11z"/></symbol>
+  <symbol id="i-magnet" viewBox="0 0 40 40"><path fill="none" stroke="#e0203a" stroke-width="8" d="M10 6v14a10 10 0 0 0 20 0V6"/><rect x="6" y="4" width="8" height="7" fill="#d8dde6"/><rect x="26" y="4" width="8" height="7" fill="#d8dde6"/></symbol>
+  <symbol id="i-freeze" viewBox="0 0 40 40"><g stroke="#bff0ff" stroke-width="4" stroke-linecap="round"><path d="M20 3v34M5 11l30 18M5 29l30-18"/></g></symbol>
+  <symbol id="i-shield" viewBox="0 0 40 40"><path fill="#4aa8ff" stroke="#fff" stroke-width="2.4" d="M20 3l14 6v10c0 9-6 15-14 18C12 34 6 28 6 19V9z"/></symbol>
+  <symbol id="i-cast" viewBox="0 0 40 40"><path fill="none" stroke="#ffd23a" stroke-width="4" stroke-linecap="round" stroke-dasharray="3 5" d="M6 34L30 10"/><path fill="#fff" d="M34 6l-3 12-9-9z"/></symbol>
+  <symbol id="i-reel" viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="#ffd23a" stroke="#fff" stroke-width="2"/><circle cx="20" cy="20" r="5" fill="#a05a00"/><path stroke="#a05a00" stroke-width="3" d="M20 6v8M20 26v8M6 20h8M26 20h8"/></symbol>
+  <symbol id="i-skewer" viewBox="0 0 40 40"><path stroke="#c8a070" stroke-width="3" d="M4 36L36 4"/><circle cx="12" cy="28" r="5" fill="#ff4a6a"/><circle cx="20" cy="20" r="5" fill="#7cf268"/><circle cx="28" cy="12" r="5" fill="#4ad0ff"/></symbol>
+  <symbol id="i-tug" viewBox="0 0 40 40"><rect x="6" y="20" width="20" height="14" rx="2" fill="#7a3a1c" stroke="#ffc93c" stroke-width="2.4"/><path fill="none" stroke="#fff" stroke-width="3" d="M16 20C18 10 26 6 34 6"/><path fill="#7cf268" d="M30 2l8 4-6 6z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 40 40"><circle cx="20" cy="21" r="15" fill="#fff" stroke="#3b6aa8" stroke-width="3"/><path stroke="#3b6aa8" stroke-width="3.4" stroke-linecap="round" d="M20 12v10l6 4"/></symbol>
+  <symbol id="m-market" viewBox="0 0 40 40"><path fill="#d8203a" d="M4 14h32l-3 6H7z"/><path fill="#fff" d="M9 14h5l-1 6H8zM19 14h4v6h-4zM28 14h5l1 6h-5z"/><rect x="7" y="20" width="26" height="14" fill="#7a4a2a"/><rect x="11" y="23" width="18" height="6" fill="#ffe2a0"/><circle cx="20" cy="9" r="4" fill="#ffd23a"/></symbol>
+  <symbol id="m-lake" viewBox="0 0 40 40"><ellipse cx="20" cy="26" rx="17" ry="9" fill="#9fd4f0"/><ellipse cx="20" cy="26" rx="6" ry="3" fill="#0a2a3a"/><path fill="#ff8a3a" d="M14 14c4-5 10-5 13 0-3 5-9 5-13 0zM27 14l5-4v8z"/></symbol>
+  <symbol id="m-roof" viewBox="0 0 40 40"><path fill="#a84a36" d="M2 30L20 14l18 16z"/><path fill="#fff" d="M2 30L20 14l18 16-3 1L20 18 5 31z"/><rect x="24" y="8" width="6" height="12" fill="#9a3a2a"/><circle cx="27" cy="6" r="3" fill="#2ea552"/></symbol>
+  <symbol id="m-factory" viewBox="0 0 40 40"><rect x="3" y="24" width="34" height="6" rx="3" fill="#3e3a46"/><circle cx="8" cy="27" r="2" fill="#aaa"/><circle cx="32" cy="27" r="2" fill="#aaa"/><rect x="10" y="14" width="9" height="9" fill="#e8344e"/><rect x="22" y="16" width="7" height="7" fill="#3e7be0"/><circle cx="20" cy="7" r="5" fill="none" stroke="#ffd23a" stroke-width="3"/></symbol>
+  <symbol id="m-castle" viewBox="0 0 40 40"><rect x="8" y="16" width="24" height="18" fill="#ffb8d8"/><rect x="5" y="10" width="7" height="24" fill="#ff8ac0"/><rect x="28" y="10" width="7" height="24" fill="#ff8ac0"/><path fill="#ff4a8a" d="M5 10l3.5-7 3.5 7zM28 10l3.5-7 3.5 7z"/><path fill="#fff" d="M16 34v-8a4 4 0 0 1 8 0v8z"/></symbol>
+ 
+  <symbol id="i-sack" viewBox="0 0 40 40"><path fill="#2a8a4a" stroke="#fff" stroke-width="2" d="M14 10h12l-2 4c6 3 10 9 10 15 0 6-6 8-14 8S6 35 6 29c0-6 4-12 10-15z"/><path stroke="#ffd23a" stroke-width="3" d="M14 13h12"/></symbol>
+  <symbol id="i-weight" viewBox="0 0 40 40"><path fill="#3a3a48" stroke="#fff" stroke-width="2" d="M10 14h20l5 22H5z"/><circle cx="20" cy="9" r="5" fill="none" stroke="#fff" stroke-width="3"/></symbol>
+  <symbol id="i-house" viewBox="0 0 40 40"><path fill="#c8553e" d="M6 18L20 6l14 12v16H6z"/><path fill="#f2f6ff" d="M3 19L20 4l17 15-3 2L20 9 6 21z"/><rect x="11" y="22" width="7" height="7" fill="#ffd27a"/><rect x="22" y="22" width="7" height="7" fill="#ffd27a"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 40 40"><path fill="#7cf268" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" d="M20 3l15 17h-9v17H14V20H5z"/></symbol>
+  <symbol id="i-speed" viewBox="0 0 40 40"><path fill="#4ad0ff" stroke="#fff" stroke-width="2" d="M4 24h20l-4-6h12l4 8-4 6H8z"/><path stroke="#fff" stroke-width="3" stroke-linecap="round" d="M2 14h10M6 9h8"/></symbol>
+  <symbol id="i-time" viewBox="0 0 40 40"><circle cx="20" cy="21" r="15" fill="#fff" stroke="#3b6aa8" stroke-width="3"/><path stroke="#3b6aa8" stroke-width="3.4" stroke-linecap="round" d="M20 12v10l6 4"/><circle cx="32" cy="9" r="7" fill="#3ce07a" stroke="#fff" stroke-width="2"/><path stroke="#fff" stroke-width="2.6" d="M32 5v8M28 9h8"/></symbol>
+ </defs></svg>
+ <canvas id="gl"></canvas>
+ <div id="flash"></div>
+ <div id="pops"></div>
+
+ <section id="home">
+  <div id="wallet" class="pill"><svg class="coin"><use href="#i-coin"/></svg><span id="walletN">0</span></div>
+  <button class="ico" id="snd"><svg><use href="#i-sound"/></svg></button>
+  <div id="logo"><h1>拐杖糖<b>钓遍全镇!</b></h1></div>
+  <div id="homeBottom">
+   <div id="homeStats"><div class="pill"><svg><use href="#i-coin"/></svg><span id="bestN">0</span></div><div class="pill"><svg><use href="#i-weight"/></svg><span id="bestLv">1</span></div></div>
+   <button id="play"><svg><use href="#i-play"/></svg></button>
+   <button class="hb" id="shopBtn"><svg><use href="#i-gift"/></svg><i></i></button>
+  </div>
+ </section>
+
+ <section id="hud" hidden>
+  <div class="top">
+   <div id="timer"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="rgba(10,12,34,.8)"/><circle cx="24" cy="24" r="19" fill="none" stroke="#2a2a48" stroke-width="5"/><circle id="tRing" cx="24" cy="24" r="19" fill="none" stroke="#ffd23a" stroke-width="5" stroke-linecap="round" stroke-dasharray="119.4" stroke-dashoffset="0" transform="rotate(-90 24 24)"/></svg><b id="tNum">180</b></div>
+   <div id="mid"><div id="gold"><svg><use href="#i-coin"/></svg><span id="goldN">0</span></div><div id="lvBox"><i id="lvI"></i><span><svg><use href="#i-weight"/></svg><b id="lvN">1</b><svg><use href="#i-hook"/></svg><em id="goal"></em></span></div></div>
+   <button class="ico" id="pause"><svg><use href="#i-pause"/></svg></button>
+  </div>
+  <div id="mini"><canvas id="miniCv" width="200" height="200"></canvas></div>
+  <div id="cargo"><svg><use href="#i-sack"/></svg><div class="bar"><i id="cargoI"></i></div></div>
+  <button id="returnBtn" hidden><svg><use href="#i-house"/></svg><span id="returnLabel">一键返航</span></button>
+  <div id="homeArrow"><svg><use href="#i-arrow"/></svg></div>
+  <div id="banner"></div>
+  <div id="tut" hidden><div class="drag"><svg><use href="#i-hand"/></svg><span>拖动飞</span></div><div class="tap"><svg><use href="#i-hand"/></svg><span>点一下抓</span></div></div>
+ </section>
+ <div id="joy"><b id="joyK"></b></div>
+
+ <section id="panel" class="panel" hidden>
+  <article>
+   <h2 id="pTitle"></h2>
+   <div id="stars"></div>
+   <div id="res"></div>
+   <div id="newBest" hidden>NEW</div>
+   <div id="resSub"></div><div id="records"></div>
+   <div id="resCoins"><svg class="coin"><use href="#i-coin"/></svg><span id="resCoinN">+0</span></div>
+   <div class="btns" id="btns"></div>
+  </article>
+ </section>
+
+ <section id="shop" class="panel" hidden>
+  <article>
+   <h2><svg><use href="#i-gift"/></svg><span class="pill" style="font-size:5cqw;color:#ffe36e"><svg class="coin"><use href="#i-coin"/></svg><span id="shopWallet">0</span></span></h2>
+   <div id="tabs"><button data-t="upg" class="on"><svg><use href="#i-up"/></svg></button><button data-t="hook"><svg><use href="#i-hook"/></svg></button></div>
+   <div id="grid"></div>
+   <div class="btns"><button id="shopClose"><svg><use href="#i-x"/></svg></button><button class="main" id="shopPlay"><svg><use href="#i-play"/></svg></button></div>
+  </article>
+ </section>
+</main>
+<script src="three.min.js"></script>
+<script src="rules.js?v=3.1"></script>
+<script src="audio.js?v=3.1"></script>
+<script src="art.js?v=3.1"></script>
+<script src="game.js?v=3.1"></script>
+</body>
+</html>
