@@ -1,0 +1,8 @@
+{
+  "name": "beat-slap",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs", "test": "node tools/regression.mjs" },
+  "devDependencies": { "esbuild": "0.25.11" }
+}

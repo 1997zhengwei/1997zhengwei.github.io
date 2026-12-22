@@ -1,0 +1,50 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>节奏巴掌王</title><meta name="description" content="竖屏音乐节奏小游戏：跟着《威廉退尔》《斗牛士之歌》《土耳其进行曲》《命运》的舞曲改编，在圈收拢的瞬间点左脸、头顶、右脸，给鸭子、公牛、猫和石膏大师抽巴掌。每一巴掌奏出主旋律的一个音，有狂抽连打和蓄力大巴掌，对手越打越惨，还有四种武器和无尽车轮战。">
+<style>
+*{box-sizing:border-box;margin:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{overflow:hidden;display:flex;justify-content:center;background:#0e0a18;color:#fff5da;font:900 16px "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+main{--a:#fff3ab;--b:#ff9134;--c:#eb3158;--d:#63187c;--p:0;width:min(100vw,62dvh);height:100dvh;position:relative;overflow:hidden;isolation:isolate;text-align:center;container-type:size;background:#211440}
+.bg{position:absolute;inset:0;z-index:-3;transition:opacity .5s;background:radial-gradient(ellipse at 50% 48%,var(--a),var(--b) 22%,var(--c) 44%,var(--d) 78%,#211440)}
+main[data-song=carmen]{--a:#ffe9b0;--b:#ff7a2e;--c:#c8102e;--d:#4a0a2a}main[data-song=turk]{--a:#e2fff6;--b:#35cdbb;--c:#0f76a8;--d:#1f2a70}main[data-song=fate]{--a:#f4eeff;--b:#9a86ff;--c:#4a35b5;--d:#17103f}
+main[data-sec=build],main[data-sec=build2]{--a:#ffd0d8;--b:#ff3b5c;--c:#a3154f;--d:#3a0c55}
+main[data-sec=drop]{--a:#fff;--b:#ffd21f;--c:#ff5a1f;--d:#a3126b}
+main[data-sec=break]{--a:#bff4ff;--b:#3a9bff;--c:#3a3fc4;--d:#25135c}
+main[data-sec=drop2],main[data-sec=end]{--a:#fff;--b:#ff6ad5;--c:#8a35ff;--d:#2b1080}
+.rays{position:absolute;inset:-60%;z-index:-2;opacity:calc(.16 + var(--p)*.22);background:repeating-conic-gradient(from 7deg,#fff8 0deg 8deg,transparent 8deg 18deg);mask-image:radial-gradient(#000 20%,transparent 62%);animation:spin 40s linear infinite}
+main[data-sec^=drop] .rays{animation-duration:9s;opacity:calc(.26 + var(--p)*.34)}@keyframes spin{to{rotate:360deg}}
+canvas{position:absolute;inset:0;width:100%!important;height:100%!important;pointer-events:none}main>canvas:first-child{z-index:-1}#fx{z-index:1}
+[hidden]{display:none!important}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;z-index:4}button:active{scale:.94}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:2}
+main.hit{animation:hit .4s}@keyframes hit{0%{transform:scale(1.05) rotate(1deg)}40%{transform:scale(1.015) rotate(-.7deg)}100%{transform:none}}
+.round{width:max(44px,11cqw);aspect-ratio:1;border-radius:50%;background:#1c0f2ab0;border:2px solid #ffffff80;display:grid;place-items:center;font-size:5cqw}
+#mute{position:absolute;left:4cqw;top:max(3cqw,env(safe-area-inset-top))}#mute.off{opacity:.45}#mute.off:after{content:'';position:absolute;width:62%;height:3px;background:#ff607a;rotate:-45deg}
+#home{position:absolute;inset:0;z-index:3}#home:before{content:'';position:absolute;inset:56% 0 0;background:linear-gradient(transparent,#1c0f2ae0 60%)}
+h1{position:absolute;pointer-events:none;top:6.5%;width:100%;font:italic 1000 min(14cqw,8cqh)/1 "PingFang SC","Microsoft YaHei",system-ui;rotate:-5deg;-webkit-text-stroke:.16em #1c0f2a;paint-order:stroke fill;text-shadow:0 .07em #ff3862;letter-spacing:-.04em}h1 span{color:#ffe444}
+.low{position:absolute;bottom:max(2.5%,env(safe-area-inset-bottom));width:100%;display:flex;flex-direction:column;align-items:center;gap:1.3cqh}
+#song{font-size:5.6cqw;padding:.6cqh 5cqw;border-radius:9cqw;background:#1c0f2a}#best{font-size:4.2cqw;color:#ffe444;min-height:1.2em}
+.cta{width:64cqw;padding:2cqh 0;border-radius:5cqw;font-size:7.4cqw;letter-spacing:.08em;color:#251537;background:linear-gradient(#fff9b0,#ffe444 45%,#ffb629);border:3px solid #1c0f2a;box-shadow:0 .9cqh #c84527,0 1.2cqh #1c0f2a,inset 0 3px #fffc}.cta.load,main.wait .cta{filter:grayscale(.7);animation:pulse .6s infinite}@keyframes pulse{50%{opacity:.6}}
+.ghost{padding:1.2cqh 6cqw;min-height:44px;border-radius:9cqw;font-size:4.6cqw;background:#1c0f2ab0;border:2px solid #ffffff66}
+#hud{position:absolute;inset:0;pointer-events:none;z-index:2}#hud button{pointer-events:auto;position:absolute;right:4cqw;top:max(3cqw,env(safe-area-inset-top))}
+#bar{position:absolute;left:0;top:0;width:100%;height:1.4cqw;background:#0004}#fill{height:100%;background:#ffe444}
+#score{position:absolute;left:0;top:max(3.5cqw,env(safe-area-inset-top));width:100%;font:italic 1000 10cqw system-ui;text-shadow:0 .4cqw #1c0f2a,0 0 2cqw #1c0f2a80}#mul{position:absolute;top:21cqw;left:0;right:0;color:#ffe444;font-size:6cqw}#bar+#score+#mul{}
+#combo{position:absolute;transform-origin:100% 50%;right:4cqw;top:24cqw;font:italic 1000 11cqw system-ui;color:#ffe444;-webkit-text-stroke:1.4cqw #1c0f2a;paint-order:stroke fill}#autoTag{position:absolute;left:0;right:0;top:17cqw;font-size:4cqw;opacity:.85}
+#panel{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#1b0c3b80}article{max-height:96%;width:84%;padding:6cqw 4cqw;border-radius:7cqw;background:#fff5da;color:#251537;border:4px solid #1c0f2a;box-shadow:0 9px #1c0f2a;display:flex;flex-direction:column;align-items:center;gap:1.6cqh;animation:rise .4s cubic-bezier(.2,1.6,.4,1)}@keyframes rise{from{transform:translateY(20%) scale(.8);opacity:0}}
+article h2{font-size:8cqw}#pStars i{font:15cqw system-ui;color:#d9cdb4}#pStars i.on{color:#ffb916;-webkit-text-stroke:2px #1c0f2a;display:inline-block;animation:st .45s cubic-bezier(.2,2,.4,1) both}@keyframes st{from{transform:scale(0) rotate(-90deg)}}
+#pScore{font:italic 1000 13cqw/1 system-ui;color:#ff3862}#pSub{font-size:3.6cqw;font-weight:700}.row2{display:flex;gap:4cqw}#back,#retry,#shopX{font-size:4.8cqw;min-height:46px;padding:0 6cqw}#pCoin{font-size:6cqw;color:#c27a00}.coin{display:inline-block;width:.95em;height:.95em;border-radius:50%;vertical-align:-.12em;margin-right:.25em;background:radial-gradient(circle at 38% 32%,#fff6b8 12%,#ffd02e 45%,#e08a00);border:.09em solid #7a4300}#pCoin:empty,#pStars:empty,#pSub:empty,#pScore:empty{display:none}.ko{font-size:7cqw}
+.arr{position:absolute;top:42%;width:14cqw;height:18cqw;font:900 15cqw/1 system-ui;text-shadow:0 3px #1c0f2a,0 0 8px #1c0f2a}#prev{left:0}#nextS{right:0}
+#coins{position:absolute;right:4cqw;top:max(3cqw,env(safe-area-inset-top));height:max(44px,11cqw);display:flex;align-items:center;padding:0 4cqw;border-radius:9cqw;background:#1c0f2ab0;font-size:4.6cqw}
+#laps{display:flex;gap:2.4cqw}#laps button{width:20cqw;min-height:46px;padding:.5cqh 0;border-radius:4cqw;background:#1c0f2ac0;border:2px solid #ffffff55;font-size:4.8cqw;line-height:1.1}#laps i{display:block;font:3.6cqw system-ui;color:#ffe444}#laps .on{background:#ff3862;border-color:#fff}#laps .no,.big.no,#cards .no{opacity:.45}
+.row{display:flex;gap:4cqw}.big{width:max(52px,14cqw);aspect-ratio:1;border-radius:50%;font-size:7cqw;line-height:1;background:#1c0f2ac0;border:2px solid #ffffff77;position:relative}.big.hot:after{content:'';position:absolute;right:2%;top:2%;width:24%;aspect-ratio:1;border-radius:50%;background:#ff3862;border:2px solid #fff}
+.cta:disabled{filter:grayscale(.8);font-size:5.4cqw}main.lock>canvas:nth-of-type(1){filter:brightness(.16)}
+#shop{position:absolute;inset:0;z-index:6;display:flex;align-items:flex-end;justify-content:center}#shop article{max-height:96%;width:96%;margin-bottom:2cqh;padding:4cqw 3cqw 1cqw}#cards{display:grid;grid-template-columns:repeat(4,1fr);gap:2cqw;width:100%}#cards button{border-radius:4cqw;border:3px solid #dccaa2;background:#fffdf4;padding:2cqw 0;font-size:3.7cqw;min-height:44px}#cards em{display:block;font:11cqw/1.25 system-ui}#cards small{display:block;color:#a07018;font-size:3.1cqw}#cards .on{border-color:#ff3862;background:#ffe9d8}
+#hp{position:absolute;left:18cqw;right:18cqw;top:17cqw;height:3.2cqw;border-radius:9cqw;background:#1c0f2ab0;border:2px solid #fff;overflow:hidden}#hpf{height:100%;background:linear-gradient(#8dff7a,#26c04a)}#hp.weak #hpf{background:linear-gradient(#ff8a7a,#ff2848)}#ko{position:absolute;left:4cqw;top:max(4cqw,env(safe-area-inset-top));font-size:6cqw;text-shadow:0 2px #1c0f2a}
+main.wait{cursor:progress}
+#boot{position:absolute;inset:0;display:grid;place-items:center;z-index:9}
+</style></head><body><main data-mode="home"><div class="bg"></div><div class="rays"></div><canvas id="fx"></canvas><div id="flash"></div>
+<section id="home"><button id="mute" class="round" aria-label="声音">♪</button><div id="coins"></div><h1>节奏<br><span>巴掌王</span></h1><button id="prev" class="arr" aria-label="上一个">‹</button><button id="nextS" class="arr" aria-label="下一个">›</button>
+<div class="low"><div id="song"></div><div id="best"></div><div id="laps"></div><button id="go" class="cta">开抽</button><div class="row"><button id="weapon" class="big" aria-label="换武器"></button><button id="listen" class="big" aria-label="先听一遍">🎧</button><button id="mara" class="big" aria-label="车轮战"></button></div></div></section>
+<section id="shop" hidden><article><div id="cards"></div><button id="shopX">好了</button></article></section>
+<section id="hud" hidden><div id="bar"><div id="fill"></div></div><b id="score">0</b><b id="mul"></b><div id="hp" hidden><div id="hpf"></div></div><b id="ko"></b><b id="combo"></b><div id="autoTag" hidden>自动演奏</div><button id="pause" class="round" aria-label="暂停">Ⅱ</button></section>
+<section id="panel" hidden><article><h2 id="pTitle"></h2><div id="pStars"></div><b id="pScore"></b><b id="pCoin"></b><div id="pSub"></div><button id="again" class="cta"></button><div class="row2"><button id="retry">再来</button><button id="back">返回</button></div></article></section>
+<div id="boot">加载中…</div></main>
+<!--AUDIO--><script>/*__BUNDLE__*/</script></body></html>
