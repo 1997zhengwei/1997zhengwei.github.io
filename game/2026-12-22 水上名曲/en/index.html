@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Ripple Rush</title>
+<meta name="description" content="Skip a crystal ball across a lake to play six classic melodies. Swipe up from gold rings to collect stars.">
+<link rel="stylesheet" href="./style.css"><body>
+<div id="progress"><div id="bar"></div><b style="left:20%"></b><b style="left:40%"></b><b style="left:60%"></b><b style="left:80%"></b></div>
+<nav><button id="sound" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path id="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button><button id="pause" aria-label="Pause" hidden>Ⅱ</button></nav>
+<div id="title"><small>RIPPLE RUSH</small><div id="picker"><button id="left" aria-label="Previous song">‹</button><h1 id="song"></h1><button id="right" aria-label="Next song">›</button></div><div id="rate"></div><div id="lvl"></div><div id="dots"></div><div id="laps"><button aria-label="Lap 1">①</button><button aria-label="Lap 2">②</button><button aria-label="Lap 3">③</button></div><div id="need"></div></div>
+<div id="swipe" hidden>👆</div>
+<div id="hud" hidden><div id="score">0</div><div id="lapmark"></div><div id="lives"></div><div id="layers"><i></i><i></i><i></i><i></i><i></i></div><div id="combo"></div></div>
+<div id="feedback"></div>
+<footer><div id="hint">‹ 👆 ›<br>︿</div><button id="start" aria-label="Play">▶</button><div id="best" hidden></div></footer>
+<section hidden><article><div id="result"></div><div id="label"></div><div id="stats"></div><div id="unlock" hidden></div><button id="next" hidden></button><button id="go"></button><button id="back">Back</button></article></section>
+<div id="err" hidden>Enable hardware acceleration in a browser with WebGL 2.</div>
+<script src="./game.js"></script></body>
+</html>
