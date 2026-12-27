@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <title>2027 跨年水晶雪球 · V4.3 星耀跨年</title>
+  <!-- 内联 data: 图标，避免离线/本地服务下 favicon 404 -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='14' r='10' fill='%235f86d8' stroke='%232a1630' stroke-width='2'/%3E%3Cpath d='M6 23h20l2 6H4z' fill='%238a2f45' stroke='%232a1630' stroke-width='2'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="stage" aria-label="2027 跨年水晶雪球 3D 舞台"></canvas>
+  <div id="sky-tint" class="sky-tint" aria-hidden="true"></div>
+  <div id="float-layer"></div>
+  <div id="countdown-num" class="countdown-num" aria-hidden="true"></div>
+
+  <!-- 首局引导：场景里的半透明小手（左右滑 → 按住 2021 往上划，留金色轨迹） -->
+  <div id="coach-layer" class="coach-layer" aria-hidden="true">
+    <div id="coach-trail" class="coach-trail"></div>
+    <div id="coach-hand" class="coach-hand">
+      <svg viewBox="0 0 40 48" width="38" height="46">
+        <path d="M15 22V7.5a3.2 3.2 0 0 1 6.4 0V19l.2-2.2a3 3 0 0 1 6 .3v2.5a3 3 0 0 1 5.8.6v3a3 3 0 0 1 5.6 1v8.6C39 39.5 34 45 26.6 45h-3.8c-4.6 0-7.4-2-9.8-5.4L5.6 29.8a3.2 3.2 0 0 1 4.6-4.4z"
+          fill="#fff8ea" stroke="#2a1630" stroke-width="2.4" stroke-linejoin="round" />
+        <path d="M21.6 19.5v6M27.6 20v5.6M33.4 21.8v4.6" stroke="#2a1630" stroke-width="1.8" stroke-linecap="round" fill="none" />
+      </svg>
+      <i class="coach-tap"></i>
+    </div>
+  </div>
+
+  <!-- 顶部：左上一条紧凑胶囊（声音 / 城市 / 得分）+ 4 盏跨年小灯笼；右上 200×68 留给 Loopit 宿主 -->
+  <header class="hud-top">
+    <div class="hud-row">
+      <button id="btn-sound" class="icon-btn" type="button" title="声音开关" aria-label="声音开关">
+        <svg id="ico-sound-on" viewBox="0 0 32 32" width="20" height="20">
+          <path d="M5 12h5l7-6v20l-7-6H5z" fill="#ffc94f" stroke="#2a1630" stroke-width="2.2" stroke-linejoin="round" />
+          <path d="M21 11.5a6 6 0 0 1 0 9M24.5 8a11 11 0 0 1 0 16" fill="none" stroke="#2a1630" stroke-width="4" stroke-linecap="round" />
+          <path d="M21 11.5a6 6 0 0 1 0 9M24.5 8a11 11 0 0 1 0 16" fill="none" stroke="#ffe7a8" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <svg id="ico-sound-off" viewBox="0 0 32 32" width="20" height="20" style="display:none">
+          <path d="M5 12h5l7-6v20l-7-6H5z" fill="#9aa3c4" stroke="#2a1630" stroke-width="2.2" stroke-linejoin="round" />
+          <path d="M21 12l7 8M28 12l-7 8" stroke="#2a1630" stroke-width="4.4" stroke-linecap="round" />
+          <path d="M21 12l7 8M28 12l-7 8" stroke="#ff8f9c" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </button>
+
+      <button id="btn-city" class="city-pill" type="button" title="切换城市">
+        <span id="city-name" class="city-name">悉尼</span>
+        <span id="city-dots" class="city-dots">
+          <i class="city-dot active"></i><i class="city-dot"></i><i class="city-dot"></i><i class="city-dot"></i>
+        </span>
+      </button>
+
+      <div id="score-chip" class="score-chip" title="得分">
+        <svg viewBox="0 0 32 32" width="15" height="15">
+          <path d="M16 3l3.8 7.9 8.6 1.2-6.3 6 1.5 8.6L16 22.6l-7.6 4.1 1.5-8.6-6.3-6 8.6-1.2z" fill="#ffc94f" stroke="#2a1630" stroke-width="2.4" stroke-linejoin="round" />
+        </svg>
+        <span id="score-val" class="score-val">0</span>
+      </div>
+    </div>
+
+    <div class="lantern-row" aria-label="2027 跨年进度">
+      <div id="lanterns" class="lanterns"></div>
+      <div id="marquee-sub" class="marquee-sub">合到 2024 点亮</div>
+    </div>
+    <div id="next-tray" hidden aria-label="下一颗"><span>NEXT</span><b id="next-orb"></b></div>
+  </header>
+
+
+  <div id="rescue" class="mode-pill show danger" hidden role="status"></div>
+  <div id="rescue-pointer" hidden aria-hidden="true"><i></i></div>
+  <div id="mode-pill" class="mode-pill"></div>
+
+  <!-- 底部三键：图标为主、状态图形化 -->
+  <nav id="hud-bottom" class="hud-bottom">
+    <button id="btn-fuse" class="action-pill" type="button" aria-label="金丝引线">
+      <span class="ap-ico ring-ico">
+        <svg class="charge-ring" viewBox="0 0 44 44" width="38" height="38"><g id="fuse-ring"></g></svg>
+        <svg class="ico-main" viewBox="0 0 32 32" width="24" height="24">
+          <g stroke="#2a1630" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+            <rect x="10.5" y="9" width="11" height="14" fill="#ffc94f" />
+            <path d="M10.5 13h11M10.5 17h11" stroke="#c97a22" stroke-width="1.4" />
+            <rect x="7.5" y="5" width="17" height="4.2" rx="1.6" fill="#a8344d" />
+            <rect x="7.5" y="22.8" width="17" height="4.2" rx="1.6" fill="#a8344d" />
+            <path d="M21.5 19.5c3.6 0 4.6-2.8 5.4-6" fill="none" stroke-width="4.2" />
+            <path d="M21.5 19.5c3.6 0 4.6-2.8 5.4-6" fill="none" stroke="#ffd86b" stroke-width="2" />
+            <circle cx="27.2" cy="11.6" r="2.6" fill="#fff3b0" />
+          </g>
+        </svg>
+      </span>
+      <span class="ap-text"><span class="ap-title">金丝引线</span></span>
+    </button>
+
+    <button id="btn-fire" class="action-pill fire-pill" type="button" aria-label="放烟花">
+      <span class="ap-ico">
+        <svg class="ico-main" viewBox="0 0 32 32" width="28" height="28">
+          <g stroke="#2a1630" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M16 11.5V7" fill="none" />
+            <path d="M16 1.8l1.5 2.9 3.2-.6-1.6 2.8 2.6 1.9-3.3.4L16 11l-2.4-1.8-3.3-.4 2.6-1.9-1.6-2.8 3.2.6z" fill="#ffe27a" />
+            <path d="M5.2 6.5l1.6 1.6M26.8 6.5l-1.6 1.6M4.5 12.5h2.2M27.5 12.5h-2.2" stroke="#ff9cc8" stroke-width="2" />
+            <rect x="10" y="12" width="12" height="3.4" rx="1.2" fill="#ffc94f" />
+            <rect x="11" y="15.4" width="10" height="13" fill="#c23a55" />
+            <path d="M11 19.5h10M11 24.5h10" stroke="#ffc94f" stroke-width="2.2" />
+            <path d="M11 15.4v13h10v-13" fill="none" />
+          </g>
+        </svg>
+      </span>
+      <span class="ap-text"><span class="ap-title">放烟花</span></span>
+    </button>
+
+    <button id="btn-shake" class="action-pill" type="button" aria-label="摇雪球">
+      <span class="ap-ico">
+        <svg class="ico-main" viewBox="0 0 32 32" width="27" height="27">
+          <g stroke="#2a1630" stroke-width="2" stroke-linejoin="round">
+            <circle cx="16" cy="12.5" r="9.6" fill="#5f86d8" />
+            <path d="M7.2 16a9.6 9.6 0 0 0 17.6 0z" fill="#e6eeff" />
+            <path d="M8.5 22h15l2.6 6.5H5.9z" fill="#a8344d" />
+            <rect x="6.8" y="20.6" width="18.4" height="3" rx="1.2" fill="#ffc94f" />
+          </g>
+          <circle cx="12" cy="9" r="1.3" fill="#fff" /><circle cx="18.5" cy="7.5" r="1.1" fill="#fff" />
+          <circle cx="20.5" cy="12" r="1.2" fill="#fff" /><circle cx="14.5" cy="13" r="1" fill="#fff" />
+          <path d="M10 7.5a7 7 0 0 1 4-3" stroke="#e8f0ff" stroke-width="1.6" fill="none" stroke-linecap="round" />
+        </svg>
+      </span>
+      <span class="ap-text">
+        <span class="ap-title">摇雪球</span>
+        <span id="shake-flakes" class="flakes"></span>
+      </span>
+    </button>
+  </nav>
+
+  <!-- 取消/发射极简条 -->
+  <nav id="hud-cancel" class="hud-bottom mode-cancel" style="display:none">
+    <button id="btn-cancel" class="action-pill" type="button">
+      <span class="ap-title">返回</span>
+    </button>
+    <button id="btn-confirm-mode" class="action-pill active-mode" type="button">
+      <span id="confirm-mode-label" class="ap-title">点选 2021+ 发射</span>
+    </button>
+  </nav>
+
+  <!-- 跨年终场：只留一行小字（天空里已有烟花 2027 字样） -->
+  <div id="finale-banner" class="finale-banner">
+    <div id="finale-city" class="finale-city">悉尼 · 新年快乐</div>
+  </div>
+  <button id="btn-skip-finale" class="finale-skip" type="button">查看祝福明信片</button>
+
+  <!-- 城市切换：4 张小明信片 -->
+  <div id="modal-city" class="modal-backdrop">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">选择跨年烟花镇</div>
+        <button id="btn-close-city" class="icon-btn" type="button" aria-label="关闭">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="city-list" class="city-list"></div>
+      <button id="city-confirm" type="button" hidden></button>
+      <button id="btn-back-play" class="secondary-btn" type="button">继续当前小镇</button>
+    </div>
+  </div>
+
+  <!-- 温馨城市祝福明信片结算卡 -->
+  <div id="modal-result" class="modal-backdrop">
+    <div class="postcard">
+      <div class="pc-stamp">
+        <small>POSTCARD</small>
+        <b id="pc-stamp-year">2027</b>
+      </div>
+      <div id="pc-kicker" class="pc-kicker">NEW YEAR GREETING</div>
+      <div class="pc-title-row">
+        <div id="pc-title" class="pc-title">悉尼 · 跨年快乐</div>
+        <span id="pc-medal" class="pc-medal" title="已点亮纪念章">★</span>
+      </div>
+      <div id="pc-wish" class="pc-wish">愿海风捎去星光，每一个心愿都有温暖回响</div>
+      <div class="pc-stats">
+        <div class="pc-stat"><span>得分</span><b id="pc-score">0</b></div>
+        <div class="pc-stat"><span>最高</span><b id="pc-best">0</b></div>
+        <div class="pc-stat"><span>烟花</span><b id="pc-shots">0</b></div>
+      </div>
+      <div id="pc-encore" class="pc-encore">本场点亮：悉尼海港初夜</div>
+      <div class="pc-actions">
+        <button id="btn-replay" class="secondary-btn" type="button">再玩一局</button>
+        <button id="btn-next-city" class="primary-btn" type="button">下一站</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 纯本地脚本，零构建离线可玩 -->
+  <script src="three.min.js"></script>
+  <script src="audio.js"></script>
+  <script src="config.js"></script>
+  <script src="rules.js"></script>
+  <script src="atelier.js"></script>
+  <script src="landmarks.js"></script>
+  <script src="characters.js"></script>
+  <script src="fireworks3d.js"></script>
+  <script src="scene.js"></script>
+  <script src="ui-art.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
