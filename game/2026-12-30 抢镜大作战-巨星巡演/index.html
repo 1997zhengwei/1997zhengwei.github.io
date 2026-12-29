@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>抢镜大作战 · 巨星巡演</title><link rel="icon" href="data:,"><link rel="stylesheet" href="party.css"></head>
+<body>
+<svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <symbol id="i-cam" viewBox="0 0 32 32"><path fill="currentColor" fill-rule="evenodd" d="M5 8h4l2-4h10l2 4h4q4 0 4 4v12q0 4-4 4H5q-4 0-4-4V12q0-4 4-4M16 10a8 8 0 1 0 .01 0M16 13a5 5 0 1 1-.01 0M27 11a1.4 1.4 0 1 0 .01 0"/></symbol>
+ <symbol id="i-sound" viewBox="0 0 32 32"><path fill="currentColor" d="M3 11h6l8-7v24l-8-7H3z"/><path d="M21 10q5 6 0 12m4-16q9 10 0 20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
+ <symbol id="i-off" viewBox="0 0 32 32"><path fill="currentColor" d="M3 11h6l8-7v24l-8-7H3z"/><path d="m21 12 8 8m0-8-8 8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+ <symbol id="i-jump" viewBox="0 0 32 32"><path d="M3 16 16 3l13 13h-8v9H11v-9zm8 11h10v3H11z" fill="currentColor"/></symbol>
+ <symbol id="i-dash" viewBox="0 0 32 32"><path d="M1 4h10l10 12-10 12H1l10-12zm13 0h8l10 12-10 12h-8l10-12z" fill="currentColor"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 32 32"><path d="M7 5h7v22H7zm11 0h7v22h-7z" fill="currentColor"/></symbol>
+ <symbol id="i-back" viewBox="0 0 32 32"><path d="M26 16H5m10 10L5 16 15 6" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-hand" viewBox="0 0 42 48"><path d="M14 29V7a4 4 0 1 1 8 0v12q4-4 7 1 5-2 6 3 7 0 4 12l-3 9H17L4 29q-2-8 5-5z" stroke="#431f76" stroke-width="2.6" fill="#fff" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<main id="game" data-mode="home">
+ <canvas id="view"></canvas><canvas id="skyfx"></canvas>
+ <section id="home">
+  <button id="profile" aria-label="查看粉丝和明星等级"></button>
+  <div class="logo"><div class="brand"><svg><use href="#i-cam"/></svg> PHOTO PANIC!</div>
+  <h1><span>抢镜</span><em>大作战</em></h1><div class="sub"><i></i>巨 星 巡 演<i></i></div></div>
+  <div class="foot"><div class="strap">单人抢镜 · 3 站 9 拍 · 技能三选一</div>
+  <button class="yellow" id="start"><svg><use href="#i-cam"/></svg>开启巡演</button>
+  <div class="links"><button id="wardrobe"><svg viewBox="0 0 32 32"><path fill="#ffed76" stroke="currentColor" stroke-linejoin="round" stroke-width="2" d="m3 10 8-5q5 8 10 0l8 5-3 7-4-2v12H10V15l-4 2z"/><path fill="#ed447b" d="m16 13 1.4 3 3 .5-2.4 2 .6 3-2.6-1.4-2.6 1.4.6-3-2.4-2 3-.5z"/></svg>我的造型</button></div></div>
+ </section>
+ <section id="play" hidden>
+  <div class="shade"></div>
+  <div id="hud"><div class="score pill"><svg><use href="#i-cam"/></svg><b id="shot"></b></div><div id="time"></div><div class="pill rank"><b id="total"></b><small id="rank"></small></div></div>
+  <div id="combo"></div><div id="hint"></div>
+  <div id="frame"><i></i><i></i><i></i><i></i><b class="rec">● REC</b><div id="dial"></div><div id="focus"><b></b></div></div>
+  <div id="pin">你</div><div id="streak"></div>
+  <div id="controls">
+   <div id="stick"><div id="thumb"></div><svg id="hand"><use href="#i-hand"/></svg></div>
+   <button class="action" id="jump"><svg><use href="#i-jump"/></svg><span>跳跃</span><u></u></button>
+   <button class="action" id="dash"><svg><use href="#i-dash"/></svg><span>冲撞</span><u></u></button>
+  </div>
+ </section>
+ <button id="sound" aria-label="切换声音" class="small"><svg><use href="#i-sound"/></svg></button>
+ <button id="pause" class="small" aria-label="暂停" hidden><svg><use href="#i-pause"/></svg></button>
+ <section id="print" class="modal" hidden><button id="leavePhoto" class="small" aria-label="结束巡演"><svg><use href="#i-back"/></svg></button><div id="resultCombo"></div><div id="polaroid" class="paper"><div class="tape"></div><button id="viewPhoto" aria-label="放大查看并保存本张照片"><img id="snap" alt="本次快门"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg> 放大</span></button><div class="caption"><span id="sentence"></span><strong id="plus"></strong></div><div id="detail"></div></div><div id="growth"></div><div class="photoActions"><div id="photoNote"></div><button id="next" class="yellow" disabled>下一张</button></div></section>
+ <section id="pick" class="modal" hidden>
+  <div class="draft">
+   <div id="route"></div><h2>选一招，抢下 C 位！</h2>
+   <div id="coming"></div><div id="choices"></div>
+   <div id="readyLine"></div><button id="beginStop" disabled class="yellow">进入下一站</button><div class="breakActions"><button id="changeStyle">换造型</button><button id="retire">结束巡演</button></div>
+  </div>
+ </section>
+ <section id="end" class="modal" hidden>
+ <div class="album"><div id="victory"></div><h2 id="place"></h2><div id="numbers"></div>
+ <div id="tabs"><button id="showWall">九宫格</button><button id="showRanks">排行榜</button></div>
+ <div id="strip"></div><div id="board"></div><div id="record"></div>
+ <button class="yellow" id="again">继续巡演</button><div class="albumActions"><button class="link" id="collage">保存合照墙</button><button class="link" id="reset">新巡演</button><button class="link" id="exit">回首页</button></div></div></section>
+ <section id="studio" hidden>
+  <header><button id="leaveStudio" aria-label="取消，返回"><svg><use href="#i-back"/></svg></button><h3>我的造型</h3></header>
+  <div id="podium">
+   <div class="plinth"></div><canvas id="avatar" aria-label="左右拖动旋转角色"></canvas>
+   <button id="plain"><svg viewBox="0 0 32 32"><path d="M6 15a11 11 0 1 1 2 8M6 6v10l9-1" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>还原</button>
+   <button id="shuffle"><svg viewBox="0 0 32 32"><g transform="rotate(13 16 16)"><rect x="4" y="4" width="24" height="24" rx="6" fill="currentColor"/><g fill="#703bbd"><circle cx="10" cy="10" r="2.2"/><circle cx="22" cy="22" r="2.2"/><circle cx="10" cy="22" r="2.2"/><circle cx="22" cy="10" r="2.2"/><circle cx="16" cy="16" r="2.2"/></g></g></svg>随机</button>
+   <div id="fitHint"></div>
+  </div>
+  <div id="closet">
+   <div id="styleTabs"></div><div id="samples"></div>
+   <div class="dressActions"><button id="flair">特效</button><button class="yellow" id="wear">保存造型</button></div>
+  </div>
+ </section>
+ <section id="popup" class="modal" hidden><div class="card" id="card"></div></section>
+ <section id="zoom" class="modal" hidden><div class="full"><div class="paper"><img id="big" alt="放大照片"><div class="caption" id="label"></div></div><a id="save" class="yellow">保存这张</a><button class="link" id="close">返回相册</button></div></section>
+ <div id="flare"></div>
+</main>
+<audio id="bgm" preload="auto" loop src="panic.mp3"></audio>
+<script src="three.min.js"></script><script src="rules.js"></script><script src="style.js"></script><script src="cast.js"></script><script src="venues.js"></script><script src="world.js"></script><script src="sound.js"></script><script src="party.js"></script>
+</body></html>

@@ -1,0 +1,11 @@
+{
+  "name": "photo-panic-tour",
+  "version": "2.0.0",
+  "type": "commonjs",
+  "private": true,
+  "scripts": {
+    "test": "node --test checks/tour.test.cjs",
+    "balance": "node checks/balance.cjs 180",
+    "build": "node checks/client.cjs"
+  }
+}
