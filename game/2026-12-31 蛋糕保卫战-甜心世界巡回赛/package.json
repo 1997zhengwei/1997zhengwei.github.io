@@ -1,0 +1,10 @@
+{
+  "name": "cake-tour",
+  "private": true,
+  "version": "2.0.0",
+  "scripts": {
+    "test": "node --test checks/tour.test.cjs",
+    "balance": "node checks/balance.cjs",
+    "build": "node checks/client.cjs"
+  }
+}
