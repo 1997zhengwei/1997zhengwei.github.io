@@ -1,0 +1,9 @@
+{
+  "name": "claw-party",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "node checks/client.cjs",
+    "test": "node --test checks/tour.test.cjs"
+  }
+}
