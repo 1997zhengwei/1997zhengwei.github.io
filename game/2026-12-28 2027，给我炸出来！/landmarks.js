@@ -172,14 +172,31 @@
       new THREE.Vector2(1.75, 0.02),
       new THREE.Vector2(0.0, -0.02)
     ];
-    const baseGeo = new THREE.LatheGeometry(profile, 96);
-    const baseMesh = new THREE.Mesh(baseGeo, woodMat);
+    const baseGeo = new THREE.LatheGeometry(profile, 144);
+    const enamel=new THREE.ShaderMaterial({uniforms:{clock:Atelier.tick},vertexShader:`
+    varying vec3 P;varying vec3 N;void main(){
+      P=position;N=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+    }`,fragmentShader:`
+    varying vec3 P;varying vec3 N;uniform float clock;
+    void main(){
+      vec3 n=normalize(N);float a=atan(P.x,P.z);
+      float wave=.5+.5*cos(a*12.);
+      float k=pow(max(0.,cos(a*6.-clock*.24)),8.);
+      float trim=step(.72,-P.y)+step(-.15,P.y);
+      vec3 blue=vec3(.019,.052,.245)+vec3(.04,.13,.36)*k+vec3(.029,.015,.093)*wave;
+      vec3 gold=vec3(.67,.265,.016)+vec3(.59,.65,.21)*(.52+.43*sin(a*8.)+.26*sin(P.y*56.));
+      float box=pow(abs(sin(a*5.+.6)),42.);
+      vec3 c=mix(blue,gold,trim)+box*vec3(.81,.8,.59)*(.17+.45*trim);
+      c+=vec3(1.,.58,.09)*.45*(exp(-abs(P.y+.15)*15.)+exp(-abs(P.y+.74)*20.));
+      gl_FragColor=vec4(c,1.);
+    }`});
+    const baseMesh = new THREE.Mesh(baseGeo, enamel);
     baseMesh.castShadow = true;
     baseMesh.receiveShadow = true;
     group.add(baseMesh);
 
     // 上下黄铜箍环
-    const topRing = new THREE.Mesh(new THREE.TorusGeometry(2.14, 0.057, 16, 104), brassMat);
+    const topRing = new THREE.Mesh(new THREE.TorusGeometry(2.14, 0.075, 16, 104), brassMat);
     topRing.rotation.x = Math.PI / 2;
     topRing.position.y = 0.05;
     group.add(topRing);
@@ -189,7 +206,7 @@
     midRing.position.y = -0.52;
     group.add(midRing);
 
-    const botRing = new THREE.Mesh(new THREE.TorusGeometry(2.67, 0.048, 12, 104), darkBrassMat);
+    const botRing = new THREE.Mesh(new THREE.TorusGeometry(2.67, 0.065, 12, 128), brassMat);
     botRing.rotation.x = Math.PI / 2;
     botRing.position.y = -0.88;
     group.add(botRing);
@@ -223,7 +240,7 @@
     // 球内底层扁平柔和月光积雪垫（紧贴木座凹槽，绝不遮挡 2017/2018 球体！）
     // V4.2：球内雪垫压暗一档 + 中心→边缘柔和渐暗 + 细碎闪烁（不再是全画面最亮块）
     const snowBedMat = new THREE.MeshStandardMaterial({
-      color: 0x667aa8, roughness: 0.74, metalness: 0.02,
+      color: 0x103582, roughness: 0.74, metalness: 0.02,
       emissive: 0x10162a, emissiveIntensity: 0.1
     });
     snowBedMat.onBeforeCompile = (shader) => {
@@ -245,7 +262,7 @@
 
     // 边缘微微隆起的一圈柔软雪堆（略暗，收住雪垫边缘）
     const snowRimMat = new THREE.MeshStandardMaterial({
-      color: 0x6a7caa, roughness: 0.74, metalness: 0.02,
+      color: 0x063283, roughness: 0.74, metalness: 0.02,
       emissive: 0x10162a, emissiveIntensity: 0.1
     });
     const snowRim = new THREE.Mesh(new THREE.TorusGeometry(1.80, 0.085, 10, 36), snowRimMat);
@@ -417,6 +434,8 @@
     // V4.2：每座地标拆成左右两组（parts），由 layout() 按屏幕宽高比缩放/内收，保证轮廓完整不被画面边缘裁掉
     const parts = [];
 
+    // Photographic skyline owns these pixels. Avoid building a second set of occluded meshes.
+    if(Atelier.panorama) return {group:root,warmLights,animated,parts};
     const creamShellMat = new THREE.MeshStandardMaterial({
       color: 0xf9f1e2, roughness: 0.38, metalness: 0.06,
       emissive: 0x7a5733, emissiveIntensity: 0.18, side: THREE.DoubleSide
@@ -847,7 +866,7 @@
     moonSprite.position.set(4.44, 10.48, -18);
     moonSprite.material.fog=false;
     moonSprite.scale.set(3.25, 3.25, 1);
-    world.add(moonSprite);
+    moonSprite.visible=false;world.add(moonSprite);
 
     // 2) 城市灯色与水波
     const sea=Atelier.sea(city);
@@ -855,7 +874,7 @@
     water.rotation.x = -Math.PI / 2;
     water.position.set(0, -1.06, -9.5);
     water.receiveShadow = true;
-    world.add(water);
+    water.visible=false;world.add(water);
 
     // 海面烟花倒影柔光池（烟花炸开时动态移到对应 X 位置闪耀！）
     const reflectionMat = new THREE.MeshBasicMaterial({
@@ -877,11 +896,11 @@
         gl_FragColor.rgb+=step(.987,ice)*vec3(.37,.44,.49);
         #include <tonemapping_fragment>`);
     };
-    const shore = new THREE.Mesh(new THREE.CylinderGeometry(6.6, 7.4, 0.72, 46), snowMat);
+    const shore = new THREE.Mesh(new THREE.CylinderGeometry(6.6, 7.4, 0.72, 64), snowMat);
     shore.position.set(0, -1.32, 1.35);
     shore.scale.set(1.25, 1, 1.05);
     shore.receiveShadow = true;
-    world.add(shore);
+    shore.material=Atelier.oceanFloor();world.add(shore);
 
     // 底座接触处柔和深暖阴影环（贴地稳固感）
     const baseShadow = new THREE.Mesh(
@@ -1010,7 +1029,7 @@
     // 7) 城市场景容器（动态切换 4 座城市地标）
     const models=new Map();
     let currentLandmark=buildLandmark(city.id,glowTex);models.set(city.id,currentLandmark);
-    world.add(currentLandmark.group);
+    currentLandmark.group.visible=false;world.add(currentLandmark.group);
 
     // V4.2：响应式地标构图。按地标所在深度算出该处可见半宽 hw，
     // 若放不下就等比缩小并向内收，保证左右两组轮廓完整留在画面内（竖屏分站雪球两侧）。
@@ -1050,7 +1069,7 @@
       world.remove(currentLandmark.group);
       if(!models.has(newCity.id))models.set(newCity.id,buildLandmark(newCity.id,glowTex));currentLandmark=models.get(newCity.id);
       layoutLandmark(currentLandmark, lastAspect, lastField);
-      world.add(currentLandmark.group);
+      currentLandmark.group.visible=false;world.add(currentLandmark.group);
     }
 
     const flashTintCol = new THREE.Color();

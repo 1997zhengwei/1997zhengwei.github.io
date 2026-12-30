@@ -87,7 +87,7 @@ function teachBoard(){
   let a=r[j],b=r[j+1],u=h-j;
   let x=mix(a.x,b.x,u),y=mix(a.y,b.y,u);
   c.save();c.globalAlpha=clamp((v+.04)*6)*clamp((1.1*(r.length-1)+1.2-v)*3.9);
-  dot(x,y,10,'#ffffff4c',ivory,1.7);hand(x,y,clamp(size/69,.72,1.06));back()
+  dot(x,y,10,'#ffffff4c',ivory,1.7);matchHead(x,y,clamp(size/66,.72,1.06));back()
  }else if(path.length&&suggested&&(!drag||py<H-89)){
   arrow(path.at(-1),suggested);spotlight(suggested);numberBadge(suggested,path.length+1)
  }
@@ -99,24 +99,24 @@ function aimCaption(){
  if(gap<=0)return ['松手后，点「点火」',n===nodes.length?'全城 '+n+' 盏都能点亮':'已经达标，也可以继续挑战全亮'];
  if(guide&&suggested)return ['继续拖到 '+(path.length+1)+' 号灯','也可以松手后逐盏点击'];
  if(teaching&&suggested){
-  let tag={G:'金狮',R:'红炮',B:'青灯'}[suggested.tag];
+  let tag={G:'金狮',R:'红灯',B:'青灯'}[suggested.tag];
   return ['接着连到'+tag, path[0].tag==='B'?'青灯会亮，但火传不出去':'还差 '+gap+' 盏就能过关']
  }
  if(teaching)return ['往回滑，换一条路','沿原路撤销，拖到底部取消'];
- if(path.length===1&&path[0].tag==='B')return ['青灯不传火，接一枚红炮','还差 '+gap+' 盏 · 沿原路滑回可撤销'];
- return ['再带亮 '+gap+' 盏','优先连没发光的红炮或金狮']
+ if(path.length===1&&path[0].tag==='B')return ['青灯不传火，接一枚红灯','还差 '+gap+' 盏 · 沿原路滑回可撤销'];
+ return ['再带亮 '+gap+' 盏','优先连没发光的红灯或金狮']
 }
 function coachHUD(){
  let topY=horizon+12,by=H-91,n=plan.length;
  let lit=phase==='aim'?n:count,ready=lit>=board.target;
- if(phase==='aim'&&!path.length&&tipT<=0)logo(horizon*.49,clamp(horizon/220,.7,1));
+ if(phase==='aim'&&!path.length&&tipT<=0)logo(horizon*.38,clamp(horizon/238,.63,.95));
  if(phase==='aim'&&path.length){
   let y=horizon*.52;
   plaque(209,y,282,65,'#062733ef',ready?mint:gold);
   text('划过 '+path.length+' 盏  ＋  连锁 '+(n-path.length)+' 盏',209,y-12,16,ivory);
-  let why={R:'红炮会向上下左右传火',B:'青灯会亮，火传不过去',G:'金狮能把火传到两格外'};
+  let why={R:'红灯会向上下左右传火',B:'青灯会亮，火传不过去',G:'金狮能把火传到两格外'};
   let prompt=ready?(drag?'达标！松手预览':'已达标，点火或继续连灯'):why[path.at(-1).tag];
-  if(!drag&&!ready)prompt=suggested?'跟着箭头，点下一盏灯':path.at(-1).tag==='B'?'青灯不传火，试试红炮':'点下一盏灯，或撤回重连';
+  if(!drag&&!ready)prompt=suggested?'跟着箭头，点下一盏灯':path.at(-1).tag==='B'?'青灯不传火，试试红灯':'点下一盏灯，或撤回重连';
   text(prompt,209,y+14,18,ready?mint:gold)
  }
  if(phase==='burn'&&count>1)text('点亮 '+count+' 盏',200,70,28,gold,brush,800,3);
@@ -134,7 +134,7 @@ function coachHUD(){
  if(phase!=='burn')icon('D',46,by+43+2*sin(t*3),83);
  if(phase==='aim'){
   if(!drag&&teaching){
-   text('按住 ① 红炮，拖到 ② 金狮',235,by+30,21,gold,sans,900,0,300);
+   text('按住 ① 红灯，拖到 ② 金狮',235,by+30,21,gold,sans,900,0,300);
    text('松手预览，确认后点「点火」',236,by+63,15,ivory,sans,800,0,301)
   }else{
    let fraction=clamp(1-Fire.length(path)/limit);
@@ -142,7 +142,7 @@ function coachHUD(){
    rect(136,by+14,176,10,5,'#08141b',gold,.8);
    if(fraction>.002)rect(137,by+15,174*fraction,8,4,grad(136,0,310,0,'#ec4c24',gold));
    text(max(0,limit-Fire.length(path)).toFixed(2)+' 格',353,by+19,14,gold);
-   let [a,b]=drag?aimCaption():guide?['按数字顺序连起来','松手可修改，点火后沿虚线传火']:level===1?['试着串起两片灯群','不必每盏都划到 · 点左上角 ? 看示范']:['逐盏点选或划线，松手预览','红炮传相邻 · 金狮跳两格 · 青灯不传火'];
+   let [a,b]=drag?aimCaption():guide?['按数字顺序连起来','松手可修改，点火后沿虚线传火']:level===1?['试着串起两片灯群','不必每盏都划到 · 点左上角 ? 看示范']:['逐盏点选或划线，松手预览','红灯传相邻 · 金狮跳两格 · 青灯不传火'];
    text(a,235,by+49,19,ready?mint:gold,sans,900,0,294);
    text(b,235,by+74,13,ivory,sans,650,0,301)
   }

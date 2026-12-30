@@ -131,22 +131,22 @@ function drawBoard(){
  }
  for(let j=1;j<route.length;j++){
  let a=route[j-1],b=route[j],v=[a.x,a.y,b.x,b.y];
- line(v,'#4e2211',7);line(v,gold,4);line(v,ivory,1.4);c.setLineDash([])
+ c.save();c.shadowColor='#ff921a';c.shadowBlur=14;line(v,'#ca6213',7);line(v,'#ffce28',4.7);line(v,'#ffffcb',2.2);for(let k=0;k<10;k++){let p=(t*.85+k*.1)%1;twinkle(mix(a.x,b.x,p)+sin(k*30+t)*5,mix(a.y,b.y,p)+cos(k+t*4)*5,1+2*p,'#ffe47c')}back();c.setLineDash([])
  }
  for(let n of nodes){
  let lit=burning&&elapsed>=n.lit,selected=route.includes(n),preview=plan.some(e=>e.node===n);
  let u=n.h,xx=n.x,yy=n.y+sin(t*2+n.id*3)*1.55;
  let h=lit?clamp((elapsed-n.lit)*3):0;
  c.save();
- if(!burning&&((hint&&!routeDemo().includes(n))||(path.length&&!preview&&n!==suggested)))c.globalAlpha*=hint?.53:.59;
- oval(xx,yy+u*.37,u*.44,u*.15,'#02162280');
- oval(xx,yy+u*.4,u*.51,u*.155,null,'#ffebac62',1);
+ if(!burning&&((hint&&!routeDemo().includes(n))||(path.length&&!preview&&n!==suggested)))c.globalAlpha*=hint?.88:.76;
+ ripple(n,xx,yy,u,lit||selected||preview);
  let f=n.tag==='G'?gold:n.tag==='B'?mint:'#ff8b47';
- glow(xx,yy+u*.39,u*.58,f,.37);
- if(lit||preview||selected)glow(xx,yy,u*.84,selected?gold:f,lit?.83:.63);
+ glow(xx,yy+u*.39,u*.49,f,.25);
+ if(lit||preview||selected)glow(xx,yy,u*.84,selected?gold:f,lit?.8:.45);
  if(!lit){
  if(selected||preview){let r=u*.51+(selected?2*sin(6*t):0);dot(xx,yy,r,null,selected?ivory:'#ffde78b5',selected?2.8:1.3)}
- icon(n.tag,xx,yy,u);
+ const scale=(selected?1.08:preview?1.025:1)*(n.tag==='G'?1.05:1.09);
+ icon(n.tag,xx,yy,u*scale);
  if(n.tag==='G')twinkle(xx-u*.32,yy-u*.29,4+2*sin(6*t));
  if(selected&&!burning)flame(xx+u*.12,yy-u*.42,.84)
  }else{
@@ -159,7 +159,7 @@ function drawBoard(){
  }
  if(drag&&path.length&&py<H-89){
    let a=path.at(-1),d=hypot(px-a.x,py-a.y);
-   if(d>8){c.save();c.setLineDash([4,5]);line([a.x,a.y,px,py],ivory,1.8);back();flame(px,py,.96)}
+   if(d>8){c.save();c.setLineDash([4,5]);line([a.x,a.y,px,py],ivory,1.8);back();matchHead(px,py,.84)}
  }
  if(!burning)teachBoard();
  if(burning){
@@ -187,7 +187,7 @@ function plaque(x,y,w,h,dark,border){
 }
 function action(x,y,w,name,fn,red=true){
  place(x,y);c.shadowColor='#28120788';c.shadowBlur=5;c.shadowOffsetY=4;
- plaque(0,0,w,46,red?vert(-23,46,'#f56c32','#c82d17','#9c1c12'):vert(-23,46,'#225760','#073b43'),gold);
+ plaque(0,0,w,46,red?vert(-23,46,'#ffbc48','#ff5025','#b10f09'):vert(-23,46,'#25a18f','#074755','#062e35'),gold);
  c.shadowColor='transparent';plaque(0,0,w-7,39,null,'#ffe59070');
  for(let i of [-1,1])diamond((w/2-13)*i,0,3,gold);
  text(name,0,1,19,ivory,sans,900,0,w-34);back();button(x,y,w,49,fn)

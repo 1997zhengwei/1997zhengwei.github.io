@@ -92,7 +92,7 @@ orbMesh.setColorAt(0, new T.Color(0xffffff));
 orbMesh.frustumCulled = false;
 scene.add(orbMesh);
 
-const shardGeo = new T.OctahedronGeometry(.27);
+const shardGeo = new T.BoxGeometry(.47,.46,.43);
 const shardMat = new T.MeshStandardMaterial({ roughness: 0.25, metalness: 0.20 });
 const shardMesh = new T.InstancedMesh(shardGeo, shardMat, 420);
 shardMesh.setColorAt(0, new T.Color(0xffffff));
@@ -437,20 +437,22 @@ function createFloatModel() {
   const wheelMat = new T.MeshStandardMaterial({ color: 0x181930, roughness: 0.6 });
 
   // 1) 主发财车厢（色彩饱满，一眼对应棋盘方块色！）
-  const chassis = new T.Mesh(new T.BoxGeometry(1.32, 0.48, 1.38), bodyMat);
+  const chassis = new T.Mesh(blockGeo, bodyMat);
+  chassis.scale.set(1.5,.62,1.53);
   chassis.position.set(0, 0.38, 0.04);
   chassis.castShadow = true;
   g.add(chassis);
 
   // 车厢上部圆润小驾驶棚 + 双道鎏金花边
-  const cabin = new T.Mesh(new T.BoxGeometry(1.14, 0.28, 0.96), bodyMat);
+  const cabin = new T.Mesh(blockGeo, bodyMat);
+  cabin.scale.set(1.38,.42,1.18);
   cabin.position.set(0, 0.66, 0.12);
   cabin.castShadow = true;
   g.add(cabin);
 
   const trimBot = new T.Mesh(new T.BoxGeometry(1.38, 0.11, 1.44), trimMat);
   trimBot.position.set(0, 0.22, 0.04);
-  const trimTop = new T.Mesh(new T.BoxGeometry(1.22, 0.10, 1.04), bodyMat);
+  const trimTop = new T.Mesh(new T.BoxGeometry(1.18, 0.074, 1), trimMat);
   trimTop.position.set(0, 0.78, 0.12);
   g.add(trimBot, trimTop);
 
@@ -501,13 +503,13 @@ function createFloatModel() {
   // 5) 车顶聚宝金礼炮 + 旋转 3D 金元宝装饰（发财车灵魂！）
   const turret = new T.Group();
   turret.position.set(0, 0.86, 0.05);
-  const barrel = new T.Mesh(new T.CylinderGeometry(0.28, 0.34, 0.98, 14), barrelMat);
-  barrel.rotation.x = PI / 2 - 0.18;
+  const barrel = new T.Mesh(new T.CylinderGeometry(0.29, 0.38, 1.1, 20), barrelMat);
+  barrel.rotation.x = PI / 2 + 0.18;
   barrel.position.set(0, 0.16, -0.34);
   barrel.castShadow = true;
   const band1 = new T.Mesh(new T.TorusGeometry(0.31, 0.055, 8, 16), trimMat);
   band1.position.set(0, 0.15, -0.35);
-  const muzzleRing = new T.Mesh(new T.TorusGeometry(0.30, 0.075, 8, 16), trimMat);
+  const muzzleRing = new T.Mesh(new T.TorusGeometry(0.365, 0.081, 8, 24), trimMat);
   muzzleRing.position.set(0, 0.24, -0.80);
 
   // 车顶立体金元宝（元宝船身 + 中央鼓包，转动发光！）
@@ -523,7 +525,11 @@ function createFloatModel() {
   const flashMat = new T.MeshBasicMaterial({ color: 0xfff5a8, transparent: true, opacity: 0 });
   const flash = new T.Mesh(new T.SphereGeometry(0.44, 10, 10), flashMat);
   flash.position.set(0, 0.24, -0.96);
-  turret.add(barrel, band1, muzzleRing, ingot, flash);
+  const bore = new T.Mesh(new T.CircleGeometry(.31,18),wheelMat);
+  bore.rotation.x=PI+.18;bore.position.set(0,.27,-.897);
+  muzzleRing.rotation.x=.18;
+  muzzleRing.position.set(0,.26,-.895);
+  turret.add(bore,barrel, band1, muzzleRing, ingot, flash);
   g.add(turret);
 
   g.visible = false;
@@ -805,7 +811,7 @@ function updateCamera(shakeX = 0, shakeY = 0, isFinale = false) {
     const dist = Math.max(distW, distH, 35) * (1+.075*sat((1.78-H/W)*3));
 
     const lookZ = 3.6 - .52 * sat((1.8-H/W)*3);
-    camera.position.set(shakeX, dist * 0.78 + shakeY, lookZ + dist * 0.61);
+    camera.position.set(shakeX, dist * 0.706 + shakeY, lookZ + dist * 0.698);
     camera.lookAt(shakeX * 0.2, -0.35, lookZ);
   }
   camera.updateProjectionMatrix();
@@ -873,7 +879,7 @@ function triggerCrowdCheer(duration = 1.1, popCount = 3) {
 // 建议 1 核心：打碎的方块化作真实升空烟花火箭冲向高空炸开同色烟花！
 function spawnSkyRocketFromTile(tile, cols, rows) {
   const wp = tileToWorld(tile.x, tile.y, cols, rows);
-  const [sx, sy] = projectWorld(wp.x, wp.y + 0.5, wp.z);
+  const [sx, sy] = projectWorld(wp.x, wp.y + 0.925, wp.z);
   const tx = W * (0.14 + Math.random() * 0.72);
   const ty = 76 + Math.random() * Math.max(38,skyline-82);
   const colCss = tile.star ? '#ffd438' : COLORS[tile.color].css;
@@ -1038,7 +1044,7 @@ function renderScene(state, t, expInfo, showHandGuide) {
     const slam = Math.min(1, plaqueSlamT);
     const bounce = slam < 1 ? (1 - slam) * 4.5 : Math.sin(t * 3.2) * 0.07;
     const sc = slam < 1 ? (0.7 + slam * 0.3) : 1.0;
-    worryPlaqueMesh.position.set(0, 1.18 + bounce, 0);
+    worryPlaqueMesh.position.set(0, 1.6 + bounce, 0);
     worryPlaqueMesh.rotation.set(0, Math.sin(t * 1.4) * 0.05, 0);
     worryPlaqueMesh.scale.setScalar(sc);
   } else {
@@ -1062,9 +1068,9 @@ function renderScene(state, t, expInfo, showHandGuide) {
     const lift = isResonant ? (0.22 + Math.sin(t * 10 + tile.uid * 0.4) * 0.09) : 0;
     const bounce = tile.targeted ? 1.08 : isResonant ? 1.035 : 1.0;
     const bob = tile.star ? Math.sin(t * 5 + tile.uid) * 0.09 : 0;
-    dummy.position.set(wp.x, wp.y + bob + lift, wp.z);
+    dummy.position.set(wp.x, wp.y + .21 + bob + lift, wp.z);
     dummy.rotation.set(0, tile.star ? t * 1.9 : 0, 0);
-    dummy.scale.set(bounce, tile.targeted ? .76 : bounce, bounce);
+    dummy.scale.set(bounce, 1.50 * (tile.targeted ? .76 : bounce), bounce);
     dummy.updateMatrix();
 
     if (tile.star) {
@@ -1240,7 +1246,7 @@ function renderScene(state, t, expInfo, showHandGuide) {
     fc.lineWidth = 2.0;
     fc.globalAlpha = pulse;
     for (const { wp } of resonanceTiles) {
-      const [px, py] = projectWorld(wp.x, wp.y + 0.68, wp.z);
+      const [px, py] = projectWorld(wp.x, wp.y + 1.105, wp.z);
       fc.beginPath(); fc.arc(px, py, 7.6, 0, TAU); fc.stroke();
     }
     fc.restore();
@@ -1285,7 +1291,7 @@ function renderScene(state, t, expInfo, showHandGuide) {
     if (!tile.alive || (!tile.star && !tile.face)) continue;
     const wp = tileToWorld(tile.x, tile.y, state.cols, state.rows);
     if (!state.plaqueBroken && Math.abs(wp.x) < 3.6 && Math.abs(wp.z) < 1.45) continue;
-    const [px, py] = projectWorld(wp.x, wp.y + 0.55, wp.z);
+    const [px, py] = projectWorld(wp.x, wp.y + 0.975, wp.z);
     if (tile.star) drawStar2D(px, py, 6.8 + Math.sin(t * 6) * 0.7, '#fff7ad', '#963b04', 1.8);
     else if (tile.face) {
       fc.save(); fc.translate(px, py);
@@ -1436,16 +1442,16 @@ let rocketTicker = 0;
 function spawnTileExplosion(tile, cols, rows, isBig = false) {
   const wp = tileToWorld(tile.x, tile.y, cols, rows);
   const col = tile.star ? 0xffd236 : COLORS[tile.color].hex;
-  const count = isBig ? 8 : 5;
-  glints.push({x:wp.x,y:wp.y,z:wp.z,col:tile.star?'#ffe773':COLORS[tile.color].css,when:timer});
+  const count = isBig ? 12 : 7;
+  glints.push({x:wp.x,y:wp.y+.74,z:wp.z,col:tile.star?'#ffe773':COLORS[tile.color].css,when:timer});
   for (let i = 0; i < count; i++) {
     const a = Math.random() * TAU;
     const sp = (isBig ? 5.2 : 2.8) + Math.random() * 4.5;
     shards.push({
-      x: wp.x, y: wp.y + 0.3, z: wp.z,
+      x: wp.x, y: wp.y + 0.725, z: wp.z,
       vx: Math.cos(a) * sp, vy: (isBig ? 7.8 : 4.6) + Math.random() * 4.2, vz: Math.sin(a) * sp,
       rx: Math.random() * 6, ry: Math.random() * 6, spin: 8 + Math.random() * 10,
-      size: 0.72 + Math.random() * 0.55, col, t: 0, life: 0.62 + Math.random() * 0.24
+      size: 0.52 + Math.random() * 0.86, col:i%4===0?0xffce30:col, t: 0, life: 0.62 + Math.random() * 0.24
     });
   }
   // 每隔 2 块（以及全部黄金福袋）化作真实同色烟花火箭冲向高空炸开！
@@ -1453,7 +1459,7 @@ function spawnTileExplosion(tile, cols, rows, isBig = false) {
   if ((tile.star || rocketTicker % 2 === 0) && skyRockets.length < 7) {
     spawnSkyRocketFromTile(tile, cols, rows);
   }
-  const [px, py] = projectWorld(wp.x, wp.y + 0.4, wp.z);
+  const [px, py] = projectWorld(wp.x, wp.y + 0.825, wp.z);
   if (tile.star) {
     shockRings.push({ x: px, y: py, r0: 10, r1: 76, lw: 7, col: '#ffe259', t: 0, dur: 0.40 });
     spawnHongbaoRain(10);
@@ -1493,12 +1499,12 @@ function spawnFireProjectile(cannon, target, cols, rows) {
 
   projectiles.push({
     sx: pose.x, sy: 0.95, sz: pose.z,
-    tx: wp.x, ty: wp.y + 0.3, tz: wp.z,
+    tx: wp.x, ty: wp.y + 0.725, tz: wp.z,
     t: 0, dur: 0.095, colorHex: colHex, target, isWild: cannon.wild
   });
 
   const [x1, y1] = projectWorld(pose.x, 1.0, pose.z);
-  const [x2, y2] = projectWorld(wp.x, wp.y + 0.45, wp.z);
+  const [x2, y2] = projectWorld(wp.x, wp.y + 0.875, wp.z);
   laserBeams.push({ x1, y1, x2, y2, col: colCss, t: 0, dur: 0.14 });
 }
 

@@ -12,28 +12,17 @@
     cv.width = 256; cv.height = 128;
     const ctx = cv.getContext('2d');
     ctx.clearRect(0, 0, 256, 128);
-    ctx.font = '900 88px Arial, "Microsoft YaHei", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.lineJoin = 'round';
-    const txt = String(year);
-    // V4.2：描边改为与球同色系的深色（不再是纯黑贴纸感）
-    const deep = year === 2027
-      ? new THREE.Color('#6b4512')
-      : new THREE.Color(colorHex).multiplyScalar(0.34).lerp(new THREE.Color('#1c0f2e'), 0.32);
-    const deepCss = '#' + deep.getHexString();
-    // 2021–2026 可发射球：最外一圈细金边，呼应金冠
-    if (year >= 2021 && year <= 2026) {
-      ctx.lineWidth = 21;
-      ctx.strokeStyle = '#ffd36e';
-      ctx.strokeText(txt, 128, 66);
+    ctx.translate(128,64);ctx.rotate(-.086);
+    ctx.font='italic 1000 91px "Arial Black",Arial,sans-serif';
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+    const txt=String(year),ink=year===2027?'#501907':'#090d24';
+    for(let y=9;y>=0;y-=3){
+      ctx.strokeStyle=ink;ctx.lineWidth=19;ctx.strokeText(txt,0,y,222);
     }
-    ctx.lineWidth = year >= 2021 && year <= 2026 ? 14 : 15;
-    ctx.strokeStyle = deepCss;
-    ctx.strokeText(txt, 128, 66);
-    // 奶油暖白字芯
-    ctx.fillStyle = year === 2027 ? '#fff3b8' : '#fffdf7';
-    ctx.fillText(txt, 128, 66);
+    ctx.fillStyle='#cc7c31';ctx.fillText(txt,0,6,222);
+    let ivory=ctx.createLinearGradient(0,-36,0,33);
+    ivory.addColorStop(0,'#ffffff');ivory.addColorStop(.57,'#fff4cf');ivory.addColorStop(1,year===2027?'#ffd947':'#ffe6b2');
+    ctx.fillStyle=ivory;ctx.fillText(txt,0,-1,222);
     const tex = new THREE.CanvasTexture(cv);
     tex.anisotropy = 4;
     return tex;
@@ -133,7 +122,7 @@
       color: 0xf2c86b, roughness: 0.28, metalness: 0.62,
       emissive: 0x5c3c0c, emissiveIntensity: 0.25
     });
-    const openLip = new THREE.Mesh(new THREE.TorusGeometry(openRingR, 0.038, 18, 104), lipMat);
+    const openLip = new THREE.Mesh(new THREE.TorusGeometry(openRingR, 0.047, 18, 128), lipMat);
     openLip.rotation.x = Math.PI / 2;
     openLip.position.y = G.topOpenY;
     globeContent.add(openLip);
@@ -282,6 +271,11 @@
     aimLine.computeLineDistances();
     aimLine.renderOrder = 3;
     aimGroup.add(aimLine);
+    const beads=new THREE.InstancedMesh(new THREE.SphereGeometry(.022,8,6),
+      new THREE.MeshBasicMaterial({color:0xfff4be,transparent:true,depthWrite:false}),32);
+    const beadMatrix=new THREE.Matrix4();
+    beads.frustumCulled=false; beads.renderOrder=4;
+    aimGroup.add(beads);
 
     const landRing = new THREE.Mesh(
       new THREE.RingGeometry(0.88, 1.04, 28),
@@ -575,15 +569,22 @@
 
         const pts = [new THREE.Vector3(rules.aimX, G.dropY - pred.r, 0), new THREE.Vector3(rules.aimX, pred.y, 0)];
         aimLine.visible = pred.y < G.dropY - pred.r;
+        beads.count=0;
+        const phase=(time*1.8)%1;
+        for(let y=pts[0].y-phase*.26;y>pred.y+pred.r && beads.count<32;y-=.26){
+          beads.setMatrixAt(beads.count++,beadMatrix.makeTranslation(pts[0].x,y,.01));
+        }
+        beads.instanceMatrix.needsUpdate=true;
+        beads.material.color.setHex(pred.match?0xffdd48:0xfff8df);
         aimLine.geometry.setFromPoints(pts);
         aimLine.computeLineDistances();
         aimLineMat.color.setHex(pred.match ? 0xffe27a : 0xfff3db);
-        aimLineMat.opacity = pred.match ? 0.92 : 0.56;
+        aimLineMat.opacity = pred.match ? 1 : 0.92;
 
         landRing.position.set(pred.x, pred.y, 0);
         landRing.scale.setScalar(pred.r);
         landRing.material.color.setHex(pred.match ? 0xffd766 : 0xfff0d4);
-        landRing.material.opacity = pred.match ? 0.85 : 0.36;
+        landRing.material.opacity = pred.match ? 1 : 0.78;
       }
 
       // 实时烟花范围预览光域
@@ -771,6 +772,11 @@
         camShake = Math.max(0, camShake - dt * 1.6);
       }
 
+      const sky=Atelier.panorama;
+      sky.ratio.value=camera.aspect;
+      sky.showTime.value=isFinale?Math.min(1,rules.finaleTime*.78):0;
+      sky.lineY.value=(camera.aspect<.6?.30:.29)+sky.showTime.value*.25;
+      sky.beat.value=fl.intensity||0;
       renderer.render(scene, camera);
     }
 

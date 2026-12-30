@@ -500,6 +500,7 @@ function openModal(kind) {
   if (kind === 'picker') {
     sheet.innerHTML =
       '<article>' +
+      '<div class="parade-head" aria-hidden="true"><i></i><b>拆碎<span>2026!</span></b></div>' +
       '<h1>把哪件烦恼留在 2026？</h1>' +
       '<p>选一张签，派花车把它炸成跨年烟花</p>' +
       '<div class="worry-grid">' +

@@ -36,7 +36,8 @@ float glint(vec2 p, vec2 wh, float turn){
 const tick={value:0};
 function glass(front){
  return new T.ShaderMaterial({side:front?T.FrontSide:T.BackSide,transparent:true,depthWrite:false,
- uniforms:{clock:tick,front:{value:front?1:0}},vertexShader:vertex,fragmentShader:shared+`
+ uniforms:{...Atelier.panorama,front:{value:front?1:0}},vertexShader:vertex.replace('void main(){','varying vec4 clip;void main(){').replace('gl_Position=','gl_Position=clip='),fragmentShader:shared+Atelier.harbourShader+`
+ varying vec4 clip;
  uniform float front;
  void main(){
    vec3 n=normalize(N), v=normalize(E);
@@ -62,7 +63,12 @@ function glass(front){
     float warm=band(r.y,-.641,.033)*smoothstep(.42,.85,abs(p.x));
     col=mix(col,vec3(1.,.79,.43),warm);
     col=mix(col,vec3(.99,.995,1.),min(1.,s*1.7));
-    alpha+=s*.83+warm*.35+.43*band(mu,0.,.13);
+    float arc=band(mu,.16,.041)+.65*band(mu,.31,.019);
+    float tint=.5+.5*sin(atan(p.y,p.x)*7.+clock*.58);
+    col+=mix(vec3(.24,.48,.75),vec3(.92,.46,.15),tint)*arc;
+    float sun=band(mu,.23,.12)*pow(max(0.,sin(atan(p.y,p.x)*6.-clock*.5)),18.);
+    col+=vec3(1.,.75,.42)*sun*1.5;
+    alpha=.025+alpha*.54+arc*.6+sun*.65+s*.95+warm*.59+.49*band(mu,0.,.13);
    }else{
     // V4.2：玻璃内侧轻磨砂暗化——正对镜头的中下部更暗（年份球与数字从背景里跳出来），
     // 边缘保留冷蓝 Fresnel 和较低遮罩，让两侧地标仍能透出来。
@@ -70,7 +76,13 @@ function glass(front){
     float low=1.-smoothstep(-1.6,1.2,P.y);
     col=mix(vec3(.028,.045,.13),vec3(.46,.64,.98),edge*edge);
     col+=(frost-.5)*.035;
-    alpha=.20+.36*mu*mu+.12*low+.14*k;
+    vec2 uv=clip.xy/clip.w*.5+.5;
+    vec2 b=uv-n.xy*vec2(.072/ratio,.072)*(.45+.55*mu);
+    vec3 lens=harbour(b)*vec3(.54,.73,1.07);
+    col=mix(lens,col,.23+.35*low);
+    col+=vec3(.055,.17,.37)*band(mu,.44,.16);
+    col+=vec3(.92,.58,.12)*band(p.y,-.78,.115);
+    alpha=.84+.10*low;
    }
    gl_FragColor=vec4(col,clamp(alpha,0.,.94));
  }`});
@@ -82,8 +94,8 @@ function jewel(level){
  void main(){
    vec3 n=normalize(N),v=normalize(E);float m=max(0.,dot(n,v)),e=1.-m;
    vec2 p=n.xy-v.xy*.37;
-   vec3 sat=pow(dye,vec3(1.58));
-   vec3 col=mix(sat*.41+vec3(.038,.017,.072),sat*.965,.48+.37*n.y-.23*n.x);
+   vec3 sat=pow(dye,vec3(1.22));
+   vec3 col=mix(sat*.22+vec3(.023,.005,.064),sat*1.24,.49+.47*n.y-.32*n.x);
    float a=atan(p.y,p.x);
    float ray=.5+.5*cos(13.*a+1.1*sin(a*3.+clock*.32));
    float caustic=band(m,.56,.255)*smoothstep(.08,.78,-p.y);
@@ -100,7 +112,11 @@ function jewel(level){
    spec+=.48*band(p.x,.842-.64*p.y*p.y,.025)*band(p.y,-.04,.36);
    spec+=.57*band(p.y,-.8+.74*u*u,.026)*band(u,.21,.39);
    spec+=.54*glint(p-vec2(-.67,-.43),vec2(.068,.028),-.89);
-   col+=spec*vec3(1.18,1.13,1.12);
+   float rim=band(m,.26,.083);
+   col+=spec*vec3(1.5,1.37,1.29)+rim*(.46*dye+.20);
+   col+=band(m,.51,.15)*smoothstep(0.,.79,-p.y)*(vec3(.29,.27,.12)+sat*.49)*ray;
+   col*=1.-.18*band(m,.94,.125);
+   col+=vec3(.8,.85,1.)*band(m,.69,.032)*band(p.x,-.435,.23)*step(.24,p.y);
    // A slow drift of suspended flecks, with an open band for the date.
    if(rare>.5){
     float t=clock*.48;
@@ -108,9 +124,9 @@ function jewel(level){
     vec3 gold=vec3(1.,.74,.28);
     if(year>2026.5){
       float spiral=cos(3.*a+10.*rad-2.*t);
-      vec3 nebula=mix(vec3(.038,.04,.26),vec3(.46,.16,.87),.48+.46*spiral);
-      nebula+=vec3(.16,.74,1.)*(.5+.5*sin(5.*a+7.*rad+t))*.52;
-      col=mix(col,nebula,.94*smoothstep(.24,.53,m));
+      vec3 nebula=mix(vec3(1.,.31,.004),vec3(1.,.92,.105),.5+.42*spiral);
+      col=mix(col,nebula,.72*smoothstep(.24,.53,m));
+      col+=gold*.42*band(rad,.7,.23)*ray;
       col+=spec*.82+gold*band(m,.37,.062);
     }
     float density=year>2026.5?11.:6.;
@@ -122,7 +138,7 @@ function jewel(level){
     if(year>2023.5){
       float petal=cos(12.*a-t);
       float filigree=band(rad,.806+.052*petal,.018)+.88*band(rad,.9,.02);
-      col=mix(col,gold+vec3(.19,.13,.08)*petal,.77*min(filigree,1.));
+      col=mix(col,gold+vec3(.19,.13,.08)*petal,.40*min(filigree,1.));
       col+=gold*band(rad,.705,.04)*pow(max(0.,cos(a*12.-t)),8.);
     }
     if(year>2025.5){
@@ -150,7 +166,7 @@ function metal(){
    float k=.5+.46*sin(r.y*6.+r.x*.84);
    float u=band(r.y,.52,.13)+band(r.y,-.55,.085)*.85;
    float s=band(r.x,-.63,.087)+.69*band(r.x,.38,.06)+.67*band(r.x,.77,.035);
-   vec3 col=base*(.46+.49*k+.23*r.y)+vec3(.09,.002,.005)+vec3(.55,.43,.26)*u;
+   vec3 col=base*(.65+.50*k+.23*r.y)+vec3(.09,.002,.005)+vec3(.55,.43,.26)*u;
    gl_FragColor=vec4(mix(col,vec3(1.,.985,.8),min(1.,s*.9)),1.);
  }`})
 }

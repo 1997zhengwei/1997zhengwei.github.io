@@ -171,7 +171,14 @@ function drawBrokenWish(t){
   fc.save();fc.globalCompositeOperation='lighter';
   for(const g of glints){
     const p=(t-g.when)/.28,[x,y]=projectWorld(g.x,g.y+.31,g.z);
-    fc.globalAlpha=1-p;glow(fc,x,y,18,g.col);
+    fc.globalAlpha=1-p;glow(fc,x,y,19,g.col);
+    fc.save();fc.translate(x,y);fc.scale(1-p,1-p);
+    for(let j=0;j<4;j++){
+      fc.rotate(PI*.5);
+      fc.fillStyle=j%2?'#fff19c':'#fff9dd';
+      fc.beginPath();fc.moveTo(-2,0);fc.lineTo(0,j%2?17:23);fc.lineTo(2,0);fc.fill();
+    }
+    fc.restore();
     fc.fillStyle='#fff4c1';
     for(let i=0;i<7;i++){
       const a=TAU*i/7+g.x,rad=5+p*16;

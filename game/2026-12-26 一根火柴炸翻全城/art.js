@@ -3,8 +3,9 @@ const cv=document.querySelector('canvas'),c=cv.getContext('2d'),{PI,sin,cos,hypo
 const clamp=(x,a=0,b=1)=>max(a,min(x,b)),ease=t=>1-(1-clamp(t))**3,mix=(a,b,t)=>a+(b-a)*t;
 const gold='#ffce65',ivory='#fff2c9',ink='#142c35',mint='#8afbec',cherry='#cc3722';
 let H=810,t=0,dt=0,river=new Image(),sprites=new Image(),blasts=[],flies=[],motifs=[],sparks=[];
-const cells={R:[125,16,401,578],G:[680,18,510,582],B:[103,650,433,584],D:[645,643,592,566]};
+const cells={D:[0,0,355,339]};
 function icon(id,x,y,h,flip=false){
+ if(id!=='D')return ferryLamp(id,x,y,h,flip);
  let [a,b,w,v]=cells[id];c.save();c.translate(x,y);if(flip)c.scale(-1,1);c.drawImage(sprites,a,b,w,v,-h*w/v/2,-h/2,h*w/v,h);c.restore()
 }
 function place(x,y,angle=0,s=1){c.save();c.translate(x,y);c.rotate(angle);c.scale(s,s)}
@@ -37,22 +38,52 @@ function stamp(x,y,s){
  place(x,y,-.09);rect(-9,-17,18,34,3,'#b92419',gold);text(s[0],0,-7,13,ivory,brush);text(s[1],0,8,13,ivory,brush);back()
 }
 function logo(y,k){
- place(203,y,-.085,k);c.shadowColor='#09162a';c.shadowBlur=8;c.shadowOffsetY=3;
- text('一根火柴',-18,-26,30,ivory,brush,800,3);
- text('炸翻全城',0,13,54,vert(-11,47,'#fffbe7','#ffecac','#ffb94a'),brush,900,4);
- c.shadowColor='transparent';stamp(66,-25,'贺岁');
- c.beginPath();c.moveTo(-105,45);c.quadraticCurveTo(-49,32,90,45);c.quadraticCurveTo(-40,38,-105,50);shape(gold);
+ place(203,y,-.076,k);
+ c.lineJoin='round';
+ function lettering(word,x,y,size,light){
+   c.font='1000 '+size+'px '+brush;c.textAlign='center';c.textBaseline='middle';
+   for(let j=6;j>=0;j-=2){
+    c.lineWidth=9;c.strokeStyle=j?'#011632':'#09415c';c.strokeText(word,x,y+j);
+    c.fillStyle=j?'#b35313':vert(y-size*.55,size,light?'#fff':'#fffdd1',light?'#fff0c8':'#ffdb33',light?'#ffd695':'#ff8d08');
+    c.fillText(word,x,y+j);
+   }
+ }
+ lettering('一根火柴',-16,-26,31,true);lettering('炸翻全城',0,15,53,false);stamp(69,-26,'贺岁');
+ twinkle(-92,2,4+sin(t*2));twinkle(92,-9,3);
  back()
 }
 function scene(top,pan){
  const w=river.naturalWidth,h=river.naturalHeight;
- rect(0,0,400,H,0,vert(0,H,'#061839','#093966','#073444'));
- // The camera looks up after the final launch, leaving the bridge below the sky.
- const y=top+pan,skyH=min(y,235);
- c.drawImage(river,0,0,w,200,0,y-skyH,400,76);c.drawImage(river,0,200,w,330,0,y-skyH+76,400,skyH-76);
- if(y>skyH)rect(0,y-skyH-1,400,56,0,vert(y-skyH,56,'#09355d','#09355d00'));
- c.drawImage(river,0,530,w,h-530,0,y,400,max(H-y,335));
- if(pan>0){
+ const y=top+pan,skyH=min(y,209);
+ rect(0,0,400,H,0,vert(0,H,'#02162b','#003440','#00303b'));
+ let shore=y+13;
+ c.drawImage(river,0,0,w,446,0,shore-skyH,400,skyH);
+ rect(0,shore-skyH-2,400,skyH*.34,0,vert(shore-skyH,skyH*.34,'#011b2f','#022b4200'));
+ c.drawImage(river,0,445,w,h-445,0,shore-1,400,88);
+ rect(0,shore,400,H-shore+2,0,vert(shore,87,'#00324100','#003d4cdb','#002c38'));
+ c.save();
+ for(let i=0;i<200;i++){
+   let z=i/200,Y=shore+z*(H-shore),slice=(H-shore)/197;
+   let u=451+((i*19)%53),k=sin(i*54+t*2.1)*(.6+z*3)+cos(2.7*t+i*.86);
+   c.globalAlpha=.32+.61*Math.exp(-z*7);
+   c.drawImage(river,8,u,1008,2,-6+k*2,Y,412,slice+1);
+ }
+ back();
+ rect(0,shore,400,H-shore,0,vert(shore,H-shore,'#002e3700','#002d4391','#0028316d'));
+ // Small, long glints in the reflections. The lantern reflections are drawn per node.
+ for(let i=0;i<110;i++){
+   let z=(i*.61803)%1,v=.5+.5*sin(i*28.4+t*2.5),x=(i*131.7+sin(i+t)*2)%410,Y=shore+z*(H-shore);
+   if(x<49||x>354||z<.17){
+     c.save();c.globalAlpha=v*.67;line([x-5*v,Y,x+8*v,Y],i%3?'#ffcc54':'#fff0b1',.6+z);back()
+   }
+ }
+ for(let i=0;i<21;i++){
+   let z=(i*.741+t*.027)%1,x=5+(i*79.2)%386+sin(t*.5+i)*11;
+   if(x>46&&x<350&&i%3)continue;
+   place(x,shore+z*(H-shore),t*.4+i,.44+.8*z);
+   oval(0,0,3.6,1.45,'#ffb2cbe6');back();
+ }
+  if(pan>0){
   c.save();c.globalAlpha=clamp(pan/180);
   for(let i=0;i<122;i++){let x=(i*137.846)%400,Y=i*193.174%(y*.7),a=.54+.46*sin(i+2.4*t);dot(x,Y,a,'#ffebb7');if(i%14===1)twinkle(x,Y,2.8*a)}
   back()
@@ -67,7 +98,7 @@ function scene(top,pan){
  let z=(i*31%97)/97,x=i*123.43%400+sin(i+t*2)*2,Y=y+7+z*(H-y-7);
  c.save();c.globalAlpha=.17+.13*sin(t*2+i);line([x,Y,x+4+5*abs(sin(t+i)),Y],z<.2?gold:mint,1);back()
  }
- rect(0,y+5,400,H-y,0,vert(y,H-y,'#04193500','#00243b35','#00232deb'));
+ rect(0,y+5,400,H-y,0,vert(y,H-y,'#04193500','#00283822','#0025368a'));
 }
 const palette=['#ffb344','#ff5483','#62e9ef','#bd9cff','#fff1a1','#ff7043'];
 function firework(x,y,r,hue,kind,big=false){

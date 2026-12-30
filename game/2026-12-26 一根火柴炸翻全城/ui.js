@@ -22,7 +22,7 @@ function menus(){
  text(won?(count===nodes.length?'全城点亮！':'灯会圆满！'):'还差 '+(board.target-count)+' 盏',221,b+43,33,'#9b2614',brush);
  text('划过 '+path.length+' 盏 ＋ 连锁 '+(count-path.length)+' 盏 ＝ '+count+' 盏',200,b+91,18,ink,sans,900,0,307);
  text('本关最佳 '+data.bests[level]+' 盏   ·   烟花钱 +'+bonus,200,b+128,15,'#884023');
- text(won?(level===11?'十二渡灯火齐明，愿你岁岁平安':(level===0?'下一关，试着连两片没挨在一起的灯':'下一渡 · '+names[level+1])):(path[0].tag==='B'?'青灯不传火，试试从红炮开始':path.length===1?'按住红炮，再拖到另一片灯群':'试试连接还没发光的红炮'),200,b+160,15,ink);
+ text(won?(level===11?'十二渡灯火齐明，愿你岁岁平安':(level===0?'下一关，试着连两片没挨在一起的灯':'下一渡 · '+names[level+1])):(path[0].tag==='B'?'青灯不传火，试试从红灯开始':path.length===1?'按住红灯，再拖到另一片灯群':'试试连接还没发光的红灯'),200,b+160,15,ink);
  action(200,b+207,258,won?(level===11?'重看压轴烟花':'去下一渡'):'重新划线',()=>{if(won&&level===11)openShow('result');else enter(won?level+1:level)});
  [['选关',()=>sheet='map'],['工坊',()=>sheet='shop'],[won?'重画':'看提示',()=>{let replay=!won;reset(level);if(replay)startDemo()}]].forEach(([l,f],i)=>{let x=103+97*i;text(l,x,b+261,17,ink);button(x,b+261,90,42,f)});
  return
@@ -31,7 +31,7 @@ function menus(){
  if(help){
  for(let i=0;i<3;i++){
  let z=b+92+i*60;icon('RGB'[i],88,z,52);
- text(['红炮 · 传给上下左右','金狮 · 还能斜传、跨一格','青灯 · 会亮，但不传火'][i],127,z,16,ink,sans,800,0,220,'left')
+ text(['红灯 · 传给上下左右','金狮 · 还能斜传、跨一格','青灯 · 会亮，但不传火'][i],127,z,16,ink,sans,800,0,220,'left')
  }
  text('实线是你划的，虚线会自动传火。',200,b+263,15,ink);
  text('松手可撤一步或清空，点「点火」引爆。',200,b+289,14,ink);
@@ -94,7 +94,7 @@ cv.onpointerdown=e=>{
  let b=buttons.find(a=>abs(px-a.x)<=a.w/2&&abs(py-a.y)<=a.h/2);
  if(b){buttons=[];note(532,.08,.14);b.fn();render();return}
  if(show||sheet||phase!=='aim')return;
- let n=target(px,py);if(!n){say(path.length?'点灯继续连接，点「清空」重画':teaching?'先按住标着 1 的红炮':'从一盏烟花开始划线');return}
+ let n=target(px,py);if(!n){say(path.length?'点灯继续连接，点「清空」重画':teaching?'先按住标着 1 的红灯':'从一盏烟花开始划线');return}
  strokeStart=path.slice();pointer=e.pointerId;cv.setPointerCapture(pointer);drag=true;originX=px;originY=py;add(n)
 }
 function follow(e){
@@ -139,6 +139,6 @@ function frame(now){
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(drag)rollbackStroke();ac?.suspend()}else ac?.resume()});
 addEventListener('resize',()=>{if(drag)rollbackStroke();fit()});
-river.src='river.png';sprites.src='lights.png';
-Promise.all([river.decode(),sprites.decode()]).then(()=>{fit();reset();if(previewOnly)openShow('preview',true);document.querySelector('#wait').remove();requestAnimationFrame(frame)}).catch(()=>document.querySelector('#wait').textContent='请完整解压资源后打开')
+river.src=NYETextures.canal;sprites.src=NYETextures.guide;
+Promise.all([river.decode(),sprites.decode(),...Object.values(artBank).map(a=>a.decode())]).then(()=>{fit();reset();if(previewOnly)openShow('preview',true);document.querySelector('#wait').remove();requestAnimationFrame(frame)}).catch(()=>document.querySelector('#wait').textContent='请完整解压资源后打开')
 

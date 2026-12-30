@@ -778,3 +778,15 @@ html, body {
 
 .modal-backdrop,.modal-backdrop *{touch-action:pan-y}
 .hud-top #next-tray, .hud-top #next-tray *{pointer-events:none}
+
+/* V4.4 · blue enamel and polished brass */
+.hud-top button,#next-tray,.lantern-row,.hud-bottom .action-pill{
+ background:linear-gradient(#1652a8ed,#062062f7 56%,#081547);
+ box-shadow:inset 0 2px 2px #70c6ffaa,0 3px 0 #000e3c,0 3px 12px #06124f99;
+ border:1.5px solid #ffdc7d;color:#fff7d8;
+}
+#btn-fire,.hud-bottom .action-pill.active-mode{
+ background:linear-gradient(#fffba5,#ffcf27 30%,#ff8f0a 90%);color:#5d1b02;
+ box-shadow:inset 0 2px 1px #fffde1,0 3px #a0490f,0 0 16px #ffd02e76;
+}
+#next-orb{background:radial-gradient(ellipse 7px 3px at 30% 15%,#fff 40%,transparent),radial-gradient(circle at 47% 41%,var(--jewel),var(--jewel) 40%,#030632 83%);border:1px solid #fff6c4}

@@ -181,6 +181,16 @@ function galaGround(t){
  const g=sb.createLinearGradient(0,lineY,0,H);
  g.addColorStop(0,'#972154');g.addColorStop(.27,'#371544');g.addColorStop(1,'#090b24');
  sb.fillStyle=g;sb.fillRect(0,lineY,W,H-lineY);
+ const vista=paradeArt.festival;
+ if(vista.naturalWidth){
+  sb.save();
+  const h=W*.155;
+  sb.drawImage(vista,0,255,1024,253,0,lineY-h,W,h*1.6);
+  const dusk=sb.createLinearGradient(0,lineY-h,0,lineY+h*.6);
+  dusk.addColorStop(0,'#200c46');dusk.addColorStop(.56,'#200c4626');dusk.addColorStop(1,'#41123b');
+  sb.fillStyle=dusk;sb.fillRect(0,lineY-h,W,h*1.6);
+  sb.restore();
+ }
  line(0,lineY,W,lineY,'#ffcd72',3);
  for(let i=0;i<240;i++){
    const x=W*hash(i),k=hash(i+780),y=lineY+(H-lineY)*k;

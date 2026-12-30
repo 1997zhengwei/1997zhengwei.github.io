@@ -7,17 +7,17 @@
 
   // 年份球（2017 → 2027）：高通透宝石色，温暖层次分明
   const BALL_LEVELS = [
-    { year: 2017, color: '#58b8ff', core: '#b8e4ff', rim: '#8bd3ff', radius: 0.255, score: 10 },
-    { year: 2018, color: '#ff8cb8', core: '#ffd4e6', rim: '#ffb3d0', radius: 0.295, score: 20 },
-    { year: 2019, color: '#47d9b0', core: '#b7f5e2', rim: '#7fe8c9', radius: 0.340, score: 35 },
-    { year: 2020, color: '#ffae4a', core: '#ffe2b3', rim: '#ffc87a', radius: 0.388, score: 55 },
-    { year: 2021, color: '#b48bff', core: '#e3d1ff', rim: '#ceb0ff', radius: 0.435, score: 85,  shell: 0 },
-    { year: 2022, color: '#ff6d78', core: '#ffc7cb', rim: '#ff969e', radius: 0.482, score: 120, shell: 1 },
-    { year: 2023, color: '#6ec6ff', core: '#d4efff', rim: '#9fd8ff', radius: 0.528, score: 170, shell: 2 },
-    { year: 2024, color: '#ff7eb0', core: '#ffd4e5', rim: '#ffabcb', radius: 0.576, score: 240, shell: 3 },
-    { year: 2025, color: '#ffcc4f', core: '#fff1bf', rim: '#ffdd84', radius: 0.625, score: 340, shell: 4 },
-    { year: 2026, color: '#ff9248', core: '#ffd8b8', rim: '#ffb480', radius: 0.672, score: 480, shell: 5 },
-    { year: 2027, color: '#fff3c4', core: '#ffffff', rim: '#ffd978', radius: 0.720, score: 2027 }
+    { year: 2017, color: '#008aff', core: '#b8e4ff', rim: '#8bd3ff', radius: 0.255, score: 10 },
+    { year: 2018, color: '#fd2e77', core: '#ffd4e6', rim: '#ffb3d0', radius: 0.295, score: 20 },
+    { year: 2019, color: '#00de92', core: '#b7f5e2', rim: '#7fe8c9', radius: 0.340, score: 35 },
+    { year: 2020, color: '#ff8c09', core: '#ffe2b3', rim: '#ffc87a', radius: 0.388, score: 55 },
+    { year: 2021, color: '#a331fc', core: '#e3d1ff', rim: '#ceb0ff', radius: 0.435, score: 85,  shell: 0 },
+    { year: 2022, color: '#ff2437', core: '#ffc7cb', rim: '#ff969e', radius: 0.482, score: 120, shell: 1 },
+    { year: 2023, color: '#09dfe6', core: '#d4efff', rim: '#9fd8ff', radius: 0.528, score: 170, shell: 2 },
+    { year: 2024, color: '#007dfc', core: '#ffd4e5', rim: '#ffabcb', radius: 0.576, score: 240, shell: 3 },
+    { year: 2025, color: '#36e511', core: '#fff1bf', rim: '#ffdd84', radius: 0.625, score: 340, shell: 4 },
+    { year: 2026, color: '#ff007e', core: '#ffd8b8', rim: '#ffb480', radius: 0.672, score: 480, shell: 5 },
+    { year: 2027, color: '#ffb300', core: '#ffffff', rim: '#ffd978', radius: 0.720, score: 2027 }
   ];
 
   const LEVEL_BY_YEAR = {};
