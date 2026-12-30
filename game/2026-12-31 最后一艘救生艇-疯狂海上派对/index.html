@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>最后一艘救生艇！ · DON’T SINK</title><link rel="icon" href="data:,"><link rel="stylesheet" href="party.css"></head>
+<body>
+<svg width="0" height="0" style="position:absolute;visibility:hidden"><defs>
+<symbol id="i-sound" viewBox="0 0 32 32"><path fill="currentColor" d="M3 11h6l8-7v24l-8-7H3z"/><path d="M21 10q5 6 0 12m4-16q9 10 0 20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
+<symbol id="i-off" viewBox="0 0 32 32"><path fill="currentColor" d="M3 11h6l8-7v24l-8-7H3z"/><path d="m21 12 8 8m0-8-8 8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-group" viewBox="0 0 32 32"><g fill="currentColor"><circle cx="11" cy="11" r="6"/><circle cx="23" cy="12" r="5"/><path d="M1 28v-4a10 7 0 1 1 20 0v4zm22 0v-4a11 8 0 0 0-2-5q10-1 10 6v3z"/></g></symbol>
+<symbol id="i-pause" viewBox="0 0 32 32"><path d="M7 5h7v22H7zm11 0h7v22h-7z" fill="currentColor"/></symbol>
+<symbol id="i-exit" viewBox="0 0 32 32"><path d="M26 16H5m10 10L5 16 15 6" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-cake" viewBox="0 0 32 32"><path fill="currentColor" d="M16 0L21 10L32 12L24 20L26 31L16 26L6 31L8 20L0 12L11 10Z"/></symbol>
+<symbol id="i-fist" viewBox="0 0 64 64"><g transform="rotate(19 32 32)" stroke="#711c46" stroke-width="3" stroke-linejoin="round">
+<path d="M15 45C3 37 3 16 15 12Q22 4 29 9Q36 1 43 9Q57 7 56 24L53 39L45 48Z" fill="#ff3458"/><path d="M17 34Q14 23 23 23L39 25Q45 29 37 35" stroke="#ab1844" fill="#ff617e"/><path d="M18 44h30v14H18Z" fill="#fff9cd"/><path d="M29 49h9v4h-9Z" fill="#ff9c1a" stroke="none"/><path d="M19 16l6-3m7-1 6-1" stroke="#ffd8b7" stroke-linecap="round"/></g></symbol>
+<symbol id="i-go" viewBox="0 0 32 32"><path d="M6 5Q6 0 11 3L29 14Q32 16 29 18L11 29Q6 32 6 27Z" fill="currentColor"/></symbol>
+<symbol id="i-hand" viewBox="0 0 44 50"><path d="M14 29V7a4.5 4.5 0 0 1 9 0v13q4-5 8 0 6-3 7 3 6 0 4 11l-5 12H17L4 30q-2-8 5-5z" fill="white" stroke="#232457" stroke-width="3"/></symbol>
+</defs></svg>
+<main id="game">
+<canvas id="view"></canvas><canvas id="decor"></canvas>
+<section id="home">
+ <div class="logo"><div class="brand"><i></i> DON’T SINK <i></i></div><h1><em>最后一艘</em>救生艇<b>!</b></h1></div>
+ <div class="foot"><button id="map"></button><button id="start" class="cta"><svg><use href="#i-go"/></svg><span id="launch"></span></button>
+ <nav><button id="diy"><i>⚓</i>船只 DIY</button><button id="shop"><i>☀</i>私人岛</button><button id="upgrade"><i>↑</i>能力升级</button></nav></div>
+ <button id="help">?</button>
+</section>
+<div id="cash"></div>
+<section id="studio" hidden><button id="return">‹ 返回</button><div id="rotor"></div><div id="tourName"></div><div id="shelf"></div></section>
+<section id="hud" hidden>
+ <div id="strip">
+  <div class="pill"><svg><use href="#i-cake"/></svg><b id="score">0</b>分</div>
+  <div id="course"><strong id="district"></strong><div id="track"><i id="progress"></i></div></div>
+  <div class="pill">第<b id="rank">1</b>名</div>
+ </div>
+ <div id="mission"></div>
+<div id="brief"><strong id="goal"></strong>
+<div class="points"><div>站稳每秒<b>+1 分</b></div><div>扔掉行李<b>+2 分</b></div><div>推人落水<b>+3 分</b></div></div>
+<div>落水会救回，最后 12 秒只剩你的船</div>
+<div>结束时留在船上 <b>+5 分</b></div></div><div id="joy"><b></b><i id="knob"></i><svg id="hand"><use href="#i-hand"/></svg></div>
+ <div id="hint"></div>
+ <button class="action" id="alt"><svg viewBox="0 0 36 35"><path fill="white" stroke="#004896" stroke-width="2" stroke-linejoin="round" d="M18 1L34 17H25V27H11V17H2Z M11 31H25V34H11Z"/></svg><span>跳跃</span></button>
+ <button class="action" id="dash"><svg><use href="#i-fist"/></svg><span></span></button>
+</section>
+<button id="sound" aria-label="切换声音" class="icon"><svg><use href="#i-sound"/></svg></button>
+<button id="pause" aria-label="暂停" class="icon" hidden><svg><use href="#i-pause"/></svg></button>
+<section id="end" class="modal" hidden><div class="card">
+ <div id="podium"><img id="portrait" alt="本局冠军合影"></div><div id="champ"></div><h2 id="place"></h2><p id="summary"></p><div id="board"></div><div id="record"></div>
+ <button class="cta" id="again">再来一局</button><div class="links"><button id="ticket">海上纪念照</button><button id="improve">能力升级</button><button id="exit">私人岛</button></div>
+</div></section>
+<section id="popup" class="modal" hidden><div class="card" id="card"></div></section>
+<section id="poster" class="modal" hidden><img id="pass" alt="海上纪念照"><a id="save" class="cta">保存照片</a><button class="link" id="close">返回战绩</button></section>
+</main>
+<audio id="bgm" preload="auto" loop src="music.mp3"></audio>
+<script src="three.min.js"></script><script src="rules.js"></script><script src="cast.js"></script><script src="island.js"></script><script src="world.js"></script><script src="sound.js"></script><script src="party.js"></script>
+</body></html>
