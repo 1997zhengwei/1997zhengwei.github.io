@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>气球大乱斗！ · 天空巡回赛</title><link rel="icon" href="data:,"><link rel="stylesheet" href="party.css"></head>
+<body>
+<svg width="0" height="0" style="position:absolute;visibility:hidden"><defs>
+<symbol id="i-sound" viewBox="0 0 32 32"><path fill="currentColor" d="M3 11h6l8-7v24l-8-7H3z"/><path d="M21 10q5 6 0 12m4-16q9 10 0 20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
+<symbol id="i-off" viewBox="0 0 32 32"><path fill="currentColor" d="M3 11h6l8-7v24l-8-7H3z"/><path d="m21 12 8 8m0-8-8 8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-group" viewBox="0 0 32 32"><g fill="currentColor"><circle cx="11" cy="11" r="6"/><circle cx="23" cy="12" r="5"/><path d="M1 28v-4a10 7 0 1 1 20 0v4zm22 0v-4a11 8 0 0 0-2-5q10-1 10 6v3z"/></g></symbol>
+<symbol id="i-pause" viewBox="0 0 32 32"><path d="M7 5h7v22H7zm11 0h7v22h-7z" fill="currentColor"/></symbol>
+<symbol id="i-exit" viewBox="0 0 32 32"><path d="M26 16H5m10 10L5 16 15 6" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-pop" viewBox="0 0 48 48"><path d="m23 2 5 12L43 6l-6 14 10 7-13 2 3 16-13-9-11 9 2-15-14-3 12-8-6-12 13 7z" fill="#ffde1b" stroke="#ff8640" stroke-width="2"/><path fill="white" d="M24 14l4 7 7 2-8 4-3 7-3-7-7-3 7-3z"/></symbol>
+<symbol id="i-ball" viewBox="0 0 40 48"><path d="M20 40q-6-1-11-8C-4 12 8 2 20 2s24 10 11 30q-5 7-11 8l4 6h-8z" fill="currentColor" stroke="white" stroke-width="2.7" stroke-linejoin="round"/><ellipse cx="13" cy="13" rx="3.2" ry="5.5" fill="white" transform="rotate(35 13 13)"/></symbol>
+<symbol id="i-go" viewBox="0 0 32 32"><path d="M6 5Q6 0 11 3L29 14Q32 16 29 18L11 29Q6 32 6 27Z" fill="currentColor"/></symbol>
+<symbol id="i-hand" viewBox="0 0 44 50"><path d="M14 29V7a4.5 4.5 0 0 1 9 0v13q4-5 8 0 6-3 7 3 6 0 4 11l-5 12H17L4 30q-2-8 5-5z" fill="white" stroke="#232457" stroke-width="3"/></symbol>
+</defs></svg>
+<main id="game">
+<canvas id="view"></canvas><canvas id="decor"></canvas>
+<section id="home">
+ <div class="logo"><div class="brand"><i></i> BALLOON BRAWL <i></i></div><h1><em>气球</em>大乱斗<b>!</b></h1></div>
+ <div class="foot"><div class="slogan" id="stage"></div>
+ <button id="start" class="cta"><svg><use href="#i-go"/></svg><span id="launch">开始乱斗</span></button>
+ <div class="links"><button id="shop">能力升级</button><button id="wear">DIY 衣橱</button><button id="map">选场景</button><button id="help">怎么玩</button></div></div>
+</section>
+<section id="wardrobe" hidden>
+ <div class="barTop"><button id="backHome">‹ 返回</button><span id="budget"></span></div>
+ <button id="prev" aria-label="上一个">‹</button><button id="next" aria-label="下一个">›</button>
+ <div class="panel fitting">
+  <div id="tabs"></div><div id="pieces"></div>
+  <div class="bill"><button id="undo">还原</button><div id="item"></div><button id="use"></button></div>
+ </div>
+</section>
+<section id="atlas" hidden>
+ <div class="barTop"><button id="mapBack">‹ 返回</button><span id="passMark"></span></div>
+ <div class="zoneTitle"><b id="area"></b><span id="trait"></span></div>
+ <div class="panel zones"><div id="zones"></div><div id="seats"></div>
+ <div id="freeText"></div><button class="cta" id="quick"></button></div>
+</section>
+<button id="bank"><i class="gold">★</i><span id="coins">0</span></button>
+<section id="hud" hidden>
+ <div id="info"></div><div id="strip"><div id="life" class="pill"></div><div id="clock">45</div><div class="pill" id="hits"><svg><use href="#i-pop"/></svg><b id="score">0</b><span id="cut"></span></div></div>
+ <div id="mission"></div><div id="touch"><div id="hint"></div><svg id="hand"><use href="#i-hand"/></svg><div id="bar"><i id="charge"></i></div></div>
+ 
+</section>
+<button id="sound" aria-label="切换声音" class="icon"><svg><use href="#i-sound"/></svg></button>
+<button id="pause" aria-label="暂停" class="icon" hidden><svg><use href="#i-pause"/></svg></button>
+<section id="end" class="modal" hidden><div class="card">
+ <div id="podium"><img id="portrait" alt="本局冠军合影"></div><div id="champ"></div><h2 id="place"></h2><p id="summary"></p><div id="board"></div><button id="record"></button>
+ <button class="cta" id="again">再来一局</button><div class="links"><button id="train">能力升级</button><button id="ticket">纪念照</button><button id="exit">首页</button></div>
+</div></section>
+<section id="popup" class="modal" hidden><div class="card" id="card"></div></section>
+<section id="poster" class="modal" hidden><img id="pass" alt="飞行纪念照"><a id="save" class="cta">保存照片</a><button class="link" id="close">返回战绩</button></section>
+</main>
+<audio id="bgm" preload="auto" loop src="sky.mp3"></audio>
+<script src="three.min.js"></script><script src="rules.js"></script><script src="cast.js"></script><script src="sky.js"></script><script src="world.js"></script><script src="sound.js"></script><script src="party.js"></script>
+</body></html>

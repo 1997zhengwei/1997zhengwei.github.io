@@ -1,0 +1,11 @@
+{
+  "name": "balloon-brawl-cup",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "build": "node checks/client.cjs",
+    "test": "node --test checks/cup.test.cjs",
+    "balance": "node checks/balance.cjs"
+  }
+}
