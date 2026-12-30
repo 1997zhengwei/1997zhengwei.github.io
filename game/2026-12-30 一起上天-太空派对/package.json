@@ -1,0 +1,11 @@
+{
+  "name": "rocket-panic-orbit",
+  "version": "2.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "build": "node checks/client.cjs",
+    "test": "node --test checks/rules.test.cjs",
+    "balance": "node checks/balance.cjs 500"
+  }
+}

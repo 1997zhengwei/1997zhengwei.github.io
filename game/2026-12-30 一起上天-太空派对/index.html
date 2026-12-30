@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>一起上天！ · Rocket Panic</title><link rel="icon" href="data:,"><link rel="stylesheet" href="party.css"></head>
+<body>
+<svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="i-rocket" viewBox="0 0 40 40"><path fill="currentColor" fill-rule="evenodd" d="M14 14Q21 2 37 3q1 15-11 23l-7 4-9-9ZM25 10a4.2 4.2 0 1 0 .01 0M13 13l-5 1-7 7 7 1zm14 14-1 5-7 7-1-7zM8 25q-4 1-6 12 9-1 12-6z"/></symbol>
+<symbol id="i-sound" viewBox="0 0 32 32"><path fill="currentColor" d="M3 11h6l8-7v24l-8-7H3z"/><path d="M21 10q5 6 0 12m4-16q9 10 0 20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
+<symbol id="i-off" viewBox="0 0 32 32"><path fill="currentColor" d="M3 11h6l8-7v24l-8-7H3z"/><path d="m21 12 8 8m0-8-8 8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-pause" viewBox="0 0 32 32"><path d="M7 5h7v22H7zm11 0h7v22h-7z" fill="currentColor"/></symbol>
+<symbol id="i-back" viewBox="0 0 32 32"><path d="M26 16H5m10 10L5 16 15 6" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-hand" viewBox="0 0 42 48"><path d="M14 29V7a4 4 0 1 1 8 0v12q4-4 7 1 5-2 6 3 7 0 4 12l-3 9H17L4 29q-2-8 5-5z" stroke="#17306b" stroke-width="2.6" fill="#fff" stroke-linejoin="round"/></symbol>
+<symbol id="icon0" viewBox="0 0 32 32"><path fill="currentColor" d="M16 29 4 17C-5 6 9-2 16 7 23-2 37 6 28 17Z"/></symbol>
+<symbol id="icon1" viewBox="0 0 32 32"><path fill="currentColor" d="m16 1 4.7 9.7L31 12l-7.5 7.4 1.8 10L16 25 6.7 29.5l1.8-10L1 12l10.3-1.3Z"/></symbol>
+<symbol id="icon2" viewBox="0 0 32 32"><path fill="currentColor" d="M17 1h10l-8 12h9L9 31l4-12H4Z"/></symbol>
+ <symbol id="mod0" viewBox="0 0 64 64"><g transform="rotate(35 32 32)" stroke="#152d71" stroke-width="3" stroke-linejoin="round"><path d="M23 28Q6 35 10 52L26 43H38L54 52Q58 35 41 28" fill="#ff4764"/><path d="M21 43Q14 17 32 3Q50 17 43 43Z" fill="white"/><path fill="#ff4264" d="M22 17L32 3L42 17Z"/><circle cx="32" cy="28" r="6" fill="#38d9ff"/><path fill="#ffb600" d="M25 46L32 62L39 46Z"/></g></symbol>
+ <symbol id="mod1" viewBox="0 0 64 64"><path fill="#08cadc" stroke="#143472" stroke-width="4" d="M32 4L57 14Q57 49 32 60Q7 49 7 14Z"/><path fill="#1672d6" d="M32 10L51 18Q50 41 32 53Z"/><path fill="#fff" d="M27 19H37V27H45V37H37V45H27V37H19V27H27Z"/></symbol>
+ <symbol id="mod2" viewBox="0 0 64 64"><circle cx="32" cy="33" r="27" stroke="#a04416" stroke-width="4" fill="#ff9819"/><circle cx="32" cy="30" r="23" stroke="#fff28b" stroke-width="5" fill="#ffcb18"/><path fill="#d56809" d="M32 12L37 24L51 25L40 34L43 47L32 40L20 47L24 34L13 25L26 24Z"/></symbol>
+</defs></svg>
+<main id="game" data-mode="home">
+<canvas id="sky"></canvas><canvas id="view"></canvas>
+<section id="home">
+ <div class="logo">
+  <div class="brand"><i></i>ROCKET PANIC<i></i></div>
+  <h1><em>一起</em>上天<span>!</span></h1>
+ </div>
+ <div class="foot">
+ <div class="slogan">满载飞三格，多一个全翻车！</div>
+ <button id="start" class="cta"><svg><use href="#i-rocket"/></svg><span>出发去月球</span></button>
+ <div class="links"><button id="map">星际航线</button><button id="style">航天衣橱</button><button id="help">怎么玩</button></div>
+ </div>
+</section>
+<section id="play" hidden>
+ <div id="skyhud">
+  <div class="pill" id="round"></div>
+  <div class="clock" id="clock"><b id="time">5</b></div>
+  <div class="pill" id="score"><b></b><small></small></div>
+ </div>
+ <div id="route"></div><div id="tip"></div><div id="pin">你</div>
+ <div id="buttons"></div><svg id="hand"><use href="#i-hand"/></svg>
+ <div id="outcome" hidden><div id="stamp"></div><div id="why"></div><div id="manifest"></div></div>
+</section>
+<button id="sound" aria-label="切换声音" class="small"><svg><use href="#i-sound"/></svg></button>
+<button id="drive"><svg><use href="#mod2"/></svg><b id="money"></b><span>改装</span></button>
+<div id="meter" hidden></div>
+<button id="pause" class="small" aria-label="暂停" hidden><svg><use href="#i-pause"/></svg></button>
+<section id="party" hidden><div id="partyTag"></div><button class="link" id="skip">跳过演出 ›</button></section>
+<section id="end" hidden><div id="summary"></div><div id="continueBox"></div></section>
+<section id="closet" hidden><div id="closetName"></div><div id="wardrobe"></div></section>
+<section id="popup" class="modal" hidden><div class="card" id="card"></div></section>
+<section id="poster" class="modal" hidden><img id="pass" alt="派对合影"><a id="save" class="cta">保存合影</a><button class="link" id="close">返回</button></section>
+</main>
+<audio id="bgm" preload="auto" loop src="boost.mp3"></audio>
+<script src="three.min.js"></script><script src="rules.js"></script><script src="cast.js"></script><script src="island.js"></script><script src="sky.js"></script><script src="props.js"></script><script src="world.js"></script><script src="sound.js"></script><script src="party.js"></script>
+</body></html>
